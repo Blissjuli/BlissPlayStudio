@@ -1,0 +1,86 @@
+rules_version = '2';
+
+// ════════════════════════════════════════════════════════════
+// BlissPlay Studio — Firestore Security Rules
+//
+// How to apply:
+//   Firebase Console → Firestore Database → Rules → paste → Publish
+//
+// Design notes:
+//   • Users can ONLY touch their own profile & projects.
+//   • XP can never decrease (prevents tampering via console).
+//   • Everything not explicitly allowed below is DENIED.
+//   • Admin/moderation roles arrive in a later phase behind a
+//     custom claim (request.auth.token.admin == true).
+// ════════════════════════════════════════════════════════════
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMe(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // ── User profiles: XP, badges, lesson progress, safety info ──
+    match /users/{uid} {
+      allow get: if isMe(uid);
+      allow list: if false;
+
+      allow create: if isMe(uid)
+        && request.resource.data.xp is int
+        && request.resource.data.xp >= 0;
+
+      allow update: if isMe(uid)
+        && request.resource.data.xp is int
+        && request.resource.data.xp >= resource.data.xp; // XP never goes down
+
+      allow delete: if false; // account deletion handled by support flow later
+    }
+
+    // ── Saved game projects ──
+    match /projects/{projectId} {
+      allow get: if signedIn()
+        && resource.data.project.ownerId == request.auth.uid;
+      allow list: if false;
+
+      allow create: if signedIn()
+        && request.resource.data.project.ownerId == request.auth.uid;
+
+      allow update: if signedIn()
+        && resource.data.project.ownerId == request.auth.uid
+        && request.resource.data.project.ownerId == resource.data.project.ownerId;
+
+      allow delete: if signedIn()
+        && resource.data.project.ownerId == request.auth.uid;
+    }
+
+    // ── Published games (Phase 3 groundwork — private until published) ──
+    match /publishedGames/{gameId} {
+      allow get: if resource.data.visibility == 'public'
+        || isMe(resource.data.ownerId);
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid;
+      allow update, delete: if isMe(resource.data.ownerId);
+    }
+
+    // ── Classrooms (Phase 3 groundwork: teachers/students) ──
+    match /classrooms/{classroomId} {
+      allow get: if signedIn()
+        && (resource.data.teacherId == request.auth.uid
+            || request.auth.uid in resource.data.get('studentIds', []));
+      allow list: if false;
+      allow create, update, delete: if signedIn()
+        && resource.data.teacherId == request.auth.uid;
+    }
+
+    // ── Default deny ──
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

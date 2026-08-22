@@ -1,0 +1,16 @@
+{
+  "name": "BlissPlay Studio",
+  "short_name": "BlissPlay",
+  "description": "Build. Play. Learn. Create. — Visual game builder that teaches real HTML, CSS and JavaScript.",
+  "id": "/",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#07070f",
+  "theme_color": "#7c5cff",
+  "orientation": "any",
+  "categories": ["education", "games", "productivity"],
+  "icons": [
+    { "src": "/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/logo-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

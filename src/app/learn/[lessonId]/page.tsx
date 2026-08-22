@@ -1,0 +1,189 @@
+"use client";
+
+import Link from "next/link";
+import { notFound, useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import SiteHeader from "@/components/site/SiteHeader";
+import { LESSONS, getLesson } from "@/lib/courses";
+import { useProgress } from "@/stores/progress";
+
+// ── tiny markdown-lite renderer for lesson bodies ────────────
+function renderBody(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return parts.map((p, i) => {
+    if (p.startsWith("**") && p.endsWith("**"))
+      return <strong key={i} className="text-snow">{p.slice(2, -2)}</strong>;
+    if (p.startsWith("`") && p.endsWith("`"))
+      return (
+        <code key={i} className="codeblock bg-white/8 border border-line rounded px-1.5 py-0.5 text-cyan">
+          {p.slice(1, -1)}
+        </code>
+      );
+    return <span key={i}>{p}</span>;
+  });
+}
+
+function CodeBlock({ lang, src }: { lang: string; src: string }) {
+  return (
+    <div className="rounded-xl border border-line bg-[#0a0a14] overflow-hidden my-4">
+      <div className="px-4 py-2 border-b border-line text-xs font-bold text-fog flex justify-between">
+        <span>{lang}</span>
+        <button
+          className="hover:text-snow"
+          onClick={() => navigator.clipboard?.writeText(src).catch(() => {})}
+        >
+          copy
+        </button>
+      </div>
+      <pre className="codeblock p-4 overflow-x-auto text-[12px]">
+        <code>{src}</code>
+      </pre>
+    </div>
+  );
+}
+
+export default function LessonPage({ params }: { params: Promise<{ lessonId: string }> }) {
+  const router = useRouter();
+  const [lessonId, setLessonId] = useState<string | null>(null);
+  const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [checked, setChecked] = useState(false);
+
+  useEffect(() => {
+    params.then((p) => setLessonId(p.lessonId));
+  }, [params]);
+
+  const lesson = lessonId ? getLesson(lessonId) : undefined;
+  const idx = useMemo(
+    () => (lesson ? LESSONS.findIndex((l) => l.id === lesson.id) : -1),
+    [lesson]
+  );
+
+  useEffect(() => {
+    useProgress.getState().hydrate();
+  }, []);
+
+  if (!lessonId) return <div className="min-h-screen" />;
+  // Next.js dynamic param that doesn't match a lesson → 404
+  if (!lesson) notFound();
+
+  const allCorrect =
+    checked &&
+    lesson.quiz.every((q, qi) => answers[qi] === q.answer);
+
+  const submitQuiz = () => {
+    setChecked(true);
+    if (lesson.quiz.every((q, qi) => answers[qi] === q.answer)) {
+      useProgress.getState().completeLesson(lesson.id);
+    }
+  };
+
+  const nextLesson = idx >= 0 ? LESSONS[idx + 1] : undefined;
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="max-w-3xl mx-auto px-5 py-10 min-h-[70vh]">
+        <Link href="/learn" className="text-sm text-fog hover:text-snow">← All lessons</Link>
+        <h1 className="text-4xl font-black tracking-tight mt-3">{lesson.title}</h1>
+        <p className="text-fog mt-2 mb-8">{lesson.summary} · {lesson.minutes} min read</p>
+
+        {/* sections */}
+        <div className="space-y-5">
+          {lesson.sections.map((sec, i) => (
+            <div key={i}>
+              {sec.heading && <h2 className="text-xl font-bold mb-2">{sec.heading}</h2>}
+              {sec.body && (
+                <p className="leading-relaxed text-[15px] text-fog">
+                  {renderBody(sec.body)}
+                </p>
+              )}
+              {sec.code && <CodeBlock lang={sec.code.lang} src={sec.code.src} />}
+              {sec.list && (
+                <ul className="space-y-2 mt-2">
+                  {sec.list.map((li, j) => (
+                    <li key={j} className="flex gap-2.5 text-[15px] text-fog">
+                      <span className="text-accent mt-1">▸</span>
+                      <span>{renderBody(li)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* quiz */}
+        <div className="card grad-border p-6 mt-10">
+          <h2 className="font-extrabold text-lg mb-4">🧠 Quick check</h2>
+          <div className="space-y-6">
+            {lesson.quiz.map((q, qi) => (
+              <div key={qi}>
+                <p className="font-bold mb-2.5 text-sm">{q.q}</p>
+                <div className="space-y-2">
+                  {q.options.map((opt, oi) => {
+                    const picked = answers[qi] === oi;
+                    const correct = checked && oi === q.answer;
+                    const wrong = checked && picked && oi !== q.answer;
+                    return (
+                      <button
+                        key={oi}
+                        onClick={() => !checked && setAnswers((a) => ({ ...a, [qi]: oi }))}
+                        className={`w-full text-left text-sm px-4 py-2.5 rounded-xl border transition ${
+                          correct
+                            ? "border-mint/60 bg-mint/15 text-mint"
+                            : wrong
+                              ? "border-rose/50 bg-rose/10 text-rose"
+                              : picked
+                                ? "border-accent/60 bg-accent/15"
+                                : "border-line bg-white/4 hover:border-line-2"
+                        }`}
+                      >
+                        {opt}
+                        {correct && " ✓"}
+                      </button>
+                    );
+                  })}
+                </div>
+                {checked && q.explain && answers[qi] === q.answer && (
+                  <p className="text-xs text-fog mt-2">💡 {q.explain}</p>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {!checked ? (
+            <button className="btn btn-primary w-full mt-6" onClick={submitQuiz}>
+              Check my answers (+30 XP)
+            </button>
+          ) : allCorrect ? (
+            <div className="mt-6 rounded-xl border border-mint/40 bg-mint/10 p-4 text-center">
+              <p className="font-bold text-mint">✓ Correct! Lesson complete — +30 XP</p>
+              <div className="flex gap-2 justify-center mt-4">
+                <Link href="/learn" className="btn btn-ghost btn-sm">Back to lessons</Link>
+                {nextLesson && (
+                  <button className="btn btn-primary btn-sm" onClick={() => { setAnswers({}); setChecked(false); router.push(`/learn/${nextLesson.id}`); }}>
+                    Next lesson: {nextLesson.title} →
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="mt-6 rounded-xl border border-amber/40 bg-amber/10 p-4 text-center">
+              <p className="font-bold text-amber text-sm">Almost! Review the highlighted answers and try again.</p>
+              <button
+                className="btn btn-ghost btn-sm mt-3"
+                onClick={() => {
+                  setAnswers({});
+                  setChecked(false);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+              >
+                Try again
+              </button>
+            </div>
+          )}
+        </div>
+      </main>
+    </>
+  );
+}

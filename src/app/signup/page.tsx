@@ -1,0 +1,99 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import { useAuth } from "@/stores/auth";
+
+export default function SignupPage() {
+  const router = useRouter();
+  const [displayName, setDisplayName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [birthYear, setBirthYear] = useState("");
+  const [guardianEmail, setGuardianEmail] = useState("");
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const isChild = useMemo(() => {
+    const y = parseInt(birthYear, 10);
+    if (!y || Number.isNaN(y)) return false;
+    const age = new Date().getFullYear() - y;
+    return age > 0 && age < 13;
+  }, [birthYear]);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErr("");
+    if (isChild && !guardianEmail.includes("@")) {
+      setErr("Because you're under 13, we need a parent or guardian's email to keep you safe.");
+      return;
+    }
+    setBusy(true);
+    try {
+      await useAuth.getState().signUp(email, password, displayName || email.split("@")[0], {
+        isChild,
+        guardianEmail: isChild ? guardianEmail : undefined,
+      });
+      router.push("/dashboard");
+    } catch (ex) {
+      setErr(ex instanceof Error ? ex.message : "Could not create the account.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen grid place-items-center px-4 py-12">
+      <div className="w-full max-w-md card grad-border p-8 pop-in">
+        <h1 className="text-2xl font-extrabold mb-1">Create your studio 🎨</h1>
+        <p className="text-sm text-fog mb-6">Free forever. Build your first game today.</p>
+        <form onSubmit={submit} className="space-y-4">
+          <div>
+            <label className="label block mb-1.5">Display name</label>
+            <input className="input" required value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="PixelWizard" />
+          </div>
+          <div>
+            <label className="label block mb-1.5">Email</label>
+            <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+          </div>
+          <div>
+            <label className="label block mb-1.5">Password</label>
+            <input className="input" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" />
+          </div>
+          <div>
+            <label className="label block mb-1.5">Birth year (for safety settings)</label>
+            <input
+              className="input"
+              inputMode="numeric"
+              value={birthYear}
+              onChange={(e) => setBirthYear(e.target.value.replace(/\D/g, "").slice(0, 4))}
+              placeholder="2012"
+            />
+            {isChild && (
+              <>
+                <div className="mt-3">
+                  <label className="label block mb-1.5">Parent / guardian email</label>
+                  <input className="input" type="email" value={guardianEmail} onChange={(e) => setGuardianEmail(e.target.value)} placeholder="parent@example.com" />
+                </div>
+                <p className="text-xs text-fog mt-2">
+                  🛡️ Kids mode: sharing stays private and purchases require a guardian.
+                </p>
+              </>
+            )}
+          </div>
+          {err && <div className="text-sm text-rose bg-rose/10 border border-rose/30 rounded-lg px-3 py-2">{err}</div>}
+          <button className="btn btn-primary w-full py-3" disabled={busy}>
+            {busy ? "Creating…" : "Start building — it's free"}
+          </button>
+        </form>
+        <p className="text-sm text-fog mt-5 text-center">
+          Already have an account?{" "}
+          <Link href="/login" className="text-accent font-bold hover:underline">
+            Log in
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}

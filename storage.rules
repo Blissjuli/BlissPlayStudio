@@ -1,0 +1,49 @@
+rules_version = '2';
+
+// ════════════════════════════════════════════════════════════
+// BlissPlay Studio — Storage Security Rules
+//
+// How to apply:
+//   Firebase Console → Storage → Rules → paste → Publish
+//
+// Design notes:
+//   • Users can only touch files inside their own /assets/{uid}/ folder.
+//   • Images only, max 5 MB (protects free-tier bandwidth).
+//   • Everything else is DENIED by default.
+// ════════════════════════════════════════════════════════════
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMine(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function okImage() {
+      return request.resource.size < 5 * 1024 * 1024 // 5 MB cap
+        && request.resource.contentType.matches('image/(png|jpeg|jpg|webp|gif)');
+    }
+
+    // Per-user game sprites & backgrounds
+    match /assets/{uid}/{allPaths=**} {
+      allow read: if isMine(uid);
+      allow create, update: if isMine(uid) && okImage();
+      allow delete: if isMine(uid);
+    }
+
+    // Published-game thumbnails — public read, signed-in write (Phase 3)
+    match /thumbs/{gameId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if signedIn() && okImage();
+    }
+
+    // Default deny everything else
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

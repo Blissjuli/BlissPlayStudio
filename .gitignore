@@ -1,0 +1,35 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+Thumbs.db
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# env files — never commit real keys
+.env
+.env.local
+.env.*.local
+
+# typescript
+*.tsbuildinfo
+
+# vercel
+.vercel
+
+# codegen check artifacts
+.tmpbuild
+.tmpgames
