@@ -7,11 +7,13 @@ import SiteFooter from "@/components/site/SiteFooter";
 import { listLocalProjects, loadLocalProject } from "@/lib/projects";
 import { useAuth } from "@/stores/auth";
 import { useProgress } from "@/stores/progress";
+import { useTheme } from "@/lib/theme";
 
 export default function SettingsPage() {
   const router = useRouter();
   const { user } = useAuth();
   const progress = useProgress();
+  const { theme, toggle } = useTheme();
   const [name, setName] = useState("");
 
   useEffect(() => {
@@ -95,6 +97,20 @@ export default function SettingsPage() {
             🛡️ BlissPlay never encourages children to purchase. Full family plans and
             guardian dashboards arrive with Phase 4.
           </p>
+        </section>
+
+        {/* theme */}
+        <section className="card p-6">
+          <h2 className="font-extrabold mb-4">Appearance</h2>
+          <div className="flex items-center justify-between text-sm rounded-xl border border-line px-3.5 py-2.5">
+            <div>
+              <div className="font-bold">Theme</div>
+              <div className="text-xs text-fog">Switch between dark and light mode</div>
+            </div>
+            <button className="btn btn-ghost btn-sm" onClick={toggle}>
+              {theme === "dark" ? "🌙 Dark" : "☀️ Light"}
+            </button>
+          </div>
         </section>
 
         {/* data */}

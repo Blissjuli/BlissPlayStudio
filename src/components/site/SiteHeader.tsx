@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/stores/auth";
+import { useTheme } from "@/lib/theme";
 
 export function Logo({ size = 30 }: { size?: number }) {
   return (
@@ -18,6 +19,7 @@ export function Logo({ size = 30 }: { size?: number }) {
 
 export default function SiteHeader() {
   const { user, init } = useAuth();
+  const { theme, toggle } = useTheme();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -33,6 +35,9 @@ export default function SiteHeader() {
         <nav className="hidden md:flex items-center gap-1 text-sm font-semibold text-fog">
           <Link href="/templates" className="px-3.5 py-2 rounded-lg hover:text-snow hover:bg-white/5 transition">
             Templates
+          </Link>
+          <Link href="/gallery" className="px-3.5 py-2 rounded-lg hover:text-snow hover:bg-white/5 transition">
+            Gallery
           </Link>
           <Link href="/learn" className="px-3.5 py-2 rounded-lg hover:text-snow hover:bg-white/5 transition">
             Learn
@@ -66,6 +71,13 @@ export default function SiteHeader() {
             </>
           )}
           <button
+            className="btn btn-ghost btn-icon"
+            onClick={toggle}
+            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            {theme === "dark" ? "☀️" : "🌙"}
+          </button>
+          <button
             className="btn btn-ghost btn-icon md:hidden"
             onClick={() => setOpen((v) => !v)}
             aria-label="Menu"
@@ -77,6 +89,7 @@ export default function SiteHeader() {
       {open && (
         <div className="md:hidden border-t border-line px-5 py-3 flex flex-col gap-1 text-sm font-semibold">
           <Link href="/templates" onClick={() => setOpen(false)}>Templates</Link>
+          <Link href="/gallery" onClick={() => setOpen(false)}>Gallery</Link>
           <Link href="/learn" onClick={() => setOpen(false)}>Learn</Link>
           <Link href="/dashboard" onClick={() => setOpen(false)}>Dashboard</Link>
         </div>

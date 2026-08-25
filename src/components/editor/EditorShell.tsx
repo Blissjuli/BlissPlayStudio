@@ -18,6 +18,7 @@ import Toasts from "@/components/ui/Toasts";
 import { loadLocalProject, saveLocalProject, syncProjectToCloud } from "@/lib/projects";
 import { useAuth } from "@/stores/auth";
 import { useEditor } from "@/stores/editor";
+import { hydrateTheme } from "@/lib/theme";
 
 type DockTab = "logic" | "code" | "console" | "tutorial";
 
@@ -39,6 +40,7 @@ export default function EditorShell({ projectId }: { projectId: string }) {
   useEffect(() => {
     if (loadedRef.current) return;
     loadedRef.current = true;
+    hydrateTheme();
     useProgressSafe();
     const local = typeof window !== "undefined" ? loadLocalProject(projectId) : null;
     if (local) {

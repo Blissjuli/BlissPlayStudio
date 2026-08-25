@@ -4,7 +4,9 @@
 // export & the big ▶ Preview button.
 
 import Link from "next/link";
+import { useState } from "react";
 import { generateCode } from "@/lib/codegen";
+import { publishGame } from "@/lib/gallery";
 import { pushVersion } from "@/lib/projects";
 import { useEditor } from "@/stores/editor";
 
@@ -30,6 +32,7 @@ export default function Toolbar({
   const lastSavedAt = useEditor((s) => s.lastSavedAt);
   const past = useEditor((s) => s.past);
   const future = useEditor((s) => s.future);
+  const [publishing, setPublishing] = useState(false);
 
   if (!doc) return null;
 
@@ -81,6 +84,22 @@ export default function Toolbar({
       </button>
 
       <div className="ml-auto flex items-center gap-2">
+          <button
+            className="btn btn-ghost btn-sm"
+            disabled={publishing}
+            onClick={async () => {
+              if (!doc) return;
+              setPublishing(true);
+              try {
+                await publishGame(doc, "Builder");
+                alert("Published! Your game is now on the gallery.");
+              } catch { alert("Publish failed — try again."); }
+              setPublishing(false);
+            }}
+            title="Publish to community gallery"
+          >
+            🌍 Publish
+          </button>
         <button
           className={`btn btn-sm ${tutorialOpen ? "btn-primary" : "btn-ghost"}`}
           onClick={onToggleTutorial}

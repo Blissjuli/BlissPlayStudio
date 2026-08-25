@@ -35,6 +35,7 @@ export default function GameStage() {
   const innerRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragState | null>(null);
   const spaceRef = useRef(false);
+  const lastTapRef = useRef(0);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 40, y: 40 });
   const [marquee, setMarquee] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
@@ -152,7 +153,7 @@ export default function GameStage() {
     beginGlobalListeners();
   };
 
-  const startMarqueeOrPan = (e: React.MouseEvent) => {
+  const startMarqueeOrPan = (e: React.PointerEvent) => {
     if (!innerRef.current) return;
     // pan: middle mouse or space held
     if (e.button === 1 || spaceRef.current) {
@@ -389,7 +390,16 @@ export default function GameStage() {
           e.dataTransfer.dropEffect = "copy";
         }}
         onDrop={onDrop}
-        onMouseDown={startMarqueeOrPan}
+        onPointerDown={startMarqueeOrPan}
+        onTouchEnd={(e) => {
+          const now = Date.now();
+          if (now - lastTapRef.current < 300) {
+            zoomAt(1.5);
+            lastTapRef.current = 0;
+          } else {
+            lastTapRef.current = now;
+          }
+        }}
       >
         <div
           ref={innerRef}

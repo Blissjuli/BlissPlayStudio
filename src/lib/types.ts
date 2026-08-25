@@ -53,6 +53,18 @@ export type Cond =
   | { kind: "touching"; target: ObjectType | "any" }
   | { kind: "keyDown"; key: KeyName };
 
+export type SoundName =
+  | "beep"
+  | "pop"
+  | "jump"
+  | "collect"
+  | "hurt"
+  | "win"
+  | "lose"
+  | "click"
+  | "sparkle"
+  | "whoosh";
+
 export type ActionDef =
   | { type: "move"; dir: "left" | "right" | "up" | "down"; px: number }
   | { type: "jump"; power: number }
@@ -65,6 +77,7 @@ export type ActionDef =
   | { type: "win"; text: string }
   | { type: "gameOver"; text: string }
   | { type: "restart" }
+  | { type: "playSound"; sound: SoundName }
   | { type: "if"; condition: Cond; actions: ActionDef[] }
   | { type: "repeat"; times: number; actions: ActionDef[] };
 
@@ -124,4 +137,19 @@ export interface CodeBundle {
   css: string;
   js: string;
   fullDocument: string; // standalone .html file combining all three
+}
+
+// ── published game (gallery) ────────────────
+export interface PublishedGame {
+  id: string;
+  title: string;
+  description: string;
+  authorId: string;
+  authorName: string;
+  templateOrigin: string;
+  objectCount: number;
+  publishedAt: number;
+  playCount: number;
+  likes: number;
+  doc: ProjectDoc;
 }

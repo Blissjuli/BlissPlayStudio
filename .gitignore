@@ -33,3 +33,4 @@ yarn-error.log*
 # codegen check artifacts
 .tmpbuild
 .tmpgames
+*.log

@@ -293,3 +293,53 @@ input[type="color"] {
   padding: 0;
   cursor: pointer;
 }
+
+/* ── light theme ────────────────────────────── */
+[data-theme="light"] {
+  color-scheme: light;
+}
+[data-theme="light"] body {
+  background:
+    radial-gradient(1100px 500px at 85% -10%, rgba(124, 92, 255, 0.1), transparent 60%),
+    radial-gradient(900px 420px at -10% 10%, rgba(34, 211, 238, 0.07), transparent 55%),
+    #f5f5fa;
+  color: #1a1a2e;
+}
+[data-theme="light"] .card {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.03), rgba(0, 0, 0, 0.01));
+  border-color: rgba(0, 0, 0, 0.1);
+}
+[data-theme="light"] .glass {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: rgba(0, 0, 0, 0.08);
+}
+[data-theme="light"] .btn-ghost {
+  background: rgba(0, 0, 0, 0.04);
+  border-color: rgba(0, 0, 0, 0.1);
+  color: #1a1a2e;
+}
+[data-theme="light"] .btn-ghost:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+[data-theme="light"] .input {
+  background: rgba(0, 0, 0, 0.04);
+  border-color: rgba(0, 0, 0, 0.12);
+  color: #1a1a2e;
+}
+[data-theme="light"] .chip {
+  border-color: rgba(0, 0, 0, 0.1);
+  background: rgba(0, 0, 0, 0.03);
+  color: #555570;
+}
+[data-theme="light"] .label {
+  color: #555570;
+}
+[data-theme="light"] ::selection {
+  background: rgba(124, 92, 255, 0.25);
+}
+[data-theme="light"] .grad-text {
+  background: linear-gradient(92deg, #6d28d9 0%, #3b6cf5 55%, #0891b2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

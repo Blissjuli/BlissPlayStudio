@@ -52,6 +52,7 @@ export const CATALOG: CatalogItem[] = [
   { id: "lg-if-win", category: "js", kind: "logic", logic: "if-win", name: "If Score ≥ N → Win", desc: "Condition + Level Complete screen.", difficulty: 3, icon: "🏆" },
   { id: "lg-repeat-jump", category: "js", kind: "logic", logic: "repeat-jump", name: "Repeat Loop", desc: "Repeat actions a number of times.", difficulty: 3, icon: "🔁" },
   { id: "lg-touch-destroy", category: "js", kind: "logic", logic: "touch-destroy", name: "Touching → Destroy", desc: "Destroy this object on touch.", difficulty: 2, icon: "🗑️" },
+  { id: "lg-sound", category: "js", kind: "logic", name: "Play Sound", desc: "Play a synthesized sound effect.", difficulty: 1, icon: "🔊" },
 ];
 
 export function diffLabel(d: number): string {

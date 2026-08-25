@@ -13,6 +13,7 @@ import type {
   KeyName,
   LogicRule,
   ObjectType,
+  SoundName,
 } from "@/lib/types";
 
 const KEY_OPTIONS: KeyName[] = ["left", "right", "up", "down", "space"];
@@ -30,6 +31,7 @@ const ACTION_LABELS: Record<ActionDef["type"], string> = {
   win: "Level complete",
   gameOver: "Game over",
   restart: "Restart game",
+  playSound: "Play sound",
   if: "If…",
   repeat: "Repeat…",
 };
@@ -136,6 +138,7 @@ function ActionEditor({
             else if (t === "changeHealth") Object.assign(a, { type: t, delta: -1 });
             else if (t === "destroyType") Object.assign(a, { type: t, target: "coin" });
             else if (t === "spawn") Object.assign(a, { type: t, objectType: "enemy" });
+            else if (t === "playSound") Object.assign(a, { type: t, sound: "beep" });
             else if (t === "showMessage") Object.assign(a, { type: t, text: "Nice!" });
             else if (t === "win") Object.assign(a, { type: t, text: "You win! 🏆" });
             else if (t === "gameOver") Object.assign(a, { type: t, text: "Game Over!" });
@@ -190,6 +193,24 @@ function ActionEditor({
           value={action.objectType}
           onChange={(v) => update((a) => { if (a.type === "spawn") a.objectType = v as ObjectType; })}
           options={OBJ_TYPES.filter((t) => t !== "platform").map((t) => ({ v: t, l: t }))}
+        />
+      )}
+      {action.type === "playSound" && (
+        <Select
+          value={action.sound}
+          onChange={(v) => update((a) => { if (a.type === "playSound") a.sound = v as SoundName; })}
+          options={[
+            { v: "beep", l: "🔊 Beep" },
+            { v: "pop", l: "💨 Pop" },
+            { v: "jump", l: "🦘 Jump" },
+            { v: "collect", l: "🪙 Collect" },
+            { v: "hurt", l: "💔 Hurt" },
+            { v: "win", l: "🏆 Win" },
+            { v: "lose", l: "😵 Lose" },
+            { v: "click", l: "🖱 Click" },
+            { v: "sparkle", l: "✨ Sparkle" },
+            { v: "whoosh", l: "🌪 Whoosh" },
+          ]}
         />
       )}
       {(action.type === "showMessage" || action.type === "win" || action.type === "gameOver") && (
@@ -295,6 +316,7 @@ function newAction(type: ActionDef["type"]): ActionDef {
     case "changeHealth": return { type, delta: -1 };
     case "destroyType": return { type, target: "coin" };
     case "spawn": return { type, objectType: "enemy" };
+    case "playSound": return { type, sound: "beep" };
     case "showMessage": return { type, text: "Nice!" };
     case "win": return { type, text: "You win! 🏆" };
     case "gameOver": return { type, text: "Game Over!" };

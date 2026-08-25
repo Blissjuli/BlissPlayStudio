@@ -59,7 +59,7 @@ const RESERVED = new Set([
   "obj", "draw", "hits", "groundBelow", "onStart", "onPress", "holdKey",
   "onClick", "everySeconds", "onOverlap", "moveBy", "jump", "addScore",
   "addHealth", "destroy", "destroyType", "spawn", "say", "endGame",
-  "restartGame", "last", "HOLDERS", "OVERLAPS", "KEYMAP", "GRAVITY",
+  "restartGame", "playSound", "last", "HOLDERS", "OVERLAPS", "KEYMAP", "GRAVITY",
   "tick", "spawnedCount", "SPAWN_TPL", "var", "let", "const", "function",
   "if", "else", "for", "while", "return", "new", "true", "false", "null",
   "undefined", "this", "typeof", "window", "document", "Math",
@@ -395,6 +395,29 @@ function restartGame() {
   try { location.reload(); }
   catch (e) { try { parent.postMessage({ __bliss: "error", message: "Press the Restart button above the game." }, "*"); } catch (e2) {} }
 }
+/* ── Sound (Web Audio API synthesis) ── */
+var _audioCtx = null;
+function getAudioCtx() { if (!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)(); return _audioCtx; }
+function playSound(name) {
+  var ctx = getAudioCtx();
+  var osc = ctx.createOscillator();
+  var gain = ctx.createGain();
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  var t = ctx.currentTime;
+  switch (name) {
+    case "beep": osc.type="square"; osc.frequency.setValueAtTime(440,t); gain.gain.setValueAtTime(0.15,t); gain.gain.exponentialRampToValueAtTime(0.001,t+0.15); osc.start(t); osc.stop(t+0.15); break;
+    case "pop": osc.type="sine"; osc.frequency.setValueAtTime(600,t); osc.frequency.exponentialRampToValueAtTime(200,t+0.1); gain.gain.setValueAtTime(0.2,t); gain.gain.exponentialRampToValueAtTime(0.001,t+0.1); osc.start(t); osc.stop(t+0.1); break;
+    case "jump": osc.type="sine"; osc.frequency.setValueAtTime(300,t); osc.frequency.exponentialRampToValueAtTime(900,t+0.15); gain.gain.setValueAtTime(0.15,t); gain.gain.exponentialRampToValueAtTime(0.001,t+0.15); osc.start(t); osc.stop(t+0.15); break;
+    case "collect": osc.type="sine"; osc.frequency.setValueAtTime(523,t); osc.frequency.setValueAtTime(659,t+0.08); osc.frequency.setValueAtTime(784,t+0.16); gain.gain.setValueAtTime(0.18,t); gain.gain.exponentialRampToValueAtTime(0.001,t+0.24); osc.start(t); osc.stop(t+0.24); break;
+    case "hurt": osc.type="sawtooth"; osc.frequency.setValueAtTime(200,t); osc.frequency.exponentialRampToValueAtTime(80,t+0.25); gain.gain.setValueAtTime(0.15,t); gain.gain.exponentialRampToValueAtTime(0.001,t+0.25); osc.start(t); osc.stop(t+0.25); break;
+    case "win": osc.type="sine"; osc.frequency.setValueAtTime(523,t); osc.frequency.setValueAtTime(659,t+0.12); osc.frequency.setValueAtTime(784,t+0.24); osc.frequency.setValueAtTime(1047,t+0.36); gain.gain.setValueAtTime(0.2,t); gain.gain.exponentialRampToValueAtTime(0.001,t+0.5); osc.start(t); osc.stop(t+0.5); break;
+    case "lose": osc.type="sawtooth"; osc.frequency.setValueAtTime(400,t); osc.frequency.exponentialRampToValueAtTime(100,t+0.5); gain.gain.setValueAtTime(0.15,t); gain.gain.exponentialRampToValueAtTime(0.001,t+0.5); osc.start(t); osc.stop(t+0.5); break;
+    case "click": osc.type="square"; osc.frequency.setValueAtTime(800,t); gain.gain.setValueAtTime(0.1,t); gain.gain.exponentialRampToValueAtTime(0.001,t+0.05); osc.start(t); osc.stop(t+0.05); break;
+    case "sparkle": osc.type="sine"; osc.frequency.setValueAtTime(1200,t); osc.frequency.setValueAtTime(1600,t+0.05); osc.frequency.setValueAtTime(2000,t+0.1); gain.gain.setValueAtTime(0.1,t); gain.gain.exponentialRampToValueAtTime(0.001,t+0.15); osc.start(t); osc.stop(t+0.15); break;
+    case "whoosh": osc.type="sawtooth"; osc.frequency.setValueAtTime(100,t); osc.frequency.exponentialRampToValueAtTime(2000,t+0.2); gain.gain.setValueAtTime(0.12,t); gain.gain.exponentialRampToValueAtTime(0.001,t+0.2); osc.start(t); osc.stop(t+0.2); break;
+  }
+}
 /* ── Main loop ── */
 var last = 0;
 var HOLDERS = [];   // {code, fn(dt)} called every frame while key held
@@ -511,6 +534,8 @@ function actionLines(a: ActionDef, ctx: { self: string }, indent: string): strin
       return [`${indent}endGame(false, ${jsStr(esc(a.text))});`];
     case "restart":
       return [`${indent}restartGame();`];
+    case "playSound":
+      return [`${indent}playSound(${jsStr(a.sound)});`];
     case "if":
       return [
         `${indent}if (${condCode(a.condition, ctx.self)}) {`,
