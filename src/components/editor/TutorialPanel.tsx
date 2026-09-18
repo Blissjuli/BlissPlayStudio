@@ -52,7 +52,7 @@ export default function TutorialPanel() {
           <h2 className="font-extrabold">🎓 Mission 1 — Create Your First Game</h2>
           <span className="chip">{doneCount}/{MISSION_STEPS.length}</span>
         </div>
-        <div className="h-2 rounded-full bg-white/8 overflow-hidden mb-5">
+        <div className="h-2 rounded-full bg-[var(--editor-bg-subtle)] overflow-hidden mb-5">
           <div
             className="h-full transition-all duration-500"
             style={{
@@ -71,25 +71,25 @@ export default function TutorialPanel() {
                 key={step.id}
                 className={`rounded-xl border px-4 py-3 flex gap-3 items-start transition ${
                   done
-                    ? "border-mint/40 bg-mint/8"
+                    ? "border-[var(--editor-accent-ok)] bg-[var(--editor-ok-soft)]"
                     : current
-                      ? "border-accent/50 bg-accent/8 pop-in"
-                      : "border-line bg-white/3 opacity-60"
+                      ? "border-[var(--editor-accent)] bg-[var(--editor-accent-soft)] pop-in"
+                      : "border-[var(--editor-border)] bg-[var(--editor-bg-subtle)] opacity-70"
                 }`}
               >
                 <span
                   className={`mt-0.5 w-6 h-6 shrink-0 rounded-full grid place-items-center text-xs font-black ${
-                    done ? "bg-mint text-black" : current ? "bg-accent text-white" : "bg-white/10 text-fog"
+                    done ? "bg-[var(--editor-accent-ok)] text-white" : current ? "bg-[var(--editor-accent)] text-white" : "bg-[var(--editor-bg-subtle)] text-[var(--editor-text-secondary)]"
                   }`}
                 >
                   {done ? "✓" : i + 1}
                 </span>
                 <div>
                   <p className="text-sm font-bold">{step.title}</p>
-                  {!done && <p className="text-xs text-fog mt-0.5 leading-relaxed">{step.hint}</p>}
-                  {current && <p className="text-[11px] text-accent font-bold mt-1">→ You're up!</p>}
+                  {!done && <p className="text-xs text-[var(--editor-text-secondary)] mt-0.5 leading-relaxed">{step.hint}</p>}
+                  {current && <p className="text-[11px] text-[var(--editor-accent)] font-bold mt-1">→ You're up!</p>}
                   {done && (
-                    <p className="text-[11px] text-mint mt-0.5">Completed · +{step.xp} XP</p>
+                    <p className="text-[11px] text-[var(--editor-accent-ok)] mt-0.5">Completed · +{step.xp} XP</p>
                   )}
                 </div>
               </li>
@@ -101,15 +101,15 @@ export default function TutorialPanel() {
           <div className="mt-5 card grad-border p-6 text-center pop-in">
             <div className="text-4xl mb-2">🏆</div>
             <h3 className="font-extrabold text-lg grad-text">Mission Complete!</h3>
-            <p className="text-sm text-fog mt-1.5 leading-relaxed">
+            <p className="text-sm text-[var(--editor-text-secondary)] mt-1.5 leading-relaxed">
               You just used HTML (objects), CSS (styles) and JavaScript (events,
               collisions, variables). Open the Code tab below to see it for yourself.
             </p>
-            <p className="chip mx-auto mt-3 !text-amber !border-amber/40">+120 XP earned</p>
+            <p className="chip mx-auto mt-3 !text-[var(--editor-warn)] !border-[var(--editor-warn)]">+120 XP earned</p>
           </div>
         )}
 
-        <p className="text-[11px] text-fog/70 mt-6 text-center">
+        <p className="text-[11px] text-[var(--editor-text-secondary)] opacity-70 mt-6 text-center">
           More missions, courses & weekly challenges are coming in Phase 2.
         </p>
       </div>

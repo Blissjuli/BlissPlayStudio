@@ -18,7 +18,7 @@ export function Logo({ size = 30 }: { size?: number }) {
 }
 
 export default function SiteHeader() {
-  const { user, init } = useAuth();
+  const { user, isAdmin, init } = useAuth();
   const { theme, toggle } = useTheme();
   const [open, setOpen] = useState(false);
 
@@ -45,6 +45,11 @@ export default function SiteHeader() {
           <Link href="/dashboard" className="px-3.5 py-2 rounded-lg hover:text-snow hover:bg-white/5 transition">
             Dashboard
           </Link>
+          {isAdmin && (
+            <Link href="/bliss" className="px-3.5 py-2 rounded-lg hover:text-snow hover:bg-white/5 transition text-accent">
+              Admin
+            </Link>
+          )}
         </nav>
         <div className="flex items-center gap-2.5">
           {user ? (
@@ -92,6 +97,9 @@ export default function SiteHeader() {
           <Link href="/gallery" onClick={() => setOpen(false)}>Gallery</Link>
           <Link href="/learn" onClick={() => setOpen(false)}>Learn</Link>
           <Link href="/dashboard" onClick={() => setOpen(false)}>Dashboard</Link>
+          {isAdmin && (
+            <Link href="/bliss" onClick={() => setOpen(false)} className="text-accent">Admin</Link>
+          )}
         </div>
       )}
     </header>

@@ -1,0 +1,250 @@
+/* ─────────────────────────────────────────────────────────────
+   Scratch-style puzzle-piece block shapes for the snap-together
+   block canvas. Each block category owns its color; the shapes
+   (stack notches, hat tops, C-block mouth, oval reporters and
+   hexagon booleans) are drawn with CSS pseudo-elements using
+   radial gradients for the tab / socket curves.
+
+   Colors come from the Scratch category palette (globals.css). A
+   block sets --blk (its fill) and --blk-dark (its shadow edge);
+   the notch/tab curves are rendered in --blk with a darker rim.
+   ───────────────────────────────────────────────────────────── */
+
+.canvas-blk {
+  position: relative;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  line-height: 1;
+}
+
+.canvas-blk:active { cursor: grabbing; }
+
+/* base fill: white rounded body with colored edge, like Scratch */
+.canvas-blk-body {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 7px 7px 7px 7px;
+  background: var(--blk);
+  color: #fff;
+  box-shadow:
+    inset 0 -2px 0 rgba(0,0,0,0.18),
+    inset 0 1px 0 rgba(255,255,255,0.35),
+    0 2px 0 var(--blk-dark),
+    0 1px 3px rgba(0,0,0,0.22);
+  white-space: nowrap;
+  position: relative;
+  z-index: 1;
+}
+
+/* notch at the top (male socket) — indentation that a block above sits into */
+.canvas-blk-stack-top::after,
+.canvas-blk-hat .canvas-blk-body::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 16px;
+  width: 30px;
+  height: 5px;
+  background: var(--editor-bg-sunken);
+  border-radius: 0 0 7px 7px;
+  z-index: 2;
+}
+
+/* rounded-top (hat) — no top notch, full rounded top corners */
+.canvas-blk-hat .canvas-blk-body {
+  border-radius: 14px 14px 7px 7px;
+}
+.canvas-blk-hat .canvas-blk-body::after {
+  background: var(--blk);
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,0.18);
+}
+
+/* cap — flat bottom, no bottom notch */
+.canvas-blk-cap .canvas-blk-body {
+  border-radius: 7px 7px 3px 3px;
+}
+
+/* tab at the bottom (female socket) — where the next block connects */
+.canvas-blk-stack-bottom::before,
+.canvas-blk-hat .canvas-blk-body::before,
+.canvas-blk-cap .canvas-blk-body::before {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: 16px;
+  width: 30px;
+  height: 7px;
+  background: var(--blk);
+  border-radius: 0 0 7px 7px;
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,0.18);
+  z-index: 3;
+}
+
+/* reporter (oval) */
+.canvas-blk-reporter .canvas-blk-body {
+  border-radius: 999px;
+  padding: 8px 12px;
+}
+/* boolean (hexagon) — uses a clipped parallelogram look */
+.canvas-blk-boolean .canvas-blk-body {
+  border-radius: 4px;
+  padding: 9px 18px;
+  position: relative;
+}
+.canvas-blk-boolean .canvas-blk-body::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--blk);
+  border-radius: 4px;
+  transform: perspective(80px) rotateY(-16deg);
+  z-index: -1;
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,0.18);
+}
+
+/* ── C-block mouth ─────────────────────────────────────────── */
+.canvas-blk-c .canvas-blk-body {
+  border-radius: 7px 7px 0 0;
+  min-width: 120px;
+}
+.canvas-blk-c .canvas-blk-c-mouth {
+  position: relative;
+  margin-top: -6px;
+  background: var(--blk);
+  border-radius: 0 0 7px 7px;
+  padding: 6px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.canvas-blk-c .canvas-blk-c-mouth .canvas-blk-c-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 8px;
+}
+.canvas-blk-c .canvas-blk-c-closer {
+  display: inline-flex;
+  gap: 6px;
+  padding-top: 4px;
+  margin-top: -4px;
+}
+.canvas-blk-c .canvas-blk-c-closer span {
+  height: 4px;
+  width: 26px;
+  background: #fff;
+  border-radius: 2px;
+  opacity: 0.9;
+  box-shadow: 0 2px 0 rgba(0,0,0,0.25);
+  margin-top: 8px;
+}
+
+/* field buildings inside blocks (white chips / inputs / dropdowns) */
+.canvas-blk-field {
+  display: inline-flex;
+  align-items: center;
+  min-width: 22px;
+  background: #fff;
+  color: #1e1e2e;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,0.12);
+  cursor: text;
+}
+.canvas-blk-field select,
+.canvas-blk-field input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  width: 100%;
+}
+.canvas-blk-field select {
+  cursor: pointer;
+  appearance: none;
+  padding-right: 12px;
+  background-image: linear-gradient(45deg, transparent 50%, #555 50%),
+    linear-gradient(135deg, #555 50%, transparent 50%);
+  background-position: calc(100% - 6px) 50%, calc(100% - 3px) 50%;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+
+/* empty reporter / boolean socket */
+.canvas-blk-socket {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  min-height: 16px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.5);
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.85);
+  cursor: pointer;
+}
+.canvas-blk-socket--report { border-radius: 999px; }
+.canvas-blk-socket--bool { border-radius: 3px; transform: skewX(-12deg); }
+.canvas-blk-socket--bool::after { transform: skewX(12deg); }
+
+/* nested reporter / boolean block inside a socket */
+.canvas-blk-nested { transform: none !important; }
+
+/* snap highlight */
+.canvas-blk-snap-indicator {
+  position: absolute;
+  height: 7px;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(76,151,255,0.6);
+  z-index: 5;
+}
+
+/* drag preview ghost */
+.canvas-blk-drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.92;
+  transform-origin: 0 0;
+}
+.canvas-blk-drag-ghost .canvas-blk::before,
+.canvas-blk-drag-ghost .canvas-blk::after { display: none; }
+
+/* pannable workspace */
+.blk-workspace {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--editor-bg-sunken);
+  background-image: radial-gradient(circle, var(--editor-grid-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+  cursor: default;
+}
+.blk-workspace.is-panning { cursor: grabbing; }
+
+.blk-stack {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* categories in the palette rows reuse the block body */
+.blk-palette-row .canvas-blk-body {
+  cursor: copy;
+}
+.blk-palette-row .canvas-blk-body:hover {
+  filter: brightness(1.03);
+}

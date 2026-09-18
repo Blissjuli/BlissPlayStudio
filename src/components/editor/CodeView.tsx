@@ -4,21 +4,52 @@
 // line numbers, search, copy & download.
 
 import { useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { generateCode } from "@/lib/codegen";
+import { makeCodegenDoc } from "@/lib/blockCompiler";
 import { highlightCode, toLines } from "@/lib/highlight";
 import { useEditor } from "@/stores/editor";
 
 type Lang = "html" | "css" | "js";
+
+interface CodeLine {
+  toks: ReactNode[];
+  n: number;
+}
 
 export default function CodeView() {
   const doc = useEditor((s) => s.doc);
   const [lang, setLang] = useState<Lang>("js");
   const [search, setSearch] = useState("");
 
-  const code = useMemo(() => (doc ? generateCode(doc) : null), [doc]);
+  const code = useMemo(() => (doc ? generateCode(makeCodegenDoc(doc)) : null), [doc]);
 
   const src = code ? code[lang] : "";
-  const lines = useMemo(() => toLines(highlightCode(src, lang), search), [src, lang, search]);
+  const [showEngine, setShowEngine] = useState(false);
+  const lines: { engine: CodeLine[]; game: CodeLine[] } = useMemo(() => {
+    if (lang === "js") {
+      // Split off the engine helper block so the user's own game code is
+      // the star. Engine lines hide behind a toggle (like Scratch's
+      // "show advanced" grey blocks) to keep things beginner-friendly.
+      const all = src.split("\n");
+      const idx = all.findIndex((l) => l.trimStart().startsWith("/* ═══ 2. YOUR GAME"));
+      if (idx > 0) {
+        const engineSrc = all.slice(0, idx).join("\n");
+        const gameSrc = all.slice(idx).join("\n");
+        const engine = toLines(highlightCode(engineSrc, "js"), search);
+        const game = toLines(highlightCode(gameSrc, "js"), search);
+        const enginePart = showEngine
+          ? engine.map((toks, i) => ({ toks, n: i + 1 }))
+          : [];
+        const gamePart = game.map((toks, i) => ({ toks, n: engine.length + i + 1 }));
+        return { engine: enginePart, game: gamePart };
+      }
+    }
+    return {
+      engine: [] as CodeLine[],
+      game: toLines(highlightCode(src, lang), search).map((toks, i) => ({ toks, n: i + 1 })),
+    };
+  }, [src, lang, search, showEngine]);
   const matchCount = search.trim()
     ? src.toLowerCase().split(search.toLowerCase()).length - 1
     : 0;
@@ -36,14 +67,14 @@ export default function CodeView() {
 
   return (
     <div className="flex flex-col h-full min-h-0">
-      <div className="flex items-center gap-1 px-3 pt-2 pb-0 border-b border-line/60 shrink-0">
+      <div className="flex items-center gap-1 px-3 pt-2 pb-0 border-b border-[var(--editor-border)] shrink-0">
         {(["html", "css", "js"] as Lang[]).map((l) => (
           <button
             key={l}
             data-dock-tab={`code-${l}`}
             onClick={() => setLang(l)}
-            className={`px-4 py-2 rounded-t-lg text-xs font-extrabold tracking-wide transition ${
-              lang === l ? "bg-white/8 text-snow" : "text-fog hover:text-snow"
+            className={`px-4 py-2 rounded-t-lg text-xs font-extrabold tracking-wide transition border-b-2 ${
+              lang === l ? "bg-[var(--editor-accent-soft)] text-[var(--editor-accent)] border-[var(--editor-accent)]" : "text-[var(--editor-text-secondary)] hover:text-[var(--editor-text-primary)] border-transparent"
             }`}
           >
             {l.toUpperCase()}
@@ -51,7 +82,7 @@ export default function CodeView() {
         ))}
         <div className="ml-auto flex items-center gap-1.5 pb-1">
           {search && (
-            <span className="text-[10px] text-fog mr-1">{matchCount} match{matchCount === 1 ? "" : "es"}</span>
+            <span className="text-[10px] text-[var(--editor-text-secondary)] mr-1">{matchCount} match{matchCount === 1 ? "" : "es"}</span>
           )}
           <input
             className="input !py-1 !px-2 !text-xs !w-40"
@@ -68,20 +99,39 @@ export default function CodeView() {
         </div>
       </div>
 
-      <div className="flex-1 overflow-auto bg-[#0a0a14] min-h-0">
+      <div className="code-dark flex-1 overflow-auto bg-[var(--code-bg)] min-h-0">
         <div className="flex min-h-full text-[12px] leading-[1.65]">
           {/* line numbers */}
-          <div className="select-none text-right py-3 pl-4 pr-2 text-fog/50 codeblock border-r border-line/60 sticky left-0 bg-[#0a0a14]">
-            {lines.map((_, i) => (
-              <div key={i}>{i + 1}</div>
+          <div className="select-none text-right py-3 pl-4 pr-2 text-[var(--code-text-muted)] opacity-70 codeblock border-r border-[var(--code-border)] sticky left-0 bg-[var(--code-bg)]">
+            {lines.engine.map((l) => (
+              <div key={`e${l.n}`}>{l.n}</div>
+            ))}
+            {lines.game.map((l) => (
+              <div key={`g${l.n}`}>{l.n}</div>
             ))}
           </div>
           {/* code */}
-          <pre className="codeblock py-3 pl-4 pr-6 flex-1 text-snow/90">
+          <pre className="codeblock py-3 pl-4 pr-6 flex-1 text-[var(--code-text)]">
             <code>
-              {lines.map((lineTokens, i) => (
-                <div key={i} className="whitespace-pre">
-                  {lineTokens.length ? lineTokens : "\u00A0"}
+              {lang === "js" && lines.engine.length === 0 && lines.game.length > 0 && (
+                <div className="pb-1">
+                  <button
+                    onClick={() => setShowEngine((v) => !v)}
+                    className="text-[11px] font-bold tracking-wide text-[var(--code-text-muted)] hover:text-[var(--code-text)] uppercase transition-colors"
+                    title={showEngine ? "Hide the engine helper code" : "Show the engine helper code"}
+                  >
+                    {showEngine ? "▾" : "▸"} Show helper engine
+                  </button>
+                </div>
+              )}
+              {lines.engine.map((l) => (
+                <div key={`e${l.n}`} className="whitespace-pre opacity-60">
+                  {l.toks.length ? l.toks : "\u00A0"}
+                </div>
+              ))}
+              {lines.game.map((l) => (
+                <div key={`g${l.n}`} className="whitespace-pre">
+                  {l.toks.length ? l.toks : "\u00A0"}
                 </div>
               ))}
             </code>
@@ -89,7 +139,7 @@ export default function CodeView() {
         </div>
       </div>
 
-      <div className="border-t border-line/60 px-4 py-1.5 text-[10px] text-fog/70 shrink-0">
+      <div className="border-t border-[var(--editor-border)] px-4 py-1.5 text-[10px] text-[var(--editor-text-secondary)] opacity-70 shrink-0">
         💡 This is YOUR code — generated live from your blocks. Change something on the stage and watch it update.
       </div>
     </div>

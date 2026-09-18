@@ -1,0 +1,61 @@
+:root {
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+
+  /* Surfaces */
+  --bg-app: #f4f6fb;
+  --bg-navbar: #ffffff;
+  --bg-panel: #ffffff;
+  --bg-palette: #fbfcfe;
+  --bg-category-sidebar: #ffffff;
+  --bg-canvas: #ffffff;
+  --bg-workspace: #eef1f8;
+  --bg-input: #f1f3f8;
+  --bg-hover: #eef1f7;
+  --bg-active: #e6e9f2;
+
+  /* Text */
+  --text-primary: #1f2430;
+  --text-secondary: #5b6472;
+  --text-muted: #8b93a1;
+  --text-on-accent: #ffffff;
+
+  /* Borders */
+  --border-color: #e3e7f0;
+  --border-strong: #d5dae6;
+
+  /* Accent / brand */
+  --accent: #4f6ef7;
+  --accent-hover: #3f5de0;
+  --accent-soft: #eef1fe;
+
+  /* Buttons */
+  --btn-green: #2bb673;
+  --btn-green-hover: #25a165;
+  --btn-red: #e05d5d;
+  --btn-red-hover: #cc4d4d;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(20, 30, 60, 0.06);
+  --shadow-md: 0 4px 14px rgba(20, 30, 60, 0.10);
+  --shadow-lg: 0 10px 30px rgba(20, 30, 60, 0.16);
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  /* Category colors (distinctive theme) */
+  --cat-motion: #3f7be8;
+  --cat-looks: #9d55d6;
+  --cat-sound: #e05db0;
+  --cat-events: #e8b73c;
+  --cat-control: #e8803c;
+  --cat-sensing: #3fb4d6;
+  --cat-operators: #46b964;
+  --cat-variables: #e8733b;
+  --cat-myblocks: #d65b6b;
+
+  --logo-color: #4f6ef7;
+}

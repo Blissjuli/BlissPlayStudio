@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BlockCraft Studio</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/navbar.css">
+  <link rel="stylesheet" href="css/palette.css">
+  <link rel="stylesheet" href="css/blocks.css">
+  <link rel="stylesheet" href="css/scripting.css">
+  <link rel="stylesheet" href="css/stage.css">
+</head>
+<body>
+  <div id="app">
+    <nav id="navbar">
+      <div class="nav-left">
+        <div class="logo">
+          <svg width="28" height="28" viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="6" fill="var(--logo-color)"/><rect x="7" y="8" width="4" height="12" rx="2" fill="#fff"/><rect x="13" y="6" width="4" height="16" rx="2" fill="#fff" transform="rotate(-10 15 14)"/></svg>
+          <span class="logo-text">BlockCraft</span>
+        </div>
+        <div class="project-name-wrap">
+          <input type="text" id="project-name" value="My Project" spellcheck="false">
+        </div>
+      </div>
+      <div class="nav-center">
+        <div class="nav-menu-item" data-menu="file">File</div>
+        <div class="nav-menu-item" data-menu="edit">Edit</div>
+        <div class="nav-menu-item" data-menu="settings">Settings</div>
+      </div>
+      <div class="nav-right">
+        <div class="nav-icon-btn" id="btn-share" title="Share">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        </div>
+        <div class="user-avatar" id="user-avatar">U</div>
+      </div>
+    </nav>
+
+    <main id="workspace">
+      <aside id="palette-panel">
+        <div id="category-sidebar"></div>
+        <div id="block-palette">
+          <div id="palette-search-wrap">
+            <input type="text" id="palette-search" placeholder="Search blocks...">
+          </div>
+          <div id="palette-blocks"></div>
+        </div>
+      </aside>
+
+      <section id="scripting-area">
+        <div id="scripting-toolbar">
+          <div id="block-count">Blocks: 0</div>
+        </div>
+        <div id="scripting-workspace">
+          <div id="script-canvas"></div>
+        </div>
+        <div id="zoom-controls">
+          <button id="zoom-in" title="Zoom In">+</button>
+          <button id="zoom-reset" title="Reset Zoom">100%</button>
+          <button id="zoom-out" title="Zoom Out">−</button>
+        </div>
+      </section>
+
+      <aside id="right-panel">
+        <div id="stage-container">
+          <div id="stage-controls">
+            <button id="btn-green-flag" class="stage-btn green-flag" title="Green Flag">▶</button>
+            <button id="btn-stop" class="stage-btn stop-btn" title="Stop">⏹</button>
+          </div>
+          <div id="stage-wrapper">
+            <canvas id="stage-canvas" width="480" height="360"></canvas>
+            <div id="stage-overlay"></div>
+          </div>
+        </div>
+        <div id="bottom-panels">
+          <div id="sprite-panel">
+            <div id="sprite-info">
+              <div class="sprite-info-row">
+                <label>x</label><input type="number" id="sprite-x" value="0">
+                <label>y</label><input type="number" id="sprite-y" value="0">
+              </div>
+              <div class="sprite-info-row">
+                <label>size</label><input type="number" id="sprite-size" value="100" min="5" max="500">
+                <label>dir</label><input type="number" id="sprite-dir" value="90" min="-180" max="180">
+              </div>
+              <div class="sprite-info-row">
+                <button id="btn-show-sprite" class="icon-toggle" title="Show">👁</button>
+                <button id="btn-hide-sprite" class="icon-toggle" title="Hide">🚫</button>
+              </div>
+            </div>
+            <div id="sprite-list">
+              <div id="sprite-thumbs"></div>
+              <button id="add-sprite-btn" class="add-thumb-btn" title="Add Sprite">
+                <span class="add-icon">+</span>
+                <span>Add</span>
+              </button>
+            </div>
+          </div>
+          <div id="backdrop-panel">
+            <div id="backdrop-list">
+              <div id="backdrop-thumbs"></div>
+              <button id="add-backdrop-btn" class="add-thumb-btn backdrop-add" title="Add Backdrop">
+                <span class="add-icon">+</span>
+                <span>Add</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="js/blockDefs.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/blocks.js"></script>
+  <script src="js/palette.js"></script>
+  <script src="js/snap.js"></script>
+  <script src="js/scriptingArea.js"></script>
+  <script src="js/interpreter.js"></script>
+  <script src="js/stage.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/variables.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

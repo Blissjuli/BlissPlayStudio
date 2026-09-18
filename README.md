@@ -107,7 +107,18 @@ Without these env vars the app simply stays in Offline Mode — nothing breaks.
 npm install
 npm run dev        # http://localhost:3000
 npm run typecheck  # strict TypeScript check
+npm test           # Vitest unit + jsdom render tests
 npm run build      # production build (what Vercel runs)
+```
+
+Real-browser smoke test (needs the dev server running on port 3000):
+
+```bash
+npm run dev
+npm run test:browser   # scripts/browser-smoke.mjs — headless Edge/Chrome:
+                       # 9 category palettes render, drag-drop, green flag runs
+# Full-route error audit (visits every page incl. admin panel, offline mode):
+node scripts/route-audit.mjs
 ```
 
 Requires Node 18.18+ (built with Node 24).

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
+import CinematicPreview from "@/components/dashboard/CinematicPreview";
 import { listPublishedGames, incrementPlays, likeGame } from "@/lib/gallery";
 import type { PublishedGame } from "@/lib/types";
 
@@ -60,14 +61,19 @@ export default function GalleryPage() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {games.map((g) => (
               <div key={g.id} className="card card-hover overflow-hidden flex flex-col">
-                <Link href={`/gallery/${g.id}`} className="block">
-                  <div className="aspect-video bg-[#101426] grid place-items-center text-4xl border-b border-line">
-                    🎮
-                  </div>
+                <Link href={`/gallery/${g.id}`} className="block group">
+                  <CinematicPreview doc={g.doc} height={150} />
                 </Link>
                 <div className="p-4 flex-1 flex flex-col">
                   <Link href={`/gallery/${g.id}`}>
-                    <h3 className="font-bold truncate hover:text-accent transition">{g.title}</h3>
+                    <h3 className="font-bold truncate hover:text-accent transition">
+                      {g.title}
+                      {g.isSystemDemo && (
+                        <span className="ml-2 inline-block align-middle text-[10px] uppercase tracking-wide text-accent bg-accent/10 border border-accent/30 rounded-full px-2 py-0.5">
+                          Demo
+                        </span>
+                      )}
+                    </h3>
                   </Link>
                   <p className="text-xs text-fog mt-1">by {g.authorName}</p>
                   <p className="text-xs text-fog mt-0.5">{g.description}</p>

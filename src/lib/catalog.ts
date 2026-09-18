@@ -1,64 +1,130 @@
-// Component Library catalogue — every draggable / clickable item in the
-// LEFT sidebar of the editor. CSS items apply style presets to the current
-// selection; JS items insert logic (event + action templates).
+// Block palette catalog — the full set of Scratch-style blocks a learner
+// can snap into a script. Kept a separate module so the editor shell can
+// import it (and the selected project) together on route load.
 
-export type CatalogCategory = "html" | "css" | "js";
-export type CatalogKind = "element" | "style" | "logic";
+import type { ActionDef, EventDef, NumExpr } from "./types";
 
-export interface CatalogItem {
-  id: string;
-  category: CatalogCategory;
-  kind: CatalogKind;
-  name: string;
-  desc: string;
-  difficulty: 1 | 2 | 3; // beginner → advanced
-  icon: string; // emoji glyph, kept dependency-free
-  // for elements:
-  objectType?: import("./types").ObjectType;
-  // for logic items — a rule template factory applied to selection:
-  logic?: "start" | "key-move" | "key-jump" | "click" | "collision-score" | "collision-hurt"
-    | "every-spawn" | "if-win" | "repeat-jump" | "touch-destroy";
+export type BlockCategory =
+  | "events"
+  | "motion"
+  | "looks"
+  | "sound"
+  | "control"
+  | "sensing"
+  | "operators"
+  | "variables"
+  | "myblocks";
+
+export interface CategoryMeta {
+  id: BlockCategory;
+  label: string;
+  color: string; // exact Scratch category hex
+  icon: string;
 }
 
-export const CATALOG: CatalogItem[] = [
-  // ── HTML ELEMENTS ────────────────────────────────────────────
-  { id: "el-player", category: "html", kind: "element", objectType: "player", name: "Player", desc: "The character the user controls.", difficulty: 1, icon: "🕹️" },
-  { id: "el-enemy", category: "html", kind: "element", objectType: "enemy", name: "Enemy", desc: "An object to avoid or defeat.", difficulty: 1, icon: "👾" },
-  { id: "el-platform", category: "html", kind: "element", objectType: "platform", name: "Platform", desc: "A solid surface actors stand on.", difficulty: 1, icon: "🧱" },
-  { id: "el-button", category: "html", kind: "element", objectType: "button", name: "Button", desc: "Clickable UI button.", difficulty: 1, icon: "🔘" },
-  { id: "el-text", category: "html", kind: "element", objectType: "text", name: "Text", desc: "A text label on the stage.", difficulty: 1, icon: "🔤" },
-  { id: "el-shape", category: "html", kind: "element", objectType: "shape", name: "Shape", desc: "Decorative rectangle or circle.", difficulty: 1, icon: "⬛" },
-  { id: "el-coin", category: "html", kind: "element", objectType: "coin", name: "Coin", desc: "Collectible pickup worth points.", difficulty: 1, icon: "🪙" },
-
-  // ── CSS STYLE PRESETS ────────────────────────────────────────
-  { id: "st-color", category: "css", kind: "style", name: "Color", desc: "Change the fill color.", difficulty: 1, icon: "🎨" },
-  { id: "st-size", category: "css", kind: "style", name: "Width & Height", desc: "Resize the selected objects.", difficulty: 1, icon: "📐" },
-  { id: "st-radius", category: "css", kind: "style", name: "Border Radius", desc: "Round the corners (50% = circle).", difficulty: 1, icon: "⚪" },
-  { id: "st-border", category: "css", kind: "style", name: "Border", desc: "Add an outline around the object.", difficulty: 2, icon: "🖼️" },
-  { id: "st-shadow", category: "css", kind: "style", name: "Shadow", desc: "Add a soft drop shadow.", difficulty: 2, icon: "🌫️" },
-  { id: "st-opacity", category: "css", kind: "style", name: "Opacity", desc: "Make an object see-through.", difficulty: 2, icon: "👻" },
-  { id: "st-animation", category: "css", kind: "style", name: "Animation", desc: "Pulse, spin, float or blink forever.", difficulty: 2, icon: "✨" },
-  { id: "st-font", category: "css", kind: "style", name: "Font Size", desc: "Bigger or smaller text.", difficulty: 1, icon: "🔠" },
-  { id: "st-bg", category: "css", kind: "style", name: "Background", desc: "Change the stage background color.", difficulty: 1, icon: "🌄" },
-
-  // ── JAVASCRIPT LOGIC ─────────────────────────────────────────
-  { id: "lg-start", category: "js", kind: "logic", logic: "start", name: "Game Start", desc: "Runs once when the game starts.", difficulty: 1, icon: "▶️" },
-  { id: "lg-key-move", category: "js", kind: "logic", logic: "key-move", name: "Key Pressed → Move", desc: "Arrow keys move this object.", difficulty: 1, icon: "⌨️" },
-  { id: "lg-key-jump", category: "js", kind: "logic", logic: "key-jump", name: "Space → Jump", desc: "Press Space to jump with gravity.", difficulty: 2, icon: "🦘" },
-  { id: "lg-click", category: "js", kind: "logic", logic: "click", name: "Mouse Click", desc: "Runs when this object is clicked.", difficulty: 1, icon: "🖱️" },
-  { id: "lg-collision-score", category: "js", kind: "logic", logic: "collision-score", name: "Collision → Score", desc: "Touching a coin increases score and destroys it.", difficulty: 2, icon: "💥" },
-  { id: "lg-collision-hurt", category: "js", kind: "logic", logic: "collision-hurt", name: "Collision → Health", desc: "Touching an enemy decreases health.", difficulty: 2, icon: "❤️" },
-  { id: "lg-every-spawn", category: "js", kind: "logic", logic: "every-spawn", name: "Every X sec → Spawn", desc: "Spawn a falling enemy repeatedly.", difficulty: 3, icon: "⏱️" },
-  { id: "lg-if-win", category: "js", kind: "logic", logic: "if-win", name: "If Score ≥ N → Win", desc: "Condition + Level Complete screen.", difficulty: 3, icon: "🏆" },
-  { id: "lg-repeat-jump", category: "js", kind: "logic", logic: "repeat-jump", name: "Repeat Loop", desc: "Repeat actions a number of times.", difficulty: 3, icon: "🔁" },
-  { id: "lg-touch-destroy", category: "js", kind: "logic", logic: "touch-destroy", name: "Touching → Destroy", desc: "Destroy this object on touch.", difficulty: 2, icon: "🗑️" },
-  { id: "lg-sound", category: "js", kind: "logic", name: "Play Sound", desc: "Play a synthesized sound effect.", difficulty: 1, icon: "🔊" },
+// Exact Scratch 3.0 category colors.
+export const CATEGORIES: CategoryMeta[] = [
+  { id: "motion",    label: "Motion",    color: "var(--scratch-motion)",    icon: "➤" },
+  { id: "looks",     label: "Looks",     color: "var(--scratch-looks)",     icon: "✪" },
+  { id: "sound",     label: "Sound",     color: "var(--scratch-sound)",     icon: "♪" },
+  { id: "events",    label: "Events",    color: "var(--scratch-events)",    icon: "⚑" },
+  { id: "control",   label: "Control",   color: "var(--scratch-control)",   icon: "⟳" },
+  { id: "sensing",   label: "Sensing",   color: "var(--scratch-sensing)",   icon: "📡" },
+  { id: "operators", label: "Operators", color: "var(--scratch-operators)", icon: "∑" },
+  { id: "variables", label: "Data",      color: "var(--scratch-data)",      icon: "🅧" },
+  { id: "myblocks",  label: "My Blocks", color: "var(--scratch-myblocks)",  icon: "🧩" },
 ];
 
-export function diffLabel(d: number): string {
-  return d === 1 ? "Beginner" : d === 2 ? "Intermediate" : "Advanced";
+export interface BlockDef {
+  label: string;
+  category: BlockCategory;
+  event?: EventDef;
+  action?: ActionDef;
+  /** Attached operator reporter (Operators palette chips). Clicking one
+      drops a default instance of this operator into the focused expression
+      slot of the active logic block. */
+  operator?: NumExpr;
 }
 
-export function diffColor(d: number): string {
-  return d === 1 ? "#34d399" : d === 2 ? "#fbbf24" : "#fb7185";
-}
+export const BLOCKS: BlockDef[] = [
+  // Events
+  { label: "when game starts",       category: "events", event: { type: "start" } },
+  { label: "when ← pressed",         category: "events", event: { type: "key", key: "left" } },
+  { label: "when → pressed",         category: "events", event: { type: "key", key: "right" } },
+  { label: "when ↑ pressed",         category: "events", event: { type: "key", key: "up" } },
+  { label: "when ↓ pressed",         category: "events", event: { type: "key", key: "down" } },
+  { label: "when space pressed",     category: "events", event: { type: "key", key: "space" } },
+  { label: "when clicked",           category: "events", event: { type: "click" } },
+  { label: "when touches…",          category: "events", event: { type: "collisionWith", target: "any" } },
+  { label: "every 2 seconds",        category: "events", event: { type: "every", seconds: 2 } },
+
+  // Motion
+  { label: "move right 10px",        category: "motion", action: { type: "move", dir: "right", px: 10 } },
+  { label: "move left 10px",         category: "motion", action: { type: "move", dir: "left", px: 10 } },
+  { label: "move up 10px",           category: "motion", action: { type: "move", dir: "up", px: 10 } },
+  { label: "move down 10px",         category: "motion", action: { type: "move", dir: "down", px: 10 } },
+  { label: "jump",                   category: "motion", action: { type: "jump", power: 520 } },
+
+  // Looks
+  { label: "show message",           category: "looks", action: { type: "showMessage", text: "Hello!" } },
+  { label: "win level",              category: "looks", action: { type: "win", text: "You win!" } },
+  { label: "game over",              category: "looks", action: { type: "gameOver", text: "Game Over!" } },
+  { label: "next costume",           category: "looks", action: { type: "nextCostume" } },
+
+  // Sound
+  { label: "play beep",             category: "sound", action: { type: "playSound", sound: "beep" } },
+  { label: "play pop",              category: "sound", action: { type: "playSound", sound: "pop" } },
+  { label: "play jump",             category: "sound", action: { type: "playSound", sound: "jump" } },
+  { label: "play collect",          category: "sound", action: { type: "playSound", sound: "collect" } },
+  { label: "play hurt",             category: "sound", action: { type: "playSound", sound: "hurt" } },
+  { label: "play win",              category: "sound", action: { type: "playSound", sound: "win" } },
+  { label: "play sparkle",          category: "sound", action: { type: "playSound", sound: "sparkle" } },
+
+  // Control
+  { label: "if score ≥ 5",           category: "control", action: { type: "if", condition: { kind: "scoreAtLeast", n: 5 }, actions: [] } },
+  { label: "if health ≤ 0",          category: "control", action: { type: "if", condition: { kind: "healthAtMost", n: 0 }, actions: [] } },
+  { label: "if touching…",           category: "control", action: { type: "if", condition: { kind: "touching", target: "any" }, actions: [] } },
+  { label: "repeat 3×",              category: "control", action: { type: "repeat", times: 3, actions: [] } },
+  { label: "repeat 5×",              category: "control", action: { type: "repeat", times: 5, actions: [] } },
+  { label: "restart game",           category: "control", action: { type: "restart" } },
+
+  // Sensing
+  { label: "ask and wait",           category: "sensing", action: { type: "showMessage", text: "What's your name?" } },
+  { label: "key pressed?",           category: "sensing", action: { type: "if", condition: { kind: "keyDown", key: "space" }, actions: [] } },
+  { label: "touching edge?",         category: "sensing", action: { type: "if", condition: { kind: "touching", target: "any" }, actions: [] } },
+
+  // Variables
+  { label: "change score +1",        category: "variables", action: { type: "changeScore", delta: 1 } },
+  { label: "change score −1",        category: "variables", action: { type: "changeScore", delta: -1 } },
+  { label: "change health +1",       category: "variables", action: { type: "changeHealth", delta: 1 } },
+  { label: "change health −1",       category: "variables", action: { type: "changeHealth", delta: -1 } },
+  { label: "destroy self",           category: "variables", action: { type: "destroySelf" } },
+  { label: "destroy type",           category: "variables", action: { type: "destroyType", target: "coin" } },
+  { label: "spawn enemy",            category: "variables", action: { type: "spawn", objectType: "enemy" } },
+
+  // Operators — reporter blocks. These produce a value that gets inserted
+  // into a numeric slot (e.g. "change score by…", "jump by…") rather than
+  // forming their own script. Defaults are the "empty" two-operand shapes.
+  { label: "▢ + ▢",                  category: "operators", operator: { e: "add", a: { e: "num", n: 0 }, b: { e: "num", n: 0 } } },
+  { label: "▢ − ▢",                  category: "operators", operator: { e: "sub", a: { e: "num", n: 0 }, b: { e: "num", n: 0 } } },
+  { label: "▢ × ▢",                  category: "operators", operator: { e: "mul", a: { e: "num", n: 0 }, b: { e: "num", n: 0 } } },
+  { label: "▢ ÷ ▢",                  category: "operators", operator: { e: "div", a: { e: "num", n: 0 }, b: { e: "num", n: 0 } } },
+  { label: "▢ mod ▢",                category: "operators", operator: { e: "mod", a: { e: "num", n: 0 }, b: { e: "num", n: 1 } } },
+  { label: "pick random ▢ to ▢",     category: "operators", operator: { e: "pickRandom", a: { e: "num", n: 1 }, b: { e: "num", n: 10 } } },
+  { label: "sqrt of ▢",              category: "operators", operator: { e: "sqrt", x: { e: "num", n: 0 } } },
+  { label: "abs of ▢",               category: "operators", operator: { e: "abs", x: { e: "num", n: 0 } } },
+  { label: "floor of ▢",             category: "operators", operator: { e: "floor", x: { e: "num", n: 0 } } },
+  { label: "ceil of ▢",              category: "operators", operator: { e: "ceil", x: { e: "num", n: 0 } } },
+  { label: "round of ▢",             category: "operators", operator: { e: "round", x: { e: "num", n: 0 } } },
+  { label: "sin of ▢",               category: "operators", operator: { e: "sin", x: { e: "num", n: 0 } } },
+  { label: "cos of ▢",               category: "operators", operator: { e: "cos", x: { e: "num", n: 0 } } },
+  { label: "tan of ▢",               category: "operators", operator: { e: "tan", x: { e: "num", n: 0 } } },
+  { label: "ln of ▢",                category: "operators", operator: { e: "ln", x: { e: "num", n: 1 } } },
+  { label: "log₁₀ of ▢",             category: "operators", operator: { e: "log10", x: { e: "num", n: 1 } } },
+  { label: "e^▢",                    category: "operators", operator: { e: "exp", x: { e: "num", n: 0 } } },
+  { label: "10^▢",                   category: "operators", operator: { e: "pow10", x: { e: "num", n: 0 } } },
+
+  // My Blocks
+  { label: "define my block",        category: "myblocks", event: { type: "start" } },
+  { label: "call my block",          category: "myblocks", action: { type: "playSound", sound: "beep" } },
+];

@@ -5,7 +5,56 @@
 // no external API involved.
 // ─────────────────────────────────────────────────────────────
 
-export const DOC_VERSION = 1;
+export const DOC_VERSION = 2;
+
+// ── Scratch-style block tree types ─────────────────────
+// These model a jigsaw-script tree like Scratch 3.0. Each
+// node has an opcode, a visual shape, typed input slots
+// (literals or nested reporter nodes), and optional next /
+// children links for sequencing and C-block wrapping.
+
+export type BlockShape =
+  | "hat"      // rounded top, bottom notch  (event hat)
+  | "stack"    // top notch + bottom notch   (standard command)
+  | "c"        // hat + mouth + bottom notch (repeat / forever / if)
+  | "reporter" // oval                       (value in a slot)
+  | "boolean"  // hexagon                    (condition in a slot)
+  | "cap";     // flat bottom, top notch only (stop / terminate)
+
+export type InputSlotValue =
+  | { kind: "literal"; value: number | string }
+  | { kind: "node"; node: BlockNode }   // nested reporter/boolean
+  | { kind: "empty" };                  // unfilled socket
+
+export interface BlockNode {
+  id: string;
+  opcode: string;
+  shape: BlockShape;
+  /** Named input slots. Values are literal constants or nested reporter
+   *  nodes (ovals / hexagons). Keys match the block definition in catalog.ts. */
+  inputs: Record<string, InputSlotValue>;
+  /** Named dropdown / field values (e.g. "dir" → "left", "target" → "coin"). */
+  fields: Record<string, string>;
+  /** Next block in the stack below (null = end of chain). */
+  next: BlockNode | null;
+  /** For C-blocks: named body branches. Each branch holds an array of
+   *  blocks that sit inside the C-block "mouth". A plain `repeat` has
+   *  a single "do" branch; `if-else` has "do" and "else" branches. */
+  children?: Record<string, BlockNode[]>;
+}
+
+export interface BlockStack {
+  id: string;
+  root: BlockNode;
+  /** Canvas position in px (pan-coordinate space). */
+  x: number;
+  y: number;
+}
+
+/** All block scripts belonging to a single game object, keyed by object ID. */
+export interface BlockScriptSet {
+  stacks: BlockStack[];
+}
 
 export type ObjectType =
   | "player"
@@ -31,6 +80,16 @@ export interface ObjStyle {
   textColor: string;
 }
 
+/** An alternate appearance a sprite can switch to ("next costume"). */
+export interface Costume {
+  id: string;
+  name: string;
+  fill: string;
+  radius: number;
+  borderWidth: number;
+  borderColor: string;
+}
+
 export interface Physics {
   gravity: boolean; // affected by gravity (platformer mode)
   speed: number; // px/s horizontal speed for key movement
@@ -53,6 +112,34 @@ export type Cond =
   | { kind: "touching"; target: ObjectType | "any" }
   | { kind: "keyDown"; key: KeyName };
 
+/**
+ * A numeric reporter expression — the "Operators" palette. A small
+ * recursive AST so learners can nest operators like `sqrt(score) * 2`
+ * or `pick random 1 to 10`. The code generator turns this into real
+ * JavaScript (Math.* calls over live `state` variables).
+ */
+export type NumExpr =
+  | { e: "num"; n: number }
+  | { e: "var"; name: string } // score / health / user variables
+  | { e: "pickRandom"; a: NumExpr; b: NumExpr }
+  | { e: "add"; a: NumExpr; b: NumExpr }
+  | { e: "sub"; a: NumExpr; b: NumExpr }
+  | { e: "mul"; a: NumExpr; b: NumExpr }
+  | { e: "div"; a: NumExpr; b: NumExpr }
+  | { e: "mod"; a: NumExpr; b: NumExpr }
+  | { e: "sqrt"; x: NumExpr }
+  | { e: "abs"; x: NumExpr }
+  | { e: "floor"; x: NumExpr }
+  | { e: "ceil"; x: NumExpr }
+  | { e: "round"; x: NumExpr }
+  | { e: "sin"; x: NumExpr }
+  | { e: "cos"; x: NumExpr }
+  | { e: "tan"; x: NumExpr }
+  | { e: "ln"; x: NumExpr }
+  | { e: "log10"; x: NumExpr }
+  | { e: "exp"; x: NumExpr }
+  | { e: "pow10"; x: NumExpr };
+
 export type SoundName =
   | "beep"
   | "pop"
@@ -66,11 +153,12 @@ export type SoundName =
   | "whoosh";
 
 export type ActionDef =
-  | { type: "move"; dir: "left" | "right" | "up" | "down"; px: number }
-  | { type: "jump"; power: number }
-  | { type: "changeScore"; delta: number }
-  | { type: "changeHealth"; delta: number }
+  | { type: "move"; dir: "left" | "right" | "up" | "down"; px: number; expr?: NumExpr }
+  | { type: "jump"; power: number; expr?: NumExpr }
+  | { type: "changeScore"; delta: number; expr?: NumExpr }
+  | { type: "changeHealth"; delta: number; expr?: NumExpr }
   | { type: "destroySelf" }
+  | { type: "nextCostume" }
   | { type: "destroyType"; target: ObjectType }
   | { type: "spawn"; objectType: ObjectType }
   | { type: "showMessage"; text: string }
@@ -86,6 +174,8 @@ export interface LogicRule {
   enabled: boolean;
   event: EventDef;
   actions: ActionDef[];
+  /** Optional sticky-note comment shown on the script + emitted as a JS comment. */
+  comment?: string;
 }
 
 export interface GameObject {
@@ -97,9 +187,13 @@ export interface GameObject {
   width: number;
   height: number;
   rotation: number; // degrees
+  /** Scratch-style size in percent (100% = natural width/height in px). */
+  scale?: number;
   style: ObjStyle;
   physics: Physics;
   logic: LogicRule[];
+  /** Alternate appearances; the primary look lives in `style`. */
+  costumes?: Costume[];
   locked?: boolean;
   hidden?: boolean;
 }
@@ -124,11 +218,26 @@ export interface ProjectDoc {
   variables: {
     score: number;
     health: number;
+    /** Show a live on-stage watcher for each variable. When a variable is
+        changed by logic it is watched automatically; these override that. */
+    watchScore?: boolean;
+    watchHealth?: boolean;
+    /** User-created variables ("Make a Variable" in the Data palette). */
+    custom?: Record<string, number>;
+    /** Names of custom variables displayed as live on-stage watchers. */
+    watchCustom?: string[];
   };
   settings: {
     snap: number; // grid size in px, 0 disables snapping in editor
     grid: boolean;
+    /** Which script editor drives codegen for an object:
+     *  "rules" = classic WHEN→DO rule rows (objects[].logic);
+     *  "blocks" = new scratch-style snap-together canvas (blockScripts). */
+    scriptMode?: "rules" | "blocks";
   };
+  /** Scratch-style snap-together block scripts. Keyed by object ID.
+   *  Optional — v1 projects only have `objects[].logic` and still work. */
+  blockScripts?: Record<string, BlockScriptSet>;
 }
 
 // ── generated code bundle ────────────────────
@@ -152,4 +261,10 @@ export interface PublishedGame {
   playCount: number;
   likes: number;
   doc: ProjectDoc;
+  /** Auth uid that owns this entry. Firestore rules require it to match request.auth.uid on create. */
+  ownerId?: string;
+  /** Public entries are readable by everyone; used by the single-doc read rule. */
+  visibility?: "public";
+  /** True for official BlissPlay demo games seeded so the gallery is never empty. */
+  isSystemDemo?: boolean;
 }

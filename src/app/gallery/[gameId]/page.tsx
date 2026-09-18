@@ -51,7 +51,7 @@ export default function PlayPage() {
               {code && (
                 <iframe
                   title={game.title}
-                  sandbox="allow-scripts allow-modals"
+                  sandbox="allow-scripts"
                   srcDoc={code}
                   className="rounded-xl border border-line shadow-2xl bg-black"
                   style={{

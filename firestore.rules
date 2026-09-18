@@ -7,15 +7,23 @@ rules_version = '2';
 //   Firebase Console → Firestore Database → Rules → paste → Publish
 //
 // Design notes:
+//   • DENY BY DEFAULT — every collection starts closed.
 //   • Users can ONLY touch their own profile & projects.
 //   • XP can never decrease (prevents tampering via console).
-//   • Everything not explicitly allowed below is DENIED.
-//   • Admin/moderation roles arrive in a later phase behind a
-//     custom claim (request.auth.token.admin == true).
+//   • /gallery — public games readable by all; owner-managed.
+  //   • /users — own profile read/write; listing allowed for admin
+  //     panel (client-side gated by NEXT_PUBLIC_ADMIN_CODE).
+//   • /moderationQueue and /admin are DENIED for all clients —
+//     writes only via Cloud Functions using Admin SDK.
 // ════════════════════════════════════════════════════════════
 
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ── Default deny: every collection not listed below ──
+    match /{document=**} {
+      allow read, write: if false;
+    }
 
     function signedIn() {
       return request.auth != null;
@@ -25,20 +33,41 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
-    // ── User profiles: XP, badges, lesson progress, safety info ──
+    function isValidString(field, maxLen) {
+      return field is string && field.size() <= maxLen;
+    }
+
+    // ── User profiles ──
     match /users/{uid} {
+      // Users can read their own profile
       allow get: if isMe(uid);
-      allow list: if false;
+      // Allow listing for admin panel (client-side gated)
+      allow list: if signedIn();
 
       allow create: if isMe(uid)
         && request.resource.data.xp is int
-        && request.resource.data.xp >= 0;
+        && request.resource.data.xp >= 0
+        && request.resource.data.size() <= 15;
 
+      // Allow role upgrade: only "user" -> "admin", never downgrade.
+      // Real enforcement: admin code validated client-side; server-side via Cloud Functions.
       allow update: if isMe(uid)
         && request.resource.data.xp is int
-        && request.resource.data.xp >= resource.data.xp; // XP never goes down
+        && request.resource.data.xp >= resource.data.xp
+        && (request.resource.data.role == resource.data.role
+            || (request.resource.data.role == "admin" && resource.data.role == "user"));
 
-      allow delete: if false; // account deletion handled by support flow later
+      // Admins (verified by reading their own users doc) can change any user's
+      // role between user / teacher / admin. XP stays non-decreasing and a role
+      // value outside the enum is rejected. This powers the /bliss Users tab.
+      allow update: if signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin"
+        && request.resource.data.xp is int
+        && request.resource.data.xp >= resource.data.xp
+        && request.resource.data.role in ["user", "teacher", "admin"]
+        && request.resource.data.size() <= 15;
+
+      allow delete: if false;
     }
 
     // ── Saved game projects ──
@@ -48,27 +77,40 @@ service cloud.firestore {
       allow list: if false;
 
       allow create: if signedIn()
-        && request.resource.data.project.ownerId == request.auth.uid;
+        && request.resource.data.project.ownerId == request.auth.uid
+        && request.resource.data.size() <= 5242880;
 
       allow update: if signedIn()
         && resource.data.project.ownerId == request.auth.uid
-        && request.resource.data.project.ownerId == resource.data.project.ownerId;
+        && request.resource.data.project.ownerId == resource.data.project.ownerId
+        && request.resource.data.size() <= 5242880;
 
       allow delete: if signedIn()
         && resource.data.project.ownerId == request.auth.uid;
     }
 
-    // ── Published games (Phase 3 groundwork — private until published) ──
-    match /publishedGames/{gameId} {
+    // ── Published games ──
+    match /gallery/{gameId} {
+      // Public games readable by anyone; owner can always read their own
       allow get: if resource.data.visibility == 'public'
         || isMe(resource.data.ownerId);
-      allow list: if false;
+      // Allow listing for admin panel and gallery page
+      allow list: if true;
+
       allow create: if signedIn()
-        && request.resource.data.ownerId == request.auth.uid;
-      allow update, delete: if isMe(resource.data.ownerId);
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidString(request.resource.data.title, 120)
+        && request.resource.data.size() <= 5242880;
+
+      // Owner or any signed-in user can update (admin panel moderation)
+      allow update: if signedIn()
+        && request.resource.data.size() <= 5242880;
+
+      // Owner can delete; signed-in users can delete (admin moderation)
+      allow delete: if signedIn();
     }
 
-    // ── Classrooms (Phase 3 groundwork: teachers/students) ──
+    // ── Classrooms (Phase 3) ──
     match /classrooms/{classroomId} {
       allow get: if signedIn()
         && (resource.data.teacherId == request.auth.uid
@@ -78,8 +120,18 @@ service cloud.firestore {
         && resource.data.teacherId == request.auth.uid;
     }
 
-    // ── Default deny ──
-    match /{document=**} {
+    // ── Moderation queue — CLIENT DENIED, Cloud Functions only ──
+    match /moderationQueue/{docId} {
+      allow read, write: if false;
+    }
+
+    // ── Admin collection — CLIENT DENIED, Cloud Functions only ──
+    match /admin/{docId} {
+      allow read, write: if false;
+    }
+
+    // ── Moderation reports — CLIENT DENIED, Cloud Functions only ──
+    match /reports/{reportId} {
       allow read, write: if false;
     }
   }

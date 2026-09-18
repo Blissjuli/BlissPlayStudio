@@ -1,0 +1,206 @@
+.block {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  background: var(--block-color);
+  color: #fff;
+  border-radius: 6px;
+  cursor: grab;
+  user-select: none;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+  min-width: 60px;
+}
+
+.block:active {
+  cursor: grabbing;
+}
+
+/* Puzzle notch: bottom of a block has a slot (male) */
+.block:not(.c-block):not(.hat-block)::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 13px;
+  right: 13px;
+  height: 9px;
+  background: #fff;
+  border-radius: 3px;
+}
+
+/* Tab on top (female) for connecting blocks below a hat/step block */
+.block.tabbed-top::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 13px;
+  right: 13px;
+  height: 10px;
+  background: #fff;
+  border-radius: 3px;
+  z-index: 1;
+}
+
+.block-content {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px 9px 14px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 2;
+}
+
+/* Hat block (events like "green flag") - rounded top */
+.block.hat-block {
+  border-radius: 14px 14px 6px 6px;
+}
+
+/* C-shaped blocks (forever, if/then) */
+.block.c-block {
+  border-radius: 6px;
+}
+
+.block.c-block::after {
+  display: none;
+}
+
+.c-block-body {
+  min-height: 46px;
+  margin: 0 13px;
+  background: #ffffff;
+  border-radius: 4px;
+  position: relative;
+  z-index: 2;
+  min-width: 80px;
+  transition: min-height 0.1s;
+}
+
+.c-block-cap {
+  border-top: 2.5px dashed rgba(255, 255, 255, 0.65);
+  margin: 10px 13px 8px 13px;
+  position: relative;
+  z-index: 2;
+}
+
+.block.c-block .block-content {
+  padding-bottom: 4px;
+}
+
+/* Input field inside block */
+.block-input,
+.block-input textarea {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: #2a2f3a;
+  background: #ffffff;
+  border: none;
+  border-radius: 4px;
+  padding: 2px 4px;
+  outline: none;
+  width: auto;
+  text-align: center;
+  max-width: 80px;
+}
+
+.block-input:focus,
+.block-input textarea:focus {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+
+input.block-input[type="text"] {
+  width: 64px;
+}
+
+/* Input pill backgrounds */
+.block .pill {
+  background: #ffffff;
+  color: #2a2f3a;
+  border-radius: 4px;
+  padding: 2px 4px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+/* Dropdown in block */
+.block select {
+  background: #fff;
+  color: #2a2f3a;
+  border: none;
+  border-radius: 4px;
+  padding: 2px 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+}
+
+/* Round (reporter) block */
+.block.reporter-block {
+  border-radius: 16px;
+}
+.block.reporter-block::after {
+  display: none;
+}
+
+/* Boolean (hexagonal) block */
+.block.boolean-block {
+  border-radius: 6px;
+  clip-path: polygon(
+    10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%
+  );
+  padding: 6px 8px;
+  min-width: 70px;
+}
+.block.boolean-block ::after {
+  display: none;
+}
+
+/* block label spans */
+.block .blabel {
+  white-space: nowrap;
+}
+
+/* Dragging state */
+.block.ghosted {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.block.dragging {
+  opacity: 0.95;
+}
+
+/* Stack inside scripting canvas */
+.script-stack {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.script-stack > .block {
+  width: auto;
+}
+
+/* Z ordering for the block being dragged */
+.block.temporal-drag {
+  z-index: 9999;
+}
+
+/* Placeholder highlight for snapping */
+.snap-target-hover {
+  outline: 2px dashed rgba(255, 255, 255, 0.9);
+  outline-offset: 1px;
+}
+
+.snap-line-placeholder {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.55);
+  width: 80%;
+  margin: 0 auto;
+}

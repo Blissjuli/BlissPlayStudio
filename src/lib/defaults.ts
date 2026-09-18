@@ -1,5 +1,6 @@
 import { uid } from "./id";
 import type { GameObject, ObjectType, Physics, ProjectDoc, ObjStyle } from "./types";
+import { DOC_VERSION } from "./types";
 
 export const DEFAULT_STYLE: ObjStyle = {
   fill: "#7c5cff",
@@ -110,7 +111,7 @@ export function createObject(type: ObjectType, x: number, y: number, nameIndex?:
 export function createProjectDoc(name = "Untitled Game"): ProjectDoc {
   const now = Date.now();
   return {
-    version: 1,
+    version: DOC_VERSION,
     project: {
       id: uid("p"),
       name,
@@ -121,10 +122,15 @@ export function createProjectDoc(name = "Untitled Game"): ProjectDoc {
     stage: { width: 960, height: 540, background: "#101426" },
     objects: [],
     variables: { score: 0, health: 3 },
-    settings: { snap: 10, grid: true },
+    settings: { snap: 10, grid: true, scriptMode: "rules" },
   };
 }
 
 export function clamp(v: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, v));
+}
+
+/** Scratch-style size percent for any object (100 = natural w/h in px). */
+export function scaleOf(o: Pick<GameObject, "scale">): number {
+  return o.scale ?? 100;
 }

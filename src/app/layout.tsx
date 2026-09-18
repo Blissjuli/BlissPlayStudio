@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import "./globals.css";
+import "./blocks.css";
 
 export const metadata: Metadata = {
   title: {
@@ -23,13 +25,15 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <script dangerouslySetInnerHTML={{ __html: `
+      <body suppressHydrationWarning>
+        <Script id="theme-init" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: `
   (function() {
     var t = localStorage.getItem('bliss.theme');
     if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
   })();
 ` }} />
-      <body>{children}</body>
+        {children}
+      </body>
     </html>
   );
 }

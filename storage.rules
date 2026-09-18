@@ -8,7 +8,9 @@ rules_version = '2';
 //
 // Design notes:
 //   • Users can only touch files inside their own /assets/{uid}/ folder.
-//   • Images only, max 5 MB (protects free-tier bandwidth).
+//   • Images only (png/jpeg/webp), max 5 MB (protects free-tier bandwidth).
+//   • Content-type enforced in rules, not just client code.
+//   • Path structure ties uploads to uid for audit trail.
 //   • Everything else is DENIED by default.
 // ════════════════════════════════════════════════════════════
 
@@ -25,7 +27,7 @@ service firebase.storage {
 
     function okImage() {
       return request.resource.size < 5 * 1024 * 1024 // 5 MB cap
-        && request.resource.contentType.matches('image/(png|jpeg|jpg|webp|gif)');
+        && request.resource.contentType.matches('image/(png|jpeg|webp)');
     }
 
     // Per-user game sprites & backgrounds

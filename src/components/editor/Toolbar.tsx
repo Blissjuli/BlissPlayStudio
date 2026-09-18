@@ -6,9 +6,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { generateCode } from "@/lib/codegen";
+import { makeCodegenDoc } from "@/lib/blockCompiler";
 import { publishGame } from "@/lib/gallery";
 import { pushVersion } from "@/lib/projects";
 import { useEditor } from "@/stores/editor";
+import { useAuth } from "@/stores/auth";
 
 function timeAgo(ts: number | null): string {
   if (!ts) return "not saved yet";
@@ -20,10 +22,18 @@ function timeAgo(ts: number | null): string {
 
 export default function Toolbar({
   onPreview,
+  codeOpen,
+  onToggleCode,
+  stageOpen,
+  onToggleStage,
   tutorialOpen,
   onToggleTutorial,
 }: {
   onPreview: () => void;
+  codeOpen: boolean;
+  onToggleCode: () => void;
+  stageOpen: boolean;
+  onToggleStage: () => void;
   tutorialOpen: boolean;
   onToggleTutorial: () => void;
 }) {
@@ -32,12 +42,14 @@ export default function Toolbar({
   const lastSavedAt = useEditor((s) => s.lastSavedAt);
   const past = useEditor((s) => s.past);
   const future = useEditor((s) => s.future);
+  const user = useAuth((s) => s.user);
+  const authReady = useAuth((s) => s.ready);
   const [publishing, setPublishing] = useState(false);
 
   if (!doc) return null;
 
   const exportHtml = () => {
-    const bundle = generateCode(doc);
+    const bundle = generateCode(makeCodegenDoc(doc));
     const blob = new Blob([bundle.fullDocument], { type: "text/html" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -47,15 +59,36 @@ export default function Toolbar({
     URL.revokeObjectURL(url);
   };
 
+  const runGame = () => window.dispatchEvent(new CustomEvent("bp:green-flag"));
+  const stopGame = () => window.dispatchEvent(new CustomEvent("bp:stop-game"));
+
   return (
-    <div className="glass border-b border-line px-3 py-2 flex items-center gap-2 shrink-0 z-30">
-      <Link href="/dashboard" className="btn btn-ghost btn-sm" title="Back to dashboard">
+    <div className="bg-[var(--editor-bg-elevated)] border-b border-[var(--editor-border)] px-2 sm:px-3 py-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 shrink-0 z-30">
+      {/* Scratch run controls — literal green flag pennant + red stop */}
+      <div className="flex items-center gap-1.5 pr-1 border-r border-[var(--editor-border)] mr-1">
+        <button className="scratch-flag scratch-flag-green" title="Run game" onClick={runGame}>
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden>
+            <g fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5.5 2.5v19" />
+              <path d="M5.5 4l13 4.6-13 4.6z" fill="#fff" stroke="none" />
+              <path d="M5.5 4l13 4.6-13 4.6z" fill="rgba(0,0,0,0.12)" stroke="none" transform="translate(1.4 1.6)" opacity="0.35" />
+            </g>
+          </svg>
+        </button>
+        <button className="scratch-flag scratch-flag-stop" title="Stop game" onClick={stopGame}>
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden>
+            <rect x="8" y="8" width="8" height="8" rx="2.2" fill="#fff" />
+          </svg>
+        </button>
+      </div>
+
+      <Link href="/dashboard" className="btn btn-ghost btn-icon" title="Back to dashboard">
         ←
       </Link>
 
       {/* project name */}
       <input
-        className="bg-transparent font-extrabold text-sm px-2 py-1 rounded-lg outline-none w-44 hover:bg-white/6 focus:bg-white/8"
+        className="bg-transparent font-extrabold text-sm px-2 py-1 rounded-lg outline-none w-28 sm:w-44 border border-transparent hover:border-[var(--editor-border)] focus:border-[var(--editor-border-strong)] text-[var(--editor-text-primary)]"
         value={doc.project.name}
         onFocus={() => useEditor.getState().pushHistory()}
         onChange={(e) =>
@@ -63,11 +96,11 @@ export default function Toolbar({
         }
       />
 
-      <span className={`chip ${dirty ? "!text-amber" : "!text-mint"}`}>
+      <span className={`chip ${dirty ? "!text-[var(--editor-warn)]" : "!text-[var(--editor-accent-ok)]"} hidden md:inline-flex`}>
         {dirty ? "● unsaved" : timeAgo(lastSavedAt)}
       </span>
 
-      <div className="w-px h-6 bg-white/10 mx-1" />
+      <div className="hidden sm:block w-px h-6 bg-[var(--editor-border)] mx-1" />
 
       <button className="btn btn-ghost btn-icon" title="Undo (Ctrl+Z)" disabled={!past.length} onClick={() => useEditor.getState().undo()}>
         ↶
@@ -76,41 +109,63 @@ export default function Toolbar({
         ↷
       </button>
       <button
-        className="btn btn-ghost btn-icon"
+        className="btn btn-ghost btn-icon hidden sm:inline-flex"
         title="Save a version snapshot"
         onClick={() => pushVersion(doc.project.id, "manual save", doc)}
       >
         🕘
       </button>
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex flex-wrap items-center gap-x-1.5 gap-y-1.5 justify-end">
           <button
-            className="btn btn-ghost btn-sm"
-            disabled={publishing}
+            className="btn btn-ghost btn-sm hidden lg:inline-flex"
+            disabled={publishing || !authReady}
+            title={authReady ? "Publish to community gallery" : "Signing you in…"}
             onClick={async () => {
               if (!doc) return;
               setPublishing(true);
               try {
-                await publishGame(doc, "Builder");
-                alert("Published! Your game is now on the gallery.");
+                const res = await publishGame(doc, user?.displayName || "Builder");
+                if (res.shared) {
+                  alert("Published! Your game is now live on the community gallery for everyone.");
+                } else if (res.reason === "cloud-error") {
+                  alert(`Saved on this device, but sharing failed:\n${res.cloudError ?? "unknown error"}`);
+                } else if (res.reason === "not-signed-in") {
+                  alert("Saved on this device. Sign in to share your game with everyone.");
+                } else {
+                  alert("Saved on this device. You're offline, so it isn't shared yet.");
+                }
               } catch { alert("Publish failed — try again."); }
               setPublishing(false);
             }}
-            title="Publish to community gallery"
           >
             🌍 Publish
           </button>
         <button
-          className={`btn btn-sm ${tutorialOpen ? "btn-primary" : "btn-ghost"}`}
+          className={`btn btn-sm md:hidden ${stageOpen ? "btn-primary" : "btn-ghost"}`}
+          onClick={onToggleStage}
+          title="Toggle stage view"
+        >
+          🎬
+        </button>
+        <button
+          className={`btn btn-sm ${codeOpen ? "btn-primary" : "btn-ghost"}`}
+          onClick={onToggleCode}
+          title="View the generated HTML / CSS / JS"
+        >
+          {"</>"} Code
+        </button>
+        <button
+          className={`btn btn-sm ${tutorialOpen ? "btn-primary" : "btn-ghost"} hidden sm:inline-flex`}
           onClick={onToggleTutorial}
           title="Beginner tutorial missions"
         >
           🎓 Tutorial
         </button>
-        <button className="btn btn-ghost btn-sm" onClick={exportHtml} title="Download as standalone .html">
+        <button className="btn btn-ghost btn-sm hidden sm:inline-flex" onClick={exportHtml} title="Download as standalone .html">
           ⬇ Export
         </button>
-        <button className="btn btn-primary btn-sm !px-5" onClick={onPreview} title="Play your game">
+        <button className="btn btn-run btn-sm !px-4" onClick={onPreview} title="Play your game">
           ▶ Preview
         </button>
       </div>

@@ -111,16 +111,16 @@ export default function LandingPage() {
         <section className="max-w-6xl mx-auto px-5 py-10">
           <div className="card grad-border p-8 md:p-12 grid md:grid-cols-2 gap-10 items-center">
             <div>
-              <div className="chip mb-4">Not another Scratch clone</div>
+              <div className="chip mb-4">Scratch-style, taken further</div>
               <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight leading-tight">
-                Other tools hide the code.
+                Built like Scratch.
                 <br />
-                <span className="grad-text">We hand it to you.</span>
+                <span className="grad-text">Writes real code.</span>
               </h2>
               <p className="text-fog mt-5 leading-relaxed">
-                Scratch-style builders stop where programming begins. BlissPlay is the bridge:
-                the visual editor is the on-ramp, the Code View is the destination. Learn by building,
-                understand by reading, grow by exporting into the real web.
+                The familiar, friendly block editor you already know — but every block you snap
+                together generates real HTML, CSS and JavaScript you can read. Start with blocks,
+                then outgrow them into the code behind your game.
               </p>
               <ul className="mt-6 space-y-2.5 text-sm">
                 {[

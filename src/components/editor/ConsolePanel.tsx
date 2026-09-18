@@ -14,10 +14,10 @@ export interface ConsoleMsg {
 }
 
 const KIND_STYLE: Record<ConsoleMsg["kind"], string> = {
-  log: "text-fog",
-  info: "text-cyan",
-  warn: "text-amber",
-  error: "text-rose",
+  log: "text-[var(--editor-text-secondary)]",
+  info: "text-[var(--editor-info)]",
+  warn: "text-[var(--editor-warn)]",
+  error: "text-[var(--editor-danger)]",
 };
 
 const KIND_ICON: Record<ConsoleMsg["kind"], string> = {
@@ -36,18 +36,18 @@ export default function ConsolePanel({ messages }: { messages: ConsoleMsg[] }) {
       {warnings.map((w, i) => (
         <div
           key={`w${i}`}
-          className="rounded-lg border border-amber/30 bg-amber/8 px-3.5 py-2.5 flex gap-2.5 items-start"
+          className="rounded-lg border border-[var(--editor-warn)] bg-[var(--editor-warn-soft)] px-3.5 py-2.5 flex gap-2.5 items-start"
         >
           <span className="text-sm">💡</span>
           <div>
-            <p className="text-[13px] font-bold text-amber leading-snug">{w.message}</p>
-            {w.tip && <p className="text-xs text-fog mt-0.5 leading-relaxed">{w.tip}</p>}
+            <p className="text-[13px] font-bold text-[var(--editor-warn)] leading-snug">{w.message}</p>
+            {w.tip && <p className="text-xs text-[var(--editor-text-secondary)] mt-0.5 leading-relaxed">{w.tip}</p>}
           </div>
         </div>
       ))}
 
       {messages.length === 0 && warnings.length === 0 && (
-        <p className="text-sm text-fog p-6 text-center">
+        <p className="text-sm text-[var(--editor-text-secondary)] p-6 text-center">
           🖥 Console is quiet. Press ▶ Preview — game messages and friendly
           error hints will appear here.
         </p>

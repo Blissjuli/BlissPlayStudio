@@ -1,0 +1,131 @@
+#category-sidebar {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-category-sidebar);
+  border-right: 1px solid var(--border-color);
+  padding: 8px 0;
+  overflow-y: auto;
+  gap: 2px;
+}
+
+#category-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+#category-sidebar::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
+}
+
+.cat-item {
+  width: 100%;
+  padding: 10px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  position: relative;
+  transition: background 0.12s;
+}
+
+.cat-item:hover {
+  background: var(--bg-hover);
+}
+
+.cat-item.active {
+  background: var(--accent-soft);
+}
+
+.cat-item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--cat-color);
+}
+
+.cat-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 15px;
+  transition: transform 0.15s;
+}
+
+.cat-item:hover .cat-icon {
+  transform: scale(1.08);
+}
+
+.cat-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: -0.01em;
+  user-select: none;
+}
+
+/* Block palette (right column of palette panel) */
+#block-palette {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#palette-search-wrap {
+  padding: 10px 12px;
+}
+
+#palette-search {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  font-size: 13px;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+#palette-search:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+#palette-blocks {
+  overflow-y: auto;
+  padding: 4px 12px 20px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+}
+
+#palette-blocks::-webkit-scrollbar {
+  width: 6px;
+}
+#palette-blocks::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 6px;
+}
+
+.palette-heading {
+  width: 100%;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 6px 0 0 0;
+  text-align: left;
+}

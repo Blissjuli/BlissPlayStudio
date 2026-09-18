@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import Modal from "@/components/ui/Modal";
-import TemplatePreview from "@/components/dashboard/TemplatePreview";
+import CinematicPreview from "@/components/dashboard/CinematicPreview";
 import Toasts from "@/components/ui/Toasts";
 import { LESSONS } from "@/lib/courses";
 import {
@@ -17,6 +17,7 @@ import {
   type ProjectIndexEntry,
 } from "@/lib/projects";
 import { getTemplate, TEMPLATES } from "@/lib/templates";
+import { createProjectDoc } from "@/lib/defaults";
 import type { ProjectDoc } from "@/lib/types";
 import { useAuth } from "@/stores/auth";
 import { BADGES, currentStreak, levelFor, levelFloor, useProgress } from "@/stores/progress";
@@ -30,7 +31,7 @@ function nextLevelProgress(xp: number): { level: number; pct: number; needed: nu
 
 export default function DashboardPage() {
   const router = useRouter();
-  const { user, init } = useAuth();
+  const { user, isAdmin, init } = useAuth();
   const progress = useProgress();
   const [projects, setProjects] = useState<ProjectIndexEntry[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -108,6 +109,11 @@ export default function DashboardPage() {
           <button className="btn btn-primary px-6 py-3 text-base" onClick={() => setPickerOpen(true)}>
             + Create new game
           </button>
+          {isAdmin && (
+            <a href="/bliss" className="btn btn-ghost px-4 py-3 text-base">
+              🔑 Admin Panel
+            </a>
+          )}
         </div>
 
         <div className="grid lg:grid-cols-3 gap-5">
@@ -128,10 +134,8 @@ export default function DashboardPage() {
                 {projects.map((p) => (
                   <div key={p.id} className="card card-hover p-4">
                     <Link href={`/editor/${p.id}`} className="block">
-                      <div className="aspect-video rounded-lg bg-panel border border-line grid place-items-center text-3xl mb-3 overflow-hidden">
-                        🎮
-                      </div>
-                      <h3 className="font-bold truncate">{p.name}</h3>
+                      <ProjectPreview id={p.id} name={p.name} />
+                      <h3 className="font-bold truncate mt-3">{p.name}</h3>
                       <p className="text-xs text-fog mt-0.5">
                         {p.objectCount} objects · edited{" "}
                         {new Date(p.updatedAt).toLocaleDateString()}
@@ -251,8 +255,7 @@ export default function DashboardPage() {
               <div className="mt-3 flex items-center gap-2">
                 <span className="text-xl">{t.emoji}</span>
                 <h4 className="font-bold">{t.name}</h4>
-              </div>
-              <p className="text-xs text-fog mt-1 leading-relaxed">{t.desc}</p>
+              </div>              <p className="text-xs text-fog mt-1 leading-relaxed">{t.desc}</p>
               <div className="flex gap-1.5 mt-2.5 flex-wrap">
                 <span className="chip">{t.difficulty}</span>
                 <span className="chip">~{t.minutes} min</span>
@@ -285,5 +288,18 @@ export default function DashboardPage() {
 /** Lazily builds the template doc for its preview thumbnail. */
 function TemplatePreviewWrapper({ id }: { id: string }) {
   const doc = useMemo(() => getTemplate(id)?.build(), [id]);
-  return <TemplatePreview doc={doc!} height={120} />;
+  return doc ? <CinematicPreview doc={doc} height={120} /> : null;
+}
+
+/** Renders a live preview for one of the user's saved projects. */
+function ProjectPreview({ id, name }: { id: string; name: string }) {
+  const doc = useMemo(() => {
+    try {
+      const d = loadLocalProject(id);
+      return d ?? createProjectDoc(name);
+    } catch {
+      return createProjectDoc(name);
+    }
+  }, [id, name]);
+  return <CinematicPreview doc={doc} height={132} />;
 }

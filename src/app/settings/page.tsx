@@ -8,18 +8,39 @@ import { listLocalProjects, loadLocalProject } from "@/lib/projects";
 import { useAuth } from "@/stores/auth";
 import { useProgress } from "@/stores/progress";
 import { useTheme } from "@/lib/theme";
+import { hasAdminCode } from "@/lib/admin";
 
 export default function SettingsPage() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, isAdmin, claimAdmin } = useAuth();
   const progress = useProgress();
   const { theme, toggle } = useTheme();
   const [name, setName] = useState("");
+  const [adminCode, setAdminCode] = useState("");
+  const [adminMsg, setAdminMsg] = useState("");
+  const [adminErr, setAdminErr] = useState("");
+  const [adminBusy, setAdminBusy] = useState(false);
 
   useEffect(() => {
     useProgress.getState().hydrate();
     if (user) setName(user.displayName);
   }, [user]);
+
+  const handleClaimAdmin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAdminMsg("");
+    setAdminErr("");
+    setAdminBusy(true);
+    try {
+      await claimAdmin(adminCode);
+      setAdminMsg("You are now an admin! The admin panel is now unlocked.");
+      setAdminCode("");
+    } catch (ex) {
+      setAdminErr(ex instanceof Error ? ex.message : "Invalid admin code.");
+    } finally {
+      setAdminBusy(false);
+    }
+  };
 
   const exportData = () => {
     const projects = listLocalProjects().map((p) => loadLocalProject(p.id));
@@ -63,6 +84,47 @@ export default function SettingsPage() {
             Email: {user?.email ?? "— (offline mode)"}
           </div>
         </section>
+
+        {/* admin claim */}
+        {user && hasAdminCode() && !isAdmin && (
+          <section className="card p-6">
+            <h2 className="font-extrabold mb-1">🔑 Become an Admin</h2>
+            <p className="text-xs text-fog mb-4">
+              Have an admin code? Enter it here to unlock the admin panel.
+            </p>
+            <form onSubmit={handleClaimAdmin} className="flex gap-3 items-end">
+              <div className="flex-1">
+                <label className="label block mb-1.5">Admin code</label>
+                <input
+                  className="input"
+                  type="password"
+                  value={adminCode}
+                  onChange={(e) => setAdminCode(e.target.value)}
+                  placeholder="Enter your admin code"
+                  required
+                />
+              </div>
+              <button className="btn btn-primary btn-sm whitespace-nowrap" disabled={adminBusy}>
+                {adminBusy ? "Verifying…" : "Activate"}
+              </button>
+            </form>
+            {adminMsg && <div className="text-sm text-emerald bg-emerald/10 border border-emerald/30 rounded-lg px-3 py-2 mt-3">{adminMsg}</div>}
+            {adminErr && <div className="text-sm text-rose bg-rose/10 border border-rose/30 rounded-lg px-3 py-2 mt-3">{adminErr}</div>}
+          </section>
+        )}
+
+        {user && isAdmin && (
+          <section className="card p-6 border-accent/30">
+            <div className="flex items-center gap-3">
+              <span className="text-2xl">✅</span>
+              <div>
+                <h2 className="font-extrabold">You are an Admin</h2>
+                <p className="text-xs text-fog">You have full access to the admin panel.</p>
+              </div>
+              <a href="/bliss" className="btn btn-primary btn-sm ml-auto">Open Admin Panel</a>
+            </div>
+          </section>
+        )}
 
         {/* parent / guardian */}
         <section className="card p-6">

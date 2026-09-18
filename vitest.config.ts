@@ -9,6 +9,9 @@ export default defineConfig({
     globals: true,
     setupFiles: [],
     testTimeout: 30000,
+    // The default `forks` pool hangs on Windows worker startup (timeout
+    // waiting for fork). `threads` runs the suite reliably on every platform.
+    pool: "threads",
   },
   resolve: {
     alias: {

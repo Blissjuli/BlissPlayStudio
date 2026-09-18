@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
-import TemplatePreview from "@/components/dashboard/TemplatePreview";
+import TemplatePreview from "@/components/dashboard/CinematicPreview";
 import { getTemplate, TEMPLATES } from "@/lib/templates";
 import { saveLocalProject } from "@/lib/projects";
 import type { ProjectDoc } from "@/lib/types";

@@ -8,11 +8,13 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/check-editor-theme.mjs && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "check:editor-theme": "node scripts/check-editor-theme.mjs",
     "test": "vitest run --no-file-parallelism",
     "test:watch": "vitest --no-file-parallelism",
+    "test:browser": "node scripts/browser-smoke.mjs",
     "check:codegen": "tsc src/lib/codegen.ts src/lib/templates.ts src/lib/types.ts src/lib/defaults.ts src/lib/id.ts --outDir .tmpbuild --module commonjs --target es2020 --skipLibCheck && node scripts/check-codegen.js && rm -rf .tmpbuild .tmpgames"
   },
   "dependencies": {
@@ -28,7 +30,9 @@
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^6.1.0",
+    "firebase-tools": "^15.28.2",
     "jsdom": "^30.0.1",
+    "puppeteer-core": "^25.11.0",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.6.0",
     "vitest": "^4.1.11"

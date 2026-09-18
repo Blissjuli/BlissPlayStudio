@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/stores/auth";
+import { hasAdminCode } from "@/lib/admin";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -12,8 +13,15 @@ export default function SignupPage() {
   const [password, setPassword] = useState("");
   const [birthYear, setBirthYear] = useState("");
   const [guardianEmail, setGuardianEmail] = useState("");
+  const [adminCode, setAdminCode] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const mode = useAuth((s) => s.mode);
+  const init = useAuth((s) => s.init);
+
+  useEffect(() => {
+    init();
+  }, [init]);
 
   const isChild = useMemo(() => {
     const y = parseInt(birthYear, 10);
@@ -21,6 +29,14 @@ export default function SignupPage() {
     const age = new Date().getFullYear() - y;
     return age > 0 && age < 13;
   }, [birthYear]);
+
+  const showAdminField = hasAdminCode();
+
+  // pre-fill email from ?email= query param (sent from login page)
+  useEffect(() => {
+    const emailParam = new URLSearchParams(window.location.search).get("email");
+    if (emailParam) setEmail(emailParam);
+  }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,6 +50,7 @@ export default function SignupPage() {
       await useAuth.getState().signUp(email, password, displayName || email.split("@")[0], {
         isChild,
         guardianEmail: isChild ? guardianEmail : undefined,
+        adminCode: adminCode || undefined,
       });
       router.push("/dashboard");
     } catch (ex) {
@@ -82,6 +99,25 @@ export default function SignupPage() {
               </>
             )}
           </div>
+
+          {/* Admin code — only shown if NEXT_PUBLIC_ADMIN_CODE is configured */}
+          {showAdminField && (
+            <div className="rounded-xl border border-accent/20 bg-accent/5 p-4">
+              <label className="label block mb-1.5 text-accent">🔑 Admin Code (optional)</label>
+              <input
+                className="input"
+                type="password"
+                value={adminCode}
+                onChange={(e) => setAdminCode(e.target.value)}
+                placeholder="Enter admin code to get admin access"
+              />
+              <p className="text-[11px] text-fog/60 mt-1.5">
+                Have an admin code? Enter it here to unlock the admin panel.
+                Leave blank for a regular account.
+              </p>
+            </div>
+          )}
+
           {err && <div className="text-sm text-rose bg-rose/10 border border-rose/30 rounded-lg px-3 py-2">{err}</div>}
           <button className="btn btn-primary w-full py-3" disabled={busy}>
             {busy ? "Creating…" : "Start building — it's free"}

@@ -1,0 +1,310 @@
+#stage-container {
+  padding: 12px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-color);
+}
+
+#stage-controls {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.stage-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.1s, filter 0.1s;
+  color: #fff;
+}
+
+.stage-btn:hover {
+  filter: brightness(1.08);
+}
+
+.stage-btn:active {
+  transform: scale(0.94);
+}
+
+.green-flag {
+  background: var(--btn-green);
+}
+
+.green-flag:hover {
+  background: var(--btn-green-hover);
+}
+
+.stop-btn {
+  background: var(--btn-red);
+}
+
+.stop-btn:hover {
+  background: var(--btn-red-hover);
+}
+
+#stage-wrapper {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  background: #cfe4ff; /* sky */
+}
+
+#stage-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: transparent;
+  image-rendering: auto;
+}
+
+#stage-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+#bottom-panels {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Sprite panel */
+#sprite-panel {
+  padding: 12px;
+  min-height: 0;
+}
+
+#sprite-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  background: var(--bg-palette);
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+}
+
+.sprite-info-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sprite-info-row label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-secondary);
+  min-width: 28px;
+}
+
+.sprite-info-row input[type="number"] {
+  width: 60px;
+  padding: 5px 6px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: #fff;
+  outline: none;
+}
+
+.sprite-info-row input[type="number"]:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.icon-toggle {
+  padding: 5px 10px;
+  border: 1px solid var(--border-color);
+  background: #fff;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.icon-toggle:hover {
+  background: var(--bg-hover);
+}
+
+#sprite-list {
+  display: flex;
+  align-items: flex-start;
+}
+
+#sprite-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sprite-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-color);
+  background: var(--bg-palette);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.12s, transform 0.12s;
+  padding: 2px;
+}
+
+.sprite-thumb:hover {
+  transform: translateY(-2px);
+}
+
+.sprite-thumb.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.sprite-thumb .thumb-canvas {
+  width: 34px;
+  height: 28px;
+}
+
+.sprite-thumb .thumb-name {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sprite-thumb .thumb-visible {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 10px;
+  color: var(--btn-green);
+}
+
+.sprite-thumb .thumb-hidden {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 10px;
+  color: var(--btn-red);
+}
+
+.add-thumb-btn {
+  width: 56px;
+  height: 56px;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  transition: border-color 0.12s, color 0.12s;
+}
+
+.add-thumb-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.add-icon {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* Backdrop panel */
+#backdrop-panel {
+  padding: 12px;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-palette);
+}
+
+#backdrop-list {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+#backdrop-thumbs {
+  display: flex;
+  gap: 8px;
+}
+
+.backdrop-thumb {
+  width: 72px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border-color);
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+  transition: border-color 0.12s;
+  position: relative;
+}
+
+.backdrop-thumb.active {
+  border-color: var(--accent);
+}
+
+.backdrop-thumb .backdrop-name {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  right: 0;
+  font-size: 8px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.7);
+  text-align: center;
+  background: rgba(0,0,0,0.35);
+  border-radius: 0 0 4px 4px;
+}
+
+.backdrop-add {
+  width: 72px;
+  height: 48px;
+}
+
+/* On-stage variable overlay */
+#stage-overlay .stage-var {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+}

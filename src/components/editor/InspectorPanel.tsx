@@ -3,9 +3,10 @@
 // RIGHT sidebar — the Properties Inspector.
 // Edits apply immediately; history commits once per interaction burst.
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { AnimationName, GameObject, ObjectType } from "@/lib/types";
 import { useEditor } from "@/stores/editor";
+import { uid } from "@/lib/id";
 
 const TYPE_COLORS: Record<ObjectType, string> = {
   player: "#22d3ee",
@@ -54,24 +55,32 @@ export default function InspectorPanel() {
   const selection = useEditor((s) => s.selection);
   const [section, setSection] = useState<"transform" | "appearance" | "physics">("transform");
 
+  // "Paint a sprite" opens the Appearance section so the new sprite can be
+  // colored immediately.
+  useEffect(() => {
+    const focusAppearance = () => setSection("appearance");
+    window.addEventListener("bp:focus-inspector-appearance", focusAppearance);
+    return () => window.removeEventListener("bp:focus-inspector-appearance", focusAppearance);
+  }, []);
+
   const objects = (doc?.objects ?? []).filter((o) => selection.includes(o.id));
   const obj = objects[0];
 
   if (!obj)
     return (
-      <aside className="border-l border-line bg-panel/60 p-4 overflow-y-auto">
+      <aside className="border-l border-[var(--editor-border)] bg-[var(--editor-bg-elevated)] p-4 overflow-y-auto">
         <h2 className="label mb-3">Properties</h2>
-        <div className="rounded-xl border border-dashed border-line p-6 text-center">
+        <div className="rounded-xl border border-dashed border-[var(--editor-border)] p-6 text-center">
           <div className="text-3xl mb-2">👆</div>
-          <p className="text-xs text-fog leading-relaxed">
+          <p className="text-xs text-[var(--editor-text-secondary)] leading-relaxed">
             Select an object on the stage to edit its position, style and physics.
           </p>
         </div>
         {doc && (
-          <div className="mt-4 rounded-xl border border-line p-3.5 space-y-2.5">
+          <div className="mt-4 rounded-xl border border-[var(--editor-border)] p-3.5 space-y-2.5">
             <span className="label">Stage</span>
             <div className="flex items-center justify-between text-sm">
-              <span className="text-fog">Background</span>
+              <span className="text-[var(--editor-text-secondary)]">Background</span>
               <input
                 type="color"
                 className="w-8 h-8 cursor-pointer"
@@ -84,7 +93,7 @@ export default function InspectorPanel() {
               />
             </div>
             <div className="flex items-center justify-between text-sm">
-              <span className="text-fog">Grid</span>
+              <span className="text-[var(--editor-text-secondary)]">Grid</span>
               <input
                 type="checkbox"
                 checked={doc.settings.grid}
@@ -104,13 +113,13 @@ export default function InspectorPanel() {
     useEditor.getState().updateObjects(selection, fn, history);
 
   return (
-    <aside className="border-l border-line bg-panel/60 overflow-y-auto min-h-0 flex flex-col">
+    <aside className="border-l border-[var(--editor-border)] bg-[var(--editor-bg-elevated)] overflow-y-auto min-h-0 flex flex-col">
       {/* header */}
-      <div className="p-4 pb-0 sticky top-0 bg-panel z-10">
+      <div className="p-4 pb-0 sticky top-0 bg-[var(--editor-bg-elevated)] z-10">
         <div className="flex items-center gap-2 mb-3">
           <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: TYPE_COLORS[obj.type] }} />
           <input
-            className="bg-transparent font-extrabold text-[15px] outline-none w-full focus:bg-white/6 rounded px-1 -ml-1"
+            className="bg-transparent font-extrabold text-[15px] outline-none w-full focus:bg-[var(--editor-bg-subtle)] rounded px-1 -ml-1"
             value={obj.name}
             onFocus={() => useEditor.getState().pushHistory()}
             onChange={(e) => patch((o) => void (o.name = e.target.value), false)}
@@ -123,7 +132,7 @@ export default function InspectorPanel() {
               key={s}
               onClick={() => setSection(s)}
               className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold capitalize transition ${
-                section === s ? "bg-accent/20 text-snow border border-accent/40" : "text-fog hover:text-snow"
+                section === s ? "bg-[var(--editor-accent-soft)] text-[var(--editor-text-primary)] border border-[var(--editor-accent)]" : "text-[var(--editor-text-secondary)] hover:text-[var(--editor-text-primary)]"
               }`}
             >
               {s}
@@ -169,11 +178,11 @@ export default function InspectorPanel() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-sm rounded-xl border border-line px-3.5 py-2.5">
+            <div className="flex items-center justify-between text-sm rounded-xl border border-[var(--editor-border)] px-3.5 py-2.5">
               <span>👁 Visible</span>
               <input type="checkbox" checked={!obj.hidden} onChange={(e) => patch((o) => void (o.hidden = !e.target.checked))} />
             </div>
-            <div className="flex items-center justify-between text-sm rounded-xl border border-line px-3.5 py-2.5">
+            <div className="flex items-center justify-between text-sm rounded-xl border border-[var(--editor-border)] px-3.5 py-2.5">
               <span>🔒 Locked</span>
               <input type="checkbox" checked={!!obj.locked} onChange={(e) => patch((o) => void (o.locked = e.target.checked))} />
             </div>
@@ -274,10 +283,109 @@ export default function InspectorPanel() {
               </label>
             </div>
 
-            <div className="flex items-center justify-between text-sm rounded-xl border border-line px-3.5 py-2.5">
+            <div className="flex items-center justify-between text-sm rounded-xl border border-[var(--editor-border)] px-3.5 py-2.5">
               <span>🌫 Drop shadow</span>
               <input type="checkbox" checked={obj.style.shadow} onChange={(e) => patch((o) => void (o.style.shadow = e.target.checked))} />
             </div>
+
+            {obj.type !== "text" && obj.type !== "button" && (
+              <div className="rounded-xl border border-[var(--editor-border)] p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="label">Costumes</span>
+                  <button
+                    className="btn btn-ghost btn-sm !px-2 !py-1 !text-[10px]"
+                    onClick={() => {
+                      useEditor.getState().pushHistory();
+                      patch((o) => {
+                        const list = o.costumes ?? (o.costumes = []);
+                        list.push({
+                          id: uid("c"),
+                          name: `Costume ${list.length + 2}`,
+                          fill: o.style.fill,
+                          radius: o.style.radius,
+                          borderWidth: o.style.borderWidth,
+                          borderColor: o.style.borderColor,
+                        });
+                      }, false);
+                    }}
+                  >
+                    + Add costume
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2 rounded-lg border border-[var(--editor-border)] px-2.5 py-2 bg-[var(--editor-bg-subtle)]">
+                  <span
+                    className="w-6 h-6 shrink-0 rounded-full border border-[var(--editor-border)]"
+                    style={{
+                      background: obj.style.fill === "transparent" ? "transparent" : obj.style.fill,
+                      borderRadius: Math.min(obj.style.radius, 12),
+                      opacity: obj.style.opacity,
+                    }}
+                  />
+                  <span className="text-xs font-bold text-[var(--editor-text-primary)] flex-1 truncate">Costume 1</span>
+                  <span className="chip !py-0.5 !px-1.5 !text-[9px]">current</span>
+                </div>
+
+                {(obj.costumes ?? []).map((c) => (
+                  <div key={c.id} className="flex items-center gap-2 rounded-lg border border-[var(--editor-border)] px-2.5 py-1.5">
+                    <button
+                      type="button"
+                      title={`Switch to ${c.name}`}
+                      className="w-6 h-6 shrink-0 rounded-full cursor-pointer border border-[var(--editor-border)]"
+                      style={{ background: c.fill, borderRadius: Math.min(c.radius, 12) }}
+                      onClick={() => {
+                        useEditor.getState().pushHistory();
+                        patch((o) => {
+                          o.style.fill = c.fill;
+                          o.style.radius = c.radius;
+                          o.style.borderWidth = c.borderWidth;
+                          o.style.borderColor = c.borderColor;
+                        }, false);
+                      }}
+                    />
+                    <input
+                      className="input !py-0.5 !px-1.5 text-xs flex-1 min-w-0"
+                      value={c.name}
+                      onFocus={() => useEditor.getState().pushHistory()}
+                      onChange={(e) =>
+                        patch((o) => {
+                          const t = o.costumes?.find((x) => x.id === c.id);
+                          if (t) t.name = e.target.value;
+                        }, false)
+                      }
+                    />
+                    <input
+                      type="color"
+                      className="w-5 h-5 shrink-0 cursor-pointer bg-transparent border-0 p-0"
+                      value={c.fill}
+                      title={`Change ${c.name} color`}
+                      onChange={(e) =>
+                        patch((o) => {
+                          const t = o.costumes?.find((x) => x.id === c.id);
+                          if (t) t.fill = e.target.value;
+                        })
+                      }
+                    />
+                    <button
+                      className="w-6 h-6 shrink-0 flex items-center justify-center rounded-md text-[11px] text-[var(--editor-danger)] hover:bg-[var(--editor-danger-soft)]"
+                      title={`Delete ${c.name}`}
+                      onClick={() => {
+                        patch((o) => {
+                          const rest = (o.costumes ?? []).filter((x) => x.id !== c.id);
+                          if (rest.length) o.costumes = rest;
+                          else delete o.costumes;
+                        });
+                      }}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+                <p className="text-[11px] text-[var(--editor-text-secondary)] leading-snug">
+                  Use the <strong>Next costume</strong> block in your code to cycle through these.
+                </p>
+              </div>
+            )}
 
             <div>
               <span className="label block mb-1.5">Animation</span>
@@ -299,12 +407,12 @@ export default function InspectorPanel() {
         {/* ── PHYSICS ── */}
         {section === "physics" && (
           <>
-            <div className="flex items-center justify-between text-sm rounded-xl border border-line px-3.5 py-2.5">
-              <span>🌍 Gravity <span className="text-fog text-xs">(fall down)</span></span>
+            <div className="flex items-center justify-between text-sm rounded-xl border border-[var(--editor-border)] px-3.5 py-2.5">
+              <span>🌍 Gravity <span className="text-[var(--editor-text-secondary)] text-xs">(fall down)</span></span>
               <input type="checkbox" checked={obj.physics.gravity} onChange={(e) => patch((o) => void (o.physics.gravity = e.target.checked))} />
             </div>
-            <div className="flex items-center justify-between text-sm rounded-xl border border-line px-3.5 py-2.5">
-              <span>🧱 Solid <span className="text-fog text-xs">(others stand on it)</span></span>
+            <div className="flex items-center justify-between text-sm rounded-xl border border-[var(--editor-border)] px-3.5 py-2.5">
+              <span>🧱 Solid <span className="text-[var(--editor-text-secondary)] text-xs">(others stand on it)</span></span>
               <input type="checkbox" checked={obj.physics.solid} onChange={(e) => patch((o) => void (o.physics.solid = e.target.checked))} />
             </div>
             <label className="block">
@@ -335,9 +443,9 @@ export default function InspectorPanel() {
             </label>
 
             {/* events shortcut */}
-            <div className="pt-2 border-t border-line">
+            <div className="pt-2 border-t border-[var(--editor-border)]">
               <span className="label block mb-1.5">Events & logic</span>
-              <p className="text-xs text-fog leading-relaxed mb-2.5">
+              <p className="text-xs text-[var(--editor-text-secondary)] leading-relaxed mb-2.5">
                 {obj.logic.filter((r) => r.enabled && r.actions.length).length} rule
                 {obj.logic.filter((r) => r.enabled && r.actions.length).length === 1 ? "" : "s"} attached — manage in the Logic tab below the stage.
               </p>

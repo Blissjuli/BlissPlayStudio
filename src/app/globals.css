@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #07070f;
-  --color-ink-2: #0c0c18;
-  --color-panel: #11111f;
-  --color-panel-2: #161627;
-  --color-line: rgba(255, 255, 255, 0.08);
-  --color-line-2: rgba(255, 255, 255, 0.14);
-  --color-fog: #9b9bb4;
-  --color-snow: #eef0ff;
-  --color-accent: #7c5cff;
-  --color-accent-2: #5b8cff;
+  --color-ink: #0c0d14;
+  --color-ink-2: #10111a;
+  --color-panel: #13141f;
+  --color-panel-2: #181926;
+  --color-line: rgba(255, 255, 255, 0.06);
+  --color-line-2: rgba(255, 255, 255, 0.1);
+  --color-fog: #8b92a8;
+  --color-snow: #e8ecf4;
+  --color-accent: #6366f1;
+  --color-accent-2: #818cf8;
   --color-cyan: #22d3ee;
   --color-mint: #34d399;
   --color-amber: #fbbf24;
@@ -24,73 +24,63 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(1100px 500px at 85% -10%, rgba(124, 92, 255, 0.16), transparent 60%),
-    radial-gradient(900px 420px at -10% 10%, rgba(34, 211, 238, 0.1), transparent 55%),
-    var(--color-ink);
+  background: var(--color-ink);
   color: var(--color-snow);
-  font-family:
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    Inter,
-    Arial,
-    sans-serif;
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
-  background: rgba(124, 92, 255, 0.45);
+  background: rgba(99, 102, 241, 0.4);
 }
 
 /* ── scrollbars ─────────────────────────────── */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.08) transparent;
 }
 *::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
 }
 *::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
-  border: 2px solid transparent;
-  background-clip: content-box;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 99px;
 }
 *::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.22);
-  background-clip: content-box;
+  background: rgba(255, 255, 255, 0.16);
 }
 
 /* ── reusable surfaces ──────────────────────── */
 .card {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.02));
+  background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--color-line);
-  border-radius: 20px;
+  border-radius: 16px;
 }
 .card-hover {
   transition:
-    transform 0.18s ease,
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 .card-hover:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   border-color: var(--color-line-2);
-  box-shadow: 0 18px 50px -18px rgba(124, 92, 255, 0.35);
+  box-shadow: 0 12px 40px -12px rgba(99, 102, 241, 0.3);
 }
 .glass {
-  background: rgba(17, 17, 31, 0.66);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(19, 20, 31, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--color-line);
 }
 .grad-text {
-  background: linear-gradient(92deg, #a78bfa 0%, #60a5fa 55%, #22d3ee 100%);
+  background: linear-gradient(135deg, #818cf8 0%, #6366f1 40%, #8b5cf6 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -104,7 +94,7 @@ body {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, rgba(124, 92, 255, 0.7), rgba(34, 211, 238, 0.45));
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.6), rgba(139, 92, 246, 0.3));
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
@@ -121,151 +111,213 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   font-weight: 600;
-  font-size: 14px;
-  border-radius: 12px;
-  padding: 10px 18px;
+  font-size: 13px;
+  border-radius: 10px;
+  padding: 8px 16px;
   cursor: pointer;
-  transition:
-    filter 0.15s ease,
-    transform 0.12s ease,
-    background 0.15s ease,
-    border-color 0.15s ease;
+  transition: all 0.15s cubic-bezier(0.22, 1, 0.36, 1);
   border: 1px solid transparent;
   user-select: none;
   white-space: nowrap;
+  line-height: 1;
 }
 .btn:active {
-  transform: translateY(1px) scale(0.99);
+  transform: scale(0.97);
 }
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 .btn-primary {
-  background: linear-gradient(93deg, #7c5cff, #4f7dff 60%, #22d3ee);
+  background: var(--color-accent);
   color: white;
-  box-shadow: 0 10px 30px -10px rgba(124, 92, 255, 0.7);
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
 }
 .btn-primary:hover {
-  filter: brightness(1.12);
+  background: #5558e6;
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.4);
 }
 .btn-ghost {
-  background: rgba(255, 255, 255, 0.06);
+  background: transparent;
   border-color: var(--color-line);
-  color: var(--color-snow);
+  color: var(--color-fog);
 }
 .btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--color-snow);
+  border-color: var(--color-line-2);
 }
 .btn-danger {
-  background: rgba(251, 113, 133, 0.14);
-  border-color: rgba(251, 113, 133, 0.4);
+  background: rgba(251, 113, 133, 0.1);
+  border-color: rgba(251, 113, 133, 0.25);
   color: #fda4af;
 }
 .btn-danger:hover {
-  background: rgba(251, 113, 133, 0.24);
+  background: rgba(251, 113, 133, 0.2);
 }
 .btn-sm {
-  padding: 6px 12px;
-  font-size: 13px;
-  border-radius: 10px;
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: 8px;
 }
 .btn-icon {
-  padding: 8px;
-  border-radius: 10px;
+  padding: 6px;
+  border-radius: 8px;
   line-height: 0;
 }
 
 /* ── inputs ─────────────────────────────────── */
 .input {
   width: 100%;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--color-line);
-  border-radius: 11px;
-  padding: 10px 13px;
-  font-size: 14px;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
   color: var(--color-snow);
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .input:focus {
-  border-color: rgba(124, 92, 255, 0.65);
-  box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.18);
+  border-color: rgba(99, 102, 241, 0.5);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
 }
 .input::placeholder {
-  color: rgba(155, 155, 180, 0.6);
+  color: rgba(139, 146, 168, 0.5);
 }
 select.input {
   appearance: none;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' stroke='%239b9bb4' stroke-width='2' fill='none' stroke-linecap='round'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' stroke='%238b92a8' stroke-width='1.5' fill='none' stroke-linecap='round'/></svg>");
   background-repeat: no-repeat;
-  background-position: right 12px center;
-  padding-right: 32px;
+  background-position: right 10px center;
+  padding-right: 28px;
 }
 .label {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-fog);
+  opacity: 0.7;
 }
 
 /* ── chips / badges ─────────────────────────── */
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
+  gap: 5px;
+  font-size: 11px;
   font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 999px;
+  padding: 3px 8px;
+  border-radius: 6px;
   border: 1px solid var(--color-line);
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.03);
   color: var(--color-fog);
 }
 .chip-pro {
-  border-color: rgba(251, 191, 36, 0.45);
-  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.08);
   color: #fcd34d;
 }
 
 /* ── code viewer ────────────────────────────── */
 .codeblock {
-  font-family: ui-monospace, "Cascadia Code", Consolas, "JetBrains Mono", Menlo, monospace;
-  font-size: 12.5px;
-  line-height: 1.65;
+  font-family: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.7;
   tab-size: 2;
 }
 .tok-kw { color: #c792ea; }
 .tok-str { color: #a5e07f; }
 .tok-num { color: #f78c6c; }
-.tok-com { color: #636d83; font-style: italic; }
+.tok-com { color: #546178; font-style: italic; }
 .tok-tag { color: #7dd3fc; }
 .tok-attr { color: #fbbf24; }
 .tok-prop { color: #82aaff; }
 .tok-fn { color: #62e884; }
-.tok-punc { color: #8a93b2; }
+.tok-punc { color: #6b7394; }
 
 /* ── animations ─────────────────────────────── */
 @keyframes floaty {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+  50% { transform: translateY(-8px); }
 }
-.floaty { animation: floaty 5s ease-in-out infinite; }
+.floaty { animation: floaty 6s ease-in-out infinite; }
+
+/* ── cinematic preview art (templates & cards) ──
+   Lightweight SVG+CSS scene dressing so template cards read as
+   "running games" (live JS) rather than static HTML/CSS blocks. */
+.bokeh {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #ffffffcc 0%, #ffffff00 70%);
+  pointer-events: none;
+}
+@keyframes bokehDrift {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0.15; }
+  25%  { opacity: 0.5; }
+  50%  { transform: translate3d(8px, -14px, 0); opacity: 0.7; }
+  75%  { opacity: 0.4; }
+  100% { transform: translate3d(-4px, 6px, 0); opacity: 0.15; }
+}
+.anim-bokeh { animation: bokehDrift 6s ease-in-out infinite; }
+
+@keyframes bpPreviewFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes bpPreviewPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.14); }
+}
+@keyframes bpPreviewSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes bpPreviewBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+@keyframes bpPreviewBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.anim-float { animation: bpPreviewFloat 2.8s ease-in-out infinite; }
+.anim-pulse { animation: bpPreviewPulse 1s ease-in-out infinite; }
+.anim-spin  { animation: bpPreviewSpin 2.4s linear infinite; }
+.anim-blink { animation: bpPreviewBlink 0.9s steps(1) infinite; }
+.anim-bob   { animation: bpPreviewBob 3s ease-in-out infinite; }
+
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+.live-dot {
+  background: #34d399;
+  border-radius: 9999px;
+  animation: livePulse 1.4s ease-in-out infinite;
+}
+
+/* Scratch-style editor loading screen — blocks drop into place */
+@keyframes bpBlockFall {
+  from { opacity: 0; transform: translateY(-14px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 
 @keyframes popIn {
-  from { opacity: 0; transform: scale(0.96) translateY(6px); }
+  from { opacity: 0; transform: scale(0.95) translateY(4px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
-.pop-in { animation: popIn 0.22s ease-out both; }
+.pop-in { animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(14px); }
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.slide-up { animation: slideUp 0.35s ease-out both; }
+.slide-up { animation: slideUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 @keyframes shimmer {
   from { background-position: 200% 0; }
@@ -275,8 +327,8 @@ select.input {
 /* ── editor grid dots ───────────────────────── */
 .stage-grid {
   background-image:
-    radial-gradient(circle, rgba(255, 255, 255, 0.09) 1px, transparent 1.4px);
-  background-size: 24px 24px;
+    radial-gradient(circle, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 20px 20px;
 }
 
 /* range inputs */
@@ -288,7 +340,7 @@ input[type="checkbox"] {
 }
 input[type="color"] {
   border: 1px solid var(--color-line);
-  border-radius: 8px;
+  border-radius: 6px;
   background: transparent;
   padding: 0;
   cursor: pointer;
@@ -299,47 +351,947 @@ input[type="color"] {
   color-scheme: light;
 }
 [data-theme="light"] body {
-  background:
-    radial-gradient(1100px 500px at 85% -10%, rgba(124, 92, 255, 0.1), transparent 60%),
-    radial-gradient(900px 420px at -10% 10%, rgba(34, 211, 238, 0.07), transparent 55%),
-    #f5f5fa;
-  color: #1a1a2e;
+  background: #f4f5f9;
+  color: #1e1e2e;
 }
 [data-theme="light"] .card {
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.03), rgba(0, 0, 0, 0.01));
-  border-color: rgba(0, 0, 0, 0.1);
-}
-[data-theme="light"] .glass {
-  background: rgba(255, 255, 255, 0.75);
+  background: rgba(0, 0, 0, 0.02);
   border-color: rgba(0, 0, 0, 0.08);
 }
+[data-theme="light"] .glass {
+  background: rgba(255, 255, 255, 0.8);
+  border-color: rgba(0, 0, 0, 0.06);
+}
 [data-theme="light"] .btn-ghost {
-  background: rgba(0, 0, 0, 0.04);
-  border-color: rgba(0, 0, 0, 0.1);
-  color: #1a1a2e;
+  background: rgba(0, 0, 0, 0.03);
+  border-color: rgba(0, 0, 0, 0.08);
+  color: #374151;
 }
 [data-theme="light"] .btn-ghost:hover {
-  background: rgba(0, 0, 0, 0.08);
+  background: rgba(0, 0, 0, 0.06);
 }
 [data-theme="light"] .input {
-  background: rgba(0, 0, 0, 0.04);
-  border-color: rgba(0, 0, 0, 0.12);
-  color: #1a1a2e;
+  background: rgba(0, 0, 0, 0.03);
+  border-color: rgba(0, 0, 0, 0.1);
+  color: #1e1e2e;
 }
 [data-theme="light"] .chip {
-  border-color: rgba(0, 0, 0, 0.1);
-  background: rgba(0, 0, 0, 0.03);
-  color: #555570;
+  border-color: rgba(0, 0, 0, 0.08);
+  background: rgba(0, 0, 0, 0.02);
+  color: #4b5563;
 }
 [data-theme="light"] .label {
-  color: #555570;
+  color: #6b7280;
 }
 [data-theme="light"] ::selection {
-  background: rgba(124, 92, 255, 0.25);
+  background: rgba(99, 102, 241, 0.2);
 }
 [data-theme="light"] .grad-text {
-  background: linear-gradient(92deg, #6d28d9 0%, #3b6cf5 55%, #0891b2 100%);
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 40%, #7c3aed 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* ── scratch-style blocks — chunky Scratch 3.0 look ────── */
+.scratch-block {
+  position: relative;
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-weight: 700;
+  border-radius: 16px;
+  font-size: 16px !important;
+  padding: 14px 20px;
+  min-height: 52px;
+  transition: filter 0.1s ease, transform 0.08s ease, box-shadow 0.15s ease;
+  box-shadow:
+    0 3px 0 rgba(0, 0, 0, 0.3),
+    0 6px 12px rgba(0, 0, 0, 0.18);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.scratch-block:hover {
+  filter: brightness(1.04);
+  box-shadow:
+    0 4px 0 rgba(0, 0, 0, 0.35),
+    0 8px 16px rgba(0, 0, 0, 0.22);
+}
+
+.scratch-block:active {
+  transform: scale(0.97);
+}
+
+/* hat block — WHEN blocks */
+.scratch-block-top {
+  border-radius: 32px 32px 16px 16px;
+  padding-top: 18px;
+  padding-bottom: 16px;
+}
+
+.scratch-block-top::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 16px;
+  right: 16px;
+  height: 16px;
+  border-radius: 24px 24px 0 0;
+  background: inherit;
+  filter: brightness(1.08);
+}
+
+/* C-block — if / repeat */
+.scratch-block-c-shape {
+  border-radius: 16px;
+  padding-bottom: 20px;
+}
+
+.scratch-block-c-shape::after {
+  content: "";
+  position: absolute;
+  bottom: -12px;
+  left: 10px;
+  right: 10px;
+  height: 12px;
+  background: inherit;
+  border-radius: 0 0 16px 16px;
+  filter: brightness(0.88);
+}
+
+/* regular block notch/tab — Scratch-style puzzle notches */
+.scratch-block:not(.scratch-block-top):not(.scratch-block-c-shape)::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 12px;
+  width: 40%;
+  min-width: 60px;
+  height: 10px;
+  border-radius: 0 0 8px 8px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.scratch-block:not(.scratch-block-top):not(.scratch-block-c-shape)::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 12px;
+  width: 40%;
+  min-width: 60px;
+  height: 10px;
+  border-radius: 0 0 8px 8px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* inputs inside blocks — chunky Scratch sockets */
+.scratch-input {
+  background: rgba(255, 255, 255, 0.22);
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: white;
+  outline: none;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+  line-height: 1.4;
+  min-height: 36px;
+}
+
+/* Number socket — rounded pill shape */
+.scratch-input[type="number"] {
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.28);
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  min-width: 56px;
+  text-align: center;
+}
+
+/* Boolean socket — hexagonal/diamond feel */
+.scratch-boolean {
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  clip-path: polygon(15% 0%, 85% 0%, 100% 50%, 85% 100%, 15% 100%, 0% 50%);
+  padding: 4px 16px;
+  text-align: center;
+}
+
+/* String socket — rounded rectangle with slight glow */
+.scratch-string {
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 3px dashed rgba(255, 255, 255, 0.22);
+}
+
+.scratch-input:focus {
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.scratch-input option {
+  background: #1a1a2e;
+  color: #e8ecf4;
+}
+
+.scratch-input::-webkit-inner-spin-button,
+.scratch-input::-webkit-outer-spin-button {
+  opacity: 0.3;
+}
+
+/* ── Scratch-style freeform scripts canvas — light/off-white like Scratch 3.0 ──── */
+.scripts-canvas {
+  background:
+    linear-gradient(0deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+    #f5f6fa;
+  background-size: 24px 24px;
+}
+
+/* a single script stack (one WHEN→DO rule) */
+.script-stack {
+  position: relative;
+  margin-bottom: 30px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.script-stack .scratch-block {
+  width: fit-content;
+  min-width: 180px;
+}
+
+/* keep full-width actions wrapping within the stack like Scratch stacks */
+.script-stack .scratch-block {
+  max-width: 100%;
+}
+
+/* rule controls appear on hover so the canvas stays open */
+.rule-controls {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.script-stack:hover .rule-controls {
+  opacity: 1;
+}
+
+/* for the logic "Code for" bar blocks even on the open canvas */
+.scripts-canvas .script-stack + .script-stack {
+  margin-top: 8px;
+}
+
+/* light theme — Scratch's familiar off-white tray */
+[data-theme="light"] .scripts-canvas {
+  background:
+    linear-gradient(0deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+    #f5f6fa;
+  background-size: 24px 24px;
+}
+
+[data-theme="light"] .rule-controls button {
+  background: rgba(28, 28, 46, 0.08);
+  color: rgba(28, 28, 46, 0.6);
+}
+
+/* ── light theme block adjustments ───────────── */
+[data-theme="light"] .scratch-block {
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.2),
+    0 2px 4px rgba(0, 0, 0, 0.08);
+  color: white;
+}
+
+[data-theme="light"] .scratch-input {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+[data-theme="light"] .scratch-input option {
+  background: #f4f5f9;
+  color: #1e1e2e;
+}
+
+/* ── editor panel shared styles ────────────── */
+.editor-panel {
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+}
+
+.editor-divider {
+  width: 1px;
+  background: var(--color-line);
+  flex-shrink: 0;
+}
+
+.editor-section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-line);
+  flex-shrink: 0;
+}
+
+.editor-scroll {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 8px;
+}
+
+.editor-scroll > * + * {
+  margin-top: 4px;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SCRATCH 3.0 editor — light theme, rebuilt from scratch.
+   Merged into the global stylesheet. Scoped to the `.editor-scratch`
+   boundary applied exactly once at the editor root (EditorShell).
+
+   STEP 1 — SEMANTIC EDITOR DESIGN TOKENS (single source of truth)
+   .editor-scratch is applied EXACTLY ONCE at the editor root
+   (EditorShell). Every editor component reads ONLY these tokens
+   via bg-[var(--editor-*)] / text-[var(--editor-*)] / border-*.
+   Swap the values here to re-theme the whole editor. The rest of
+   the site stays on the global dark (:root --color-*) theme.
+   ═══════════════════════════════════════════════════════════ */
+.editor-scratch {
+  color-scheme: light;
+
+  /* surfaces */
+  --editor-bg: #eef1f7;            /* app chrome behind panels */
+  --editor-bg-elevated: #ffffff;   /* cards, panels, drawers */
+  --editor-bg-sunken: #f4f6f6;     /* scripts canvas — off-white, distinct from panels */
+  --editor-bg-subtle: #eceff3;     /* category strip / hover fills */
+  --editor-bg-inset: #e6e9ee;      /* stage bezel / wells */
+  --editor-bg-hover: #eaeef5;
+  --editor-bg-active: #dde4f0;
+
+  /* text */
+  --editor-text-primary: #1e1e2e;
+  --editor-text-secondary: #55576b;
+  --editor-text-muted: #8a8ca0;
+  --editor-text-inverse: #ffffff;
+  --editor-text-on-accent: #ffffff;
+
+  /* lines */
+  --editor-border: #d8dce6;
+  --editor-border-strong: #b8bdc9;
+
+  /* inputs */
+  --editor-input-bg: #ffffff;
+  --editor-input-border: #c9ced9;
+  --editor-input-focus-ring: #4c97ff;
+
+  /* accents (legible on light) */
+  --editor-accent: #4c97ff;         /* Scratch blue */
+  --editor-accent-hover: #3d87ef;
+  --editor-accent-text: #0b5fd6;
+  --editor-accent-soft: rgba(76, 151, 255, 0.14);
+  --editor-accent-ok: #0fbd8c;      /* run / green flag */
+  --editor-ok-soft: rgba(15, 189, 140, 0.14);
+  --editor-danger: #e11d48;
+  --editor-danger-soft: rgba(225, 29, 72, 0.12);
+  --editor-success: #2e9e5b;
+  --editor-warn: #b45309;
+  --editor-warn-soft: rgba(180, 83, 9, 0.14);
+  --editor-warning-bg: #fff4d6;
+  --editor-warning-text: #8a6100;
+  --editor-info: #0e7490;
+  --editor-info-bg: #e5f2ff;
+  --editor-info-text: #0b5fd6;
+
+  /* canvas dot-grid */
+  --editor-grid-dot: #dde2eb;
+
+  /* shadows */
+  --editor-shadow-sm: 0 1px 2px rgba(30, 30, 46, 0.06);
+  --editor-shadow-md: 0 2px 8px rgba(30, 30, 46, 0.10);
+  --editor-shadow-lg: 0 8px 24px rgba(30, 30, 46, 0.14);
+
+  /* Scratch 3.0 block category palette (exact hex) */
+  --scratch-motion: #4c97ff;
+  --scratch-motion-dark: #3373cc;
+  --scratch-looks: #9966ff;
+  --scratch-looks-dark: #774dcb;
+  --scratch-sound: #cf63cf;
+  --scratch-sound-dark: #bd42bd;
+  --scratch-events: #ffbf00;
+  --scratch-events-dark: #cc9900;
+  --scratch-control: #ffab19;
+  --scratch-control-dark: #cf8b17;
+  --scratch-sensing: #5cb1d6;
+  --scratch-sensing-dark: #2e8eb8;
+  --scratch-operators: #59c059;
+  --scratch-operators-dark: #389438;
+  --scratch-data: #ff8c1a;
+  --scratch-data-dark: #db6e00;
+  --scratch-myblocks: #ff6680;
+  --scratch-myblocks-dark: #ff3355;
+
+  /* sticky-note block comments (Scratch note yellow) */
+  --scratch-note: #ffd24d;
+  --scratch-note-dark: #d9a928;
+  --scratch-note-ink: #4a3f2c;
+
+  /* text on block fills is white for all categories */
+  --scratch-block-text: #ffffff;
+}
+
+/* scrollbars: light */
+.editor-scratch * {
+  scrollbar-color: rgba(30, 34, 48, 0.2) transparent;
+}
+.editor-scratch *::-webkit-scrollbar-thumb {
+  background: rgba(30, 34, 48, 0.2);
+}
+.editor-scratch *::-webkit-scrollbar-thumb:hover {
+  background: rgba(30, 34, 48, 0.35);
+}
+
+/* glass top bar → solid light */
+.editor-scratch .glass {
+  background: var(--editor-bg-elevated);
+  backdrop-filter: none;
+}
+
+/* Scratch block INPUT SOCKETS (inside colored blocks) — white, dark text */
+.editor-scratch .scratch-input {
+  background: var(--editor-input-bg);
+  border: 2px solid transparent;
+  border-radius: 16px;
+  color: var(--editor-text-primary);
+  font-weight: 700;
+}
+.editor-scratch .scratch-input:focus {
+  border-color: var(--editor-input-focus-ring);
+  background: var(--editor-input-bg);
+  box-shadow: 0 0 0 3px rgba(76, 151, 255, 0.25);
+}
+.editor-scratch .scratch-input option {
+  background: var(--editor-input-bg);
+  color: var(--editor-text-primary);
+}
+
+/* "do" / unit labels inside blocks stay white */
+.editor-scratch .scratch-block input,
+.editor-scratch .scratch-block select {
+  color: var(--editor-text-primary);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   STEP 3 — CODE AREA IS AN INTENTIONAL DARK EXCEPTION.
+   CodeView wraps its code region in .code-dark which defines
+   its OWN component-scoped tokens (--code-*). It never reads
+   --editor-*, so a future theme change can never accidentally
+   lighten the code editor.
+   ═══════════════════════════════════════════════════════════ */
+.code-dark {
+  color-scheme: dark;
+  --code-bg: #0a0a14;
+  --code-bg-elevated: #13141f;
+  --code-bg-subtle: #181926;
+  --code-text: #e4e4e4;
+  --code-text-muted: #8b92a8;
+  --code-border: rgba(255, 255, 255, 0.1);
+  --code-accent: #4c97ff;
+  --code-warn: #fbbf24;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Scratch 3.0 LOOK — blocks, palette strip, script canvas
+   ═══════════════════════════════════════════════════════════ */
+.editor-scratch .scripts-canvas {
+  /* Scratch's light scripts tray: faint dot grid on OFF-WHITE
+     (not pure white) so it reads distinct from palette/stage */
+  background-color: var(--editor-bg-sunken);
+  background-image: radial-gradient(circle, var(--editor-grid-dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* White left block PALETTE area like Scratch's #f9f9f9 panel */
+.editor-scratch .scratch-palette {
+  background: #f9f9f9;
+}
+
+/* ── Scratch BLOCK SHAPES (shape language reads as Scratch first) ── */
+.editor-scratch .scratch-block {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  border-radius: 6px 6px 12px 12px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+  width: fit-content;
+  min-width: 180px;
+  border: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 1px 0 rgba(0, 0, 0, 0.28),
+    0 1px 3px rgba(0, 0, 0, 0.2);
+}
+/* hat block: rounded top corners + notch bottom */
+.editor-scratch .scratch-block-top {
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  border-bottom-left-radius: 4px;
+  border-bottom-right-radius: 4px;
+}
+
+/* Data category variable reporters — Scratch's small oval pill */
+.editor-scratch .scratch-block-report {
+  border-radius: 9999px;
+  padding: 5px 16px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 1px 0 rgba(0, 0, 0, 0.28),
+    0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* ── puzzle TAB (male connector) — every stack block's ridge rises
+      above its top edge so pieces visually lock together ── */
+.editor-scratch .scratch-block:not(.scratch-block-top)::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44%;
+  min-width: 72px;
+  height: 9px;
+  border-radius: 3px 3px 0 0;
+  background: inherit;
+  filter: brightness(1.06);
+  box-shadow: 0 -1px 1px rgba(0, 0, 0, 0.22);
+}
+
+/* ── SOCKET (female notch) — the recessed white connector on a block's
+      bottom edge that catches the tab of the block below ── */
+.editor-scratch .scratch-block:not(.scratch-block-top):not(.scratch-block-c-shape)::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44%;
+  min-width: 72px;
+  height: 8px;
+  border-radius: 0 0 5px 5px;
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+}
+.editor-scratch .scratch-block-top::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44%;
+  min-width: 72px;
+  height: 8px;
+  border-radius: 0 0 5px 5px;
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+}
+
+/* ── C-block (if / repeat): head bar + tail bar + visible indent well ── */
+.editor-scratch .scratch-block-c-shape {
+  border-radius: 6px 6px 12px 12px;
+  padding-bottom: 10px;
+}
+.editor-scratch .scratch-block-c-shape::after {
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44%;
+  min-width: 72px;
+  height: 8px;
+  border-radius: 0 0 5px 5px;
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+}
+
+/* reporter / boolean: rounded pill so it reads as a value bubble */
+.editor-scratch .scratch-reporter {
+  border-radius: 16px;
+  padding: 4px 12px;
+}
+/* stack block: puzzle tab on top + notch bottom */
+.editor-scratch .scratch-block-shape {
+  border-radius: 4px;
+}
+/* reporter / boolean: rounded pill so it reads as a value bubble */
+.editor-scratch .scratch-reporter {
+  border-radius: 16px;
+  padding: 4px 12px;
+}
+/* C-block wrapper (repeat / if): room for nested child blocks */
+.editor-scratch .scratch-c-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  min-width: 220px;
+}
+.editor-scratch .scratch-c-block > .scratch-c-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+}
+.editor-scratch .scratch-c-block > .scratch-c-body {
+  margin: 0 10px;
+  padding: 6px;
+  border-radius: 4px;
+}
+.editor-scratch .scratch-c-block > .scratch-c-tail {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+}
+
+/* Scratch green flag / stop as filled circles (real Scratch chrome) */
+.scratch-flag {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  cursor: pointer;
+  border: none;
+  color: #fff;
+  transition: transform 0.1s ease, filter 0.1s ease;
+}
+.scratch-flag:active {
+  transform: scale(0.92);
+}
+.scratch-flag-green { background: #0fbd8c; }
+.scratch-flag-green:hover { filter: brightness(1.08); }
+.scratch-flag-stop { background: #ff5b4d; }
+.scratch-flag-stop:hover { filter: brightness(1.06); }
+
+/* rounded stage bezel like Scratch's stage thumbnail */
+.scratch-stage-bezel {
+  background:
+    radial-gradient(circle at 50% 0%, #f8fafb, #eceff3 70%);
+  border-top: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 40px rgba(0, 0, 0, 0.06);
+}
+
+/* ── light-form field / chip / label overrides — keep them legible on light chrome ── */
+.editor-scratch .input {
+  background: var(--editor-input-bg);
+  border: 1px solid var(--editor-input-border);
+  color: var(--editor-text-primary);
+}
+.editor-scratch .input:focus {
+  outline: none;
+  border-color: var(--editor-input-focus-ring);
+  box-shadow: 0 0 0 3px rgba(76, 151, 255, 0.25);
+}
+.editor-scratch .input::placeholder {
+  color: var(--editor-text-secondary);
+  opacity: 0.55;
+}
+.editor-scratch select.input {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' stroke='%23555d70' stroke-width='1.5' fill='none' stroke-linecap='round'/></svg>");
+}
+
+.editor-scratch .chip {
+  background: var(--editor-bg-subtle);
+  border-color: var(--editor-border);
+  color: var(--editor-text-secondary);
+}
+.editor-scratch .label {
+  color: var(--editor-text-secondary);
+  opacity: 0.9;
+}
+
+/* ── buttons (light, legible) ── */
+.editor-scratch .btn-ghost {
+  background: rgba(0, 0, 0, 0.03);
+  border-color: var(--editor-border);
+  color: var(--editor-text-secondary);
+}
+.editor-scratch .btn-ghost:hover,
+.editor-scratch .btn-ghost:focus-visible {
+  background: var(--editor-bg-subtle);
+  color: var(--editor-text-primary);
+  border-color: var(--editor-border-strong);
+}
+.editor-scratch .btn:disabled {
+  opacity: 0.4;
+}
+.editor-scratch .btn-danger {
+  background: var(--editor-danger-soft);
+  border-color: rgba(225, 29, 72, 0.3);
+  color: var(--editor-danger);
+}
+.editor-scratch .btn-danger:hover {
+  background: rgba(225, 29, 72, 0.18);
+}
+
+/* Scratch-style rounded block input pills inside colored blocks */
+.editor-scratch .scratch-block .scratch-input,
+.editor-scratch .script-stack .scratch-input {
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+}
+
+/* rule add-action dropdowns on the light scripts canvas */
+.editor-scratch .scripts-canvas select.scratch-input {
+  color: var(--editor-text-primary);
+  background: var(--editor-input-bg);
+  border-color: var(--editor-border-strong);
+}
+
+/* cards inside the light editor (completion card etc.) */
+.editor-scratch .card {
+  background: var(--editor-bg-elevated);
+  border-color: var(--editor-border);
+}
+
+/* primary buttons inside editor use scratch blue with a light shadow */
+.editor-scratch .btn-primary {
+  background: var(--editor-accent);
+  color: var(--editor-text-on-accent);
+  box-shadow: 0 2px 10px var(--editor-accent-soft);
+}
+.editor-scratch .btn-primary:hover {
+  background: var(--editor-accent-hover);
+}
+
+/* the big green Run button (matches Scratch's green flag) */
+.editor-scratch .btn-run {
+  background: var(--editor-accent-ok);
+  border-color: var(--editor-accent-ok);
+  color: var(--editor-text-on-accent);
+  box-shadow: 0 2px 10px var(--editor-ok-soft);
+}
+.editor-scratch .btn-run:hover {
+  background: #0eab7e;
+  box-shadow: 0 4px 16px var(--editor-ok-soft);
+}
+
+/* ── form controls inside the editor follow the Scratch accent ── */
+.editor-scratch input[type="range"],
+.editor-scratch input[type="checkbox"] {
+  accent-color: var(--editor-accent);
+}
+.editor-scratch input[type="color"] {
+  border: 1px solid var(--editor-border);
+  border-radius: 6px;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* gradient text/border stay legible on the light completion card */
+.editor-scratch .grad-text {
+  background: linear-gradient(135deg, #4c64e6 0%, #6366f1 40%, #8b5cf6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.editor-scratch .grad-border {
+  position: relative;
+}
+.editor-scratch .grad-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.7), rgba(139, 92, 246, 0.4));
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* hover rule-action controls on the light canvas */
+.editor-scratch .rule-controls button {
+  background: rgba(28, 28, 46, 0.08);
+  color: var(--editor-text-secondary);
+  border-color: var(--editor-border);
+}
+.editor-scratch .rule-controls button:hover {
+  background: rgba(28, 28, 46, 0.14);
+  color: var(--editor-text-primary);
+}
+
+/* drag-to-connect snap target — a script stack being hovered */
+.editor-scratch .script-stack.drag-snap {
+  outline: 3px solid var(--editor-accent);
+  outline-offset: 5px;
+  border-radius: 10px;
+  background: var(--editor-accent-soft);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SCRIPT COMMENT NOTES — Scratch-style yellow sticky notes
+   ═══════════════════════════════════════════════════════════ */
+.editor-scratch .bp-note {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  width: fit-content;
+  min-width: 200px;
+  max-width: 320px;
+  background: var(--scratch-note);
+  color: var(--scratch-note-ink);
+  border-radius: 3px;
+  padding: 5px 8px 9px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+  /* folded bottom-left corner reads as a paper note */
+}
+.editor-scratch .bp-note::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  border-style: solid;
+  border-width: 7px 7px 0 0;
+  border-color: var(--scratch-note-dark) transparent transparent transparent;
+}
+.editor-scratch .bp-note textarea {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: vertical;
+  color: var(--scratch-note-ink);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+  padding: 0;
+  min-height: 34px;
+}
+.editor-scratch .bp-note textarea::placeholder {
+  color: rgba(74, 63, 44, 0.55);
+  font-style: italic;
+}
+.editor-scratch .bp-note-btn {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  font-size: 11px;
+  line-height: 1;
+  color: rgba(74, 63, 44, 0.7);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+.editor-scratch .bp-note-btn:hover {
+  background: rgba(74, 63, 44, 0.16);
+}
+/* collapsed note — a tiny folded square */
+.editor-scratch .bp-note-min {
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: var(--scratch-note);
+  border-radius: 3px;
+  border: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  padding: 0;
+}
+.editor-scratch .bp-note-min::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  border-style: solid;
+  border-width: 6px 6px 0 0;
+  border-color: var(--scratch-note-dark) transparent transparent transparent;
+}
+.editor-scratch .bp-note-min:hover {
+  filter: brightness(1.05);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SCRIPTS-CANVAS TOOLBAR — zoom (− / % / +) + clean-up blocks
+   ═══════════════════════════════════════════════════════════ */
+.editor-scratch .bp-zoombar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--editor-bg-elevated);
+  border: 1px solid var(--editor-border);
+  box-shadow: var(--editor-shadow-md);
+}
+.editor-scratch .bp-zoombar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--editor-text-primary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.editor-scratch .bp-zoombar button:hover {
+  background: var(--editor-bg-subtle);
+}
+.editor-scratch .bp-zoombar .bp-zoom-pct {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.editor-scratch .bp-zoombar .bp-zoom-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--editor-border);
+  margin: 0 4px;
+}
+.editor-scratch .bp-zoombar .bp-tidy {
+  color: var(--editor-accent-text);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FOCUS VISIBILITY — WCAG AA, required for a kids' product
+   ═══════════════════════════════════════════════════════════ */
+.editor-scratch *:focus-visible {
+  outline: 2px solid var(--editor-input-focus-ring);
+  outline-offset: 2px;
 }

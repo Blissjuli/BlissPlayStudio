@@ -9,8 +9,11 @@
 import { create } from "zustand";
 import { clamp, createObject } from "@/lib/defaults";
 import { uid } from "@/lib/id";
+import { migrateDoc } from "@/lib/migration";
 import type {
   ActionDef,
+  BlockNode,
+  BlockStack,
   GameObject,
   LogicRule,
   ObjectType,
@@ -18,6 +21,21 @@ import type {
 } from "@/lib/types";
 
 const MAX_HISTORY = 60;
+
+/**
+ * Names a live, focused numeric slot inside an action block that the
+ * Operators palette should insert a reporter into. Set by LogicBuilder
+ * when a user toggles a numeric input into "expression" mode; consumed
+ * by the palette's operator chips.
+ */
+export interface OperatorTarget {
+  objectId: string;
+  ruleId: string;
+  /** Path to the ActionDef in the rule's (possibly nested) action list. */
+  path: number[];
+  kind: "move" | "jump" | "changeScore" | "changeHealth";
+  param: "px" | "power" | "delta";
+}
 
 interface EditorState {
   doc: ProjectDoc | null;
@@ -27,6 +45,17 @@ interface EditorState {
   dirty: boolean;
   lastSavedAt: number | null;
   activeLogicObject: string | null; // object whose rules show in the Logic dock
+
+  // ── ephemeral UI state ────────────────────────────────────
+  // The in-flight palette block being dragged. Deliberately held OUTSIDE
+  // `doc` (and therefore outside autosave + undo history) so a mid-drag
+  // preview can never contaminate the project document.
+  dragBlock: { label: string; category: string } | null;
+  setDragBlock: (b: { label: string; category: string } | null) => void;
+
+  /** Focused numeric expression slot (set by LogicBuilder, read by palette). */
+  operatorTarget: OperatorTarget | null;
+  setOperatorTarget: (t: OperatorTarget | null) => void;
 
   load: (doc: ProjectDoc) => void;
   pushHistory: () => void;
@@ -49,6 +78,9 @@ interface EditorState {
   addRule: (objectId: string, rule: LogicRule) => void;
   updateRule: (objectId: string, ruleId: string, fn: (r: LogicRule) => void) => void;
   deleteRule: (objectId: string, ruleId: string) => void;
+
+  /** Switch the script editor mode for the whole project. */
+  setScriptMode: (mode: "rules" | "blocks") => void;
 }
 
 function clone(doc: ProjectDoc): ProjectDoc {
@@ -63,9 +95,18 @@ export const useEditor = create<EditorState>((set, get) => ({
   dirty: false,
   lastSavedAt: null,
   activeLogicObject: null,
+  dragBlock: null,
+  operatorTarget: null,
 
-  load: (doc) =>
-    set({ doc: clone(doc), selection: [], past: [], future: [], dirty: false }),
+  load: (doc) => {
+    const d = clone(doc);
+    migrateDoc(d);
+    set({ doc: d, selection: [], past: [], future: [], dirty: false });
+  },
+
+  setDragBlock: (b) => set({ dragBlock: b }),
+
+  setOperatorTarget: (t) => set({ operatorTarget: t }),
 
   pushHistory: () => {
     const { doc, past } = get();
@@ -214,6 +255,12 @@ export const useEditor = create<EditorState>((set, get) => ({
     get().mutate((d) => {
       const o = d.objects.find((x) => x.id === objectId);
       if (o) o.logic = o.logic.filter((l) => l.id !== ruleId);
+    }),
+
+  setScriptMode: (mode) =>
+    get().mutate((d) => {
+      d.blockScripts = d.blockScripts ?? {};
+      d.settings.scriptMode = mode;
     }),
 }));
 

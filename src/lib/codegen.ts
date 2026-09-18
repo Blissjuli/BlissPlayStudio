@@ -17,8 +17,10 @@ import type {
   EventDef,
   GameObject,
   LogicRule,
+  NumExpr,
   ProjectDoc,
 } from "./types";
+import { scaleOf } from "./defaults";
 
 const IND = "  "; // two-space indent in generated code
 
@@ -28,6 +30,56 @@ function esc(s: string): string {
 
 function jsStr(s: string): string {
   return JSON.stringify(s);
+}
+
+// ── Operator expressions («reporters») ────────────────────────
+// Compiles the recursive NumExpr AST into a real JS expression string
+// using the math helpers + live `state.*` variables. This is the
+// "your block becomes real code" translation for the Operators palette.
+
+export function exprToJS(e: NumExpr): string {
+  switch (e.e) {
+    case "num":
+      return String(e.n);
+    case "var":
+      return `state.${e.name}`;
+    case "pickRandom":
+      return `(Math.random() * (${exprToJS(e.b)} - ${exprToJS(e.a)}) + ${exprToJS(e.a)})`;
+    case "add":
+      return `(${exprToJS(e.a)} + ${exprToJS(e.b)})`;
+    case "sub":
+      return `(${exprToJS(e.a)} - ${exprToJS(e.b)})`;
+    case "mul":
+      return `(${exprToJS(e.a)} * ${exprToJS(e.b)})`;
+    case "div":
+      return `(${exprToJS(e.a)} / ${exprToJS(e.b)})`;
+    case "mod":
+      return `(${exprToJS(e.a)} % ${exprToJS(e.b)})`;
+    case "sqrt":
+      return `Math.sqrt(${exprToJS(e.x)})`;
+    case "abs":
+      return `Math.abs(${exprToJS(e.x)})`;
+    case "floor":
+      return `Math.floor(${exprToJS(e.x)})`;
+    case "ceil":
+      return `Math.ceil(${exprToJS(e.x)})`;
+    case "round":
+      return `Math.round(${exprToJS(e.x)})`;
+    case "sin":
+      return `Math.sin(${exprToJS(e.x)})`;
+    case "cos":
+      return `Math.cos(${exprToJS(e.x)})`;
+    case "tan":
+      return `Math.tan(${exprToJS(e.x)})`;
+    case "ln":
+      return `Math.log(${exprToJS(e.x)})`;
+    case "log10":
+      return `Math.log10(${exprToJS(e.x)})`;
+    case "exp":
+      return `Math.exp(${exprToJS(e.x)})`;
+    case "pow10":
+      return `Math.pow(10, ${exprToJS(e.x)})`;
+  }
 }
 
 export function slugify(name: string): string {
@@ -97,12 +149,17 @@ function genHTML(doc: ProjectDoc, slugs: Record<string, string>): string {
       `${IND}<div id="${slugs[o.id]}" class="bp-obj bp-${o.type}">${label}</div>`
     );
   }
-  const needs = scanVarUse(doc);
-  if (needs.score || needs.health) {
+  const needs = varNeeds(doc);
+  const watchCustom = watchedCustomVars(doc);
+  if (needs.score || needs.health || watchCustom.length) {
     L.push(`${IND}<!-- Score & Health heads-up display -->`);
     L.push(`${IND}<div id="hud">`);
     if (needs.score) L.push(`${IND}${IND}<span id="hud-score">Score: ${doc.variables.score}</span>`);
     if (needs.health) L.push(`${IND}${IND}<span id="hud-health">Health: ${doc.variables.health}</span>`);
+    for (const name of watchCustom)
+      L.push(
+        `${IND}${IND}<span id="hud-${slugify(name)}" data-label="${esc(name)}">${esc(name)}: ${doc.variables.custom?.[name] ?? 0}</span>`
+      );
     L.push(`${IND}</div>`);
   }
   L.push(`${IND}<div id="overlay"></div>`);
@@ -156,8 +213,9 @@ function genCSS(doc: ProjectDoc, slugs: Record<string, string>): string {
     L.push(`${sel} {`);
     L.push(`${IND}left: ${Math.round(o.x)}px;`);
     L.push(`${IND}top: ${Math.round(o.y)}px;`);
-    L.push(`${IND}width: ${Math.round(o.width)}px;`);
-    L.push(`${IND}height: ${Math.round(o.height)}px;`);
+    const sc = scaleOf(o) / 100;
+    L.push(`${IND}width: ${Math.round(o.width * sc)}px;`);
+    L.push(`${IND}height: ${Math.round(o.height * sc)}px;`);
     if (s.fill === "transparent") L.push(`${IND}background: transparent;`);
     else L.push(`${IND}background: ${s.fill};`);
     if (s.radius > 0) L.push(`${IND}border-radius: ${s.radius}px;`);
@@ -183,8 +241,8 @@ function genCSS(doc: ProjectDoc, slugs: Record<string, string>): string {
     L.push(``);
   }
 
-  const needs = scanVarUse(doc);
-  if (needs.score || needs.health) {
+  const needs = varNeeds(doc);
+  if (needs.score || needs.health || watchedCustomVars(doc).length) {
     L.push(`#hud {`);
     L.push(`${IND}position: absolute;`);
     L.push(`${IND}top: 12px;`);
@@ -235,13 +293,56 @@ function condUsesVars(c: Cond, u: VarUse): void {
   if (c.kind === "healthAtMost") u.health = true;
 }
 
+function exprUsesVars(e: NumExpr, u: VarUse): void {
+  if (e.e === "var") {
+    if (e.name === "score") u.score = true;
+    else if (e.name === "health") u.health = true;
+    return;
+  }
+  switch (e.e) {
+    case "pickRandom":
+    case "add":
+    case "sub":
+    case "mul":
+    case "div":
+    case "mod":
+      exprUsesVars(e.a, u);
+      exprUsesVars(e.b, u);
+      break;
+    case "sqrt":
+    case "abs":
+    case "floor":
+    case "ceil":
+    case "round":
+    case "sin":
+    case "cos":
+    case "tan":
+    case "ln":
+    case "log10":
+    case "exp":
+    case "pow10":
+      exprUsesVars(e.x, u);
+      break;
+    case "num":
+      break;
+  }
+}
+
 function actionUsesVars(a: ActionDef, u: VarUse): void {
   switch (a.type) {
     case "changeScore":
       u.score = true;
+      if (a.expr) exprUsesVars(a.expr, u);
       break;
     case "changeHealth":
       u.health = true;
+      if (a.expr) exprUsesVars(a.expr, u);
+      break;
+    case "jump":
+      if (a.expr) exprUsesVars(a.expr, u);
+      break;
+    case "move":
+      if (a.expr) exprUsesVars(a.expr, u);
       break;
     case "if":
       condUsesVars(a.condition, u);
@@ -263,6 +364,29 @@ export function scanVarUse(doc: ProjectDoc): VarUse {
   return u;
 }
 
+/** Which variables show an on-stage watcher: used by logic, OR explicitly
+    watched in the editor even if no rule touches them yet. */
+export function varNeeds(doc: ProjectDoc): VarUse {
+  const u = scanVarUse(doc);
+  return {
+    score: u.score || !!doc.variables.watchScore,
+    health: u.health || !!doc.variables.watchHealth,
+  };
+}
+
+/** Ordered [name, value] pairs for user-created variables. */
+export function customVarList(doc: ProjectDoc): Array<[string, number]> {
+  const c = doc.variables.custom;
+  if (!c) return [];
+  return Object.entries(c).map(([name, value]) => [name, (value as number) ?? 0]);
+}
+
+/** Custom variables explicitly watched on the stage (that still exist). */
+export function watchedCustomVars(doc: ProjectDoc): string[] {
+  const names = new Set((doc.variables.custom ? Object.keys(doc.variables.custom) : []).map((n) => n.toLowerCase()));
+  return (doc.variables.watchCustom ?? []).filter((n) => names.has(n.toLowerCase()));
+}
+
 // ── JavaScript ───────────────────────────────────────────────
 
 const ENGINE_PRELUDE = `"use strict";
@@ -276,9 +400,10 @@ var keys = {};
 var objs = [];            // every moving object: { el, x, y, w, h, vx, vy, grav, dead, type, solid }
 var contacts = {};        // active touch pairs (so events fire once per touch)
 var timers = [];
+var COSTUMES = {};        // element id -> list of appearance objects
 
 window.onerror = function (msg) {
-  try { parent.postMessage({ __bliss: "error", message: String(msg) }, "*"); } catch (e) {}
+  try { parent.postMessage({ __bliss: "error", message: String(msg) }, "null"); } catch (e) {}
 };
 window.addEventListener("message", function (e) {
   var d = e.data || {};
@@ -317,7 +442,7 @@ function groundBelow(o) {           // is something solid right under o?
 }
 
 /* ── Events ── */
-function onStart(fn) { fn(); }
+function onStart(fn) { fn(); clearTimeout(_bpWatchdog); _bpLastFrame = Date.now(); _bpCheckWatchdog(); }
 function onPress(keyName, fn) {
   var code = KEYMAP[keyName] || keyName;
   window.addEventListener("keydown", function (e) {
@@ -355,10 +480,26 @@ function addHealth(n) {
   var el = document.getElementById("hud-health");
   if (el) el.textContent = "Health: " + state.health;
 }
+function setVariable(name, n) {
+  state[name] = n;
+  var el = document.getElementById("hud-" + name);
+  if (el) el.textContent = el.getAttribute("data-label") + ": " + n;
+}
 function destroy(o) {
   if (o.dead) return;
   o.dead = true;
   if (o.el && o.el.parentNode) o.el.parentNode.removeChild(o.el);
+}
+function nextCostume(o) {
+  var list = COSTUMES[o.el.id];
+  if (!list || list.length < 2) return;   // nothing to switch between
+  var i = (o._costumeIndex || 0) + 1;
+  if (i >= list.length) i = 0;
+  o._costumeIndex = i;
+  var c = list[i];
+  o.el.style.background = c.fill;
+  o.el.style.borderRadius = c.radius > 0 ? c.radius + "px" : "0px";
+  o.el.style.border = c.borderWidth > 0 ? c.borderWidth + "px solid " + c.borderColor : "none";
 }
 function destroyType(typeName) {
   objs.slice().forEach(function (o) { if (o.type === typeName) destroy(o); });
@@ -393,7 +534,7 @@ function endGame(won, text) {
 }
 function restartGame() {
   try { location.reload(); }
-  catch (e) { try { parent.postMessage({ __bliss: "error", message: "Press the Restart button above the game." }, "*"); } catch (e2) {} }
+  catch (e) { try { parent.postMessage({ __bliss: "error", message: "Press the Restart button above the game." }, "null"); } catch (e2) {} }
 }
 /* ── Sound (Web Audio API synthesis) ── */
 var _audioCtx = null;
@@ -428,10 +569,31 @@ var KEYMAP = {
 };
 var GRAVITY = 1500;
 
+/* ── Kill switch: watchdog detects frozen game loops ── */
+var _bpWatchdog = 0;
+var _bpLastFrame = Date.now();
+var _bpMaxStall = 8000; // 8 seconds of no frame updates = killed
+
+function _bpCheckWatchdog() {
+  if (!state.running) return;
+  var now = Date.now();
+  if (now - _bpLastFrame > _bpMaxStall) {
+    state.running = false;
+    try {
+      overlay.style.display = "flex";
+      overlay.innerHTML = "<div style=\\"font-size:28px\\">⚠️</div><div>Your game loop may be stuck</div><div style=\\"font-size:14px;font-weight:600;opacity:.75\\">The game was stopped to keep your browser responsive.</div>";
+      parent.postMessage({ __bliss: "error", message: "Game loop unresponsive — killed after " + (_bpMaxStall / 1000) + "s" }, "null");
+    } catch (e) {}
+    return;
+  }
+  if (state.running && !state.paused) _bpWatchdog = setTimeout(_bpCheckWatchdog, _bpMaxStall + 500);
+}
+
 function tick(now) {
   requestAnimationFrame(tick);
   var dt = Math.min(0.05, (now - last) / 1000 || 0);
   last = now;
+  _bpLastFrame = Date.now();
   if (!state.running || state.paused) return;
 
   // key-hold movement
@@ -512,16 +674,33 @@ function actionLines(a: ActionDef, ctx: { self: string }, indent: string): strin
     case "move": {
       const dx = a.dir === "left" ? -a.px : a.dir === "right" ? a.px : 0;
       const dy = a.dir === "up" ? -a.px : a.dir === "down" ? a.px : 0;
+      if (a.expr) {
+        return [
+          a.dir === "left"
+            ? `${indent}moveBy(${ctx.self}, -${exprToJS(a.expr)}, 0);`
+            : a.dir === "right"
+              ? `${indent}moveBy(${ctx.self}, ${exprToJS(a.expr)}, 0);`
+              : a.dir === "up"
+                ? `${indent}moveBy(${ctx.self}, 0, -${exprToJS(a.expr)});`
+                : `${indent}moveBy(${ctx.self}, 0, ${exprToJS(a.expr)});`,
+        ];
+      }
       return [`${indent}moveBy(${ctx.self}, ${dx}, ${dy});`];
     }
     case "jump":
-      return [`${indent}jump(${ctx.self}, ${a.power});`];
+      return a.expr
+        ? [`${indent}jump(${ctx.self}, ${exprToJS(a.expr)});`]
+        : [`${indent}jump(${ctx.self}, ${a.power});`];
     case "changeScore":
+      if (a.expr) return [`${indent}addScore(${exprToJS(a.expr)});`];
       return [`${indent}addScore(${a.delta});`];
     case "changeHealth":
+      if (a.expr) return [`${indent}addHealth(${exprToJS(a.expr)});`];
       return [`${indent}addHealth(${a.delta});`];
     case "destroySelf":
       return [`${indent}destroy(${ctx.self});`];
+    case "nextCostume":
+      return [`${indent}nextCostume(${ctx.self});`];
     case "destroyType":
       return [`${indent}destroyType(${jsStr(a.target)});`];
     case "spawn":
@@ -553,14 +732,22 @@ function actionLines(a: ActionDef, ctx: { self: string }, indent: string): strin
   }
 }
 
+function noteLines(rule: LogicRule): string[] {
+  const text = rule.comment?.trim();
+  if (!text) return [];
+  return text.split(/\r?\n/).map((l) => `// 💬 ${l.trim()}`);
+}
+
 function ruleCode(rule: LogicRule, o: GameObject, slug: string): string[] {
   const self = slug;
   const ctx = { self };
   const head = `/* ${o.name}: ${eventComment(rule.event, o.name)} */`;
+  const note = noteLines(rule);
   switch (rule.event.type) {
     case "start":
       return [
         head,
+        ...note,
         `onStart(function () {`,
         ...rule.actions.flatMap((a) => actionLines(a, ctx, IND)),
         `});`,
@@ -576,6 +763,7 @@ function ruleCode(rule: LogicRule, o: GameObject, slug: string): string[] {
         const axis = a.dir === "left" || a.dir === "right" ? "vx" : "vy";
         out.push(
           head,
+          ...note,
           `holdKey(${jsStr(rule.event.key)}, function (dt) {`,
           `${IND}${self}.${axis} = ${(dir * (a.px || 220)).toFixed(0)}; /* px per second */`,
           `});`
@@ -584,16 +772,18 @@ function ruleCode(rule: LogicRule, o: GameObject, slug: string): string[] {
       if (otherActions.length) {
         out.push(
           head,
+          ...note,
           `onPress(${jsStr(rule.event.key)}, function () {`,
           ...otherActions.flatMap((a) => actionLines(a, ctx, IND)),
           `});`
         );
       }
-      return out.length ? out : [head, `/* empty rule */`];
+      return out.length ? out : [head, ...note, `/* empty rule */`];
     }
     case "click":
       return [
         head,
+        ...note,
         `onClick(${self}, function () {`,
         ...rule.actions.flatMap((a) => actionLines(a, ctx, IND)),
         `});`,
@@ -601,6 +791,7 @@ function ruleCode(rule: LogicRule, o: GameObject, slug: string): string[] {
     case "collisionWith":
       return [
         head,
+        ...note,
         `onOverlap(${self}, ${jsStr(rule.event.target)}, function () {`,
         ...rule.actions.flatMap((a) => actionLines(a, ctx, IND)),
         `});`,
@@ -608,6 +799,7 @@ function ruleCode(rule: LogicRule, o: GameObject, slug: string): string[] {
     case "every":
       return [
         head,
+        ...note,
         `everySeconds(${rule.event.seconds}, function () {`,
         ...rule.actions.flatMap((a) => actionLines(a, ctx, IND)),
         `});`,
@@ -624,17 +816,30 @@ function genJS(doc: ProjectDoc, slugs: Record<string, string>): string {
   for (const o of doc.objects) idents[o.id] = jsIdentifier(slugs[o.id], taken);
   L.push(`"use strict";`);
   L.push(`/* ═══ ${doc.project.name} — generated by BlissPlay Studio ═══ */`);
+  L.push(`/* Your blocks become real JavaScript. The engine below is  */`);
+  L.push(`/* helper code that makes sprites move, bounce and react.   */`);
   L.push(``);
   // Engine prelude with starting values injected.
   const prelude = ENGINE_PRELUDE.replace("__SCORE__", String(doc.variables.score))
     .replace("__HEALTH__", String(doc.variables.health));
+  L.push(`/* ══ 1. ENGINE — helper code (you don't need to edit this) ══ */`);
+  L.push(``);
   L.push(prelude);
   L.push(``);
-  L.push(`/* ═══ Your game (generated from your blocks!) ═══ */`);
+  L.push(`/* ═══ 2. YOUR GAME — the code built from your blocks ═══ */`);
   L.push(``);
   L.push(`state.score = ${doc.variables.score};`);
   L.push(`state.health = ${doc.variables.health};`);
+  for (const [name, value] of customVarList(doc))
+    L.push(`state.${jsIdentifier(slugify(name), new Set(["score", "health"]))} = ${value};`);
   L.push(``);
+  if (!doc.objects.length) {
+    L.push(`/* Your stage is empty right now. */`);
+    L.push(`/* Add a sprite from the bottom pane, then drag logic blocks */`);
+    L.push(`/* from the left palette — their JavaScript appears here live. */`);
+    L.push(`/* (A matching #game stage is already in the HTML tab above.) */`);
+    L.push(``);
+  }
   // Spawn templates: css snippets per type so spawn() can rebuild them.
   const spawnTypes = new Set<string>();
   for (const o of doc.objects)
@@ -653,8 +858,33 @@ function genJS(doc: ProjectDoc, slugs: Record<string, string>): string {
     L.push(`};`);
     L.push(``);
   }
-  // Register EVERY visible object so physics & collisions see it,
-  // even objects that have no logic of their own.
+// Costume lists — appearance objects (base + alternates) that the
+// "next costume" action cycles through.
+const costumed = doc.objects.filter((o) => (o.costumes?.length ?? 0) > 0);
+if (costumed.length) {
+  L.push(`var COSTUMES = {`);
+  for (const o of costumed) {
+    const list = [
+      {
+        fill: o.style.fill,
+        radius: o.style.radius,
+        borderWidth: o.style.borderWidth,
+        borderColor: o.style.borderColor,
+      },
+      ...o.costumes!.map((c) => ({
+        fill: c.fill,
+        radius: c.radius,
+        borderWidth: c.borderWidth,
+        borderColor: c.borderColor,
+      })),
+    ];
+    L.push(`${IND}${JSON.stringify(slugs[o.id])}: ${JSON.stringify(list)},`);
+  }
+  L.push(`};`);
+  L.push(``);
+}
+// Register EVERY visible object so physics & collisions see it,
+// even objects that have no logic of their own.
   for (const o of doc.objects) {
     if (o.hidden) continue;
     L.push(
@@ -698,6 +928,7 @@ export function generateCode(doc: ProjectDoc): CodeBundle {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="script-src 'unsafe-inline'; connect-src 'none'; frame-ancestors 'none';">
 <title>${esc(doc.project.name)}</title>
 <style>
 ${css

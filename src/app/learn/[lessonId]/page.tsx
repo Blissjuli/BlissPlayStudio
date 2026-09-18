@@ -113,12 +113,23 @@ export default function LessonPage({ params }: { params: Promise<{ lessonId: str
         </div>
 
         {/* quiz */}
-        <div className="card grad-border p-6 mt-10">
+        <div className="card grad-border p-6 mt-8">
+          {lesson.note && (
+            <div className="rounded-xl border border-accent/30 bg-accent/10 p-4 mb-6">
+              <p className="text-[11px] font-extrabold tracking-widest uppercase text-accent mb-1.5">
+                📖 Before you answer
+              </p>
+              <p className="text-sm text-fog leading-relaxed">{renderBody(lesson.note)}</p>
+            </div>
+          )}
           <h2 className="font-extrabold text-lg mb-4">🧠 Quick check</h2>
           <div className="space-y-6">
             {lesson.quiz.map((q, qi) => (
               <div key={qi}>
-                <p className="font-bold mb-2.5 text-sm">{q.q}</p>
+                <p className="font-bold mb-2.5 text-sm">
+                  <span className="text-accent mr-1.5">{qi + 1}.</span>
+                  {q.q}
+                </p>
                 <div className="space-y-2">
                   {q.options.map((opt, oi) => {
                     const picked = answers[qi] === oi;
@@ -140,12 +151,15 @@ export default function LessonPage({ params }: { params: Promise<{ lessonId: str
                       >
                         {opt}
                         {correct && " ✓"}
+                        {wrong && " ✗"}
                       </button>
                     );
                   })}
                 </div>
-                {checked && q.explain && answers[qi] === q.answer && (
-                  <p className="text-xs text-fog mt-2">💡 {q.explain}</p>
+                {checked && q.explain && (
+                  <p className="text-xs mt-2 bg-white/4 border border-line rounded-lg px-3 py-2 text-fog">
+                    💡 {q.explain}
+                  </p>
                 )}
               </div>
             ))}
