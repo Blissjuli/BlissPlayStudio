@@ -13,7 +13,7 @@
 // ─────────────────────────────────────────────────────────────
 
 import { create } from "zustand";
-import { getFirebase, isBackendAvailable, backendReachable, resetBackendReachability } from "@/lib/firebase";
+import { getFirebase, isBackendAvailable, backendReachable, resetBackendReachability, firebaseConfig } from "@/lib/firebase";
 import { validateAdminCode, promoteToAdmin, hasAdminCode } from "@/lib/admin";
 
 export interface BPUser {
@@ -231,13 +231,42 @@ export const useAuth = create<AuthState>((set, get) => ({
       const users = readUsers();
       const key = email.toLowerCase();
       const rec = users[key];
-      if (!rec) throw new Error(`No account for "${email}" is saved in this browser. BlissPlay is offline, so accounts live only in this browser. Create a free account below, or check your internet connection to use a cloud account.`);
-      const hash = await sha256(rec.salt + password);
-      if (hash !== rec.hash) throw new Error("Incorrect password. Try again.");
-      localStorage.setItem(SESSION_KEY, key);
-      const u = recordToUser(rec);
-      set({ user: u, isAdmin: u.role === "admin" });
-      return;
+      if (rec) {
+        const hash = await sha256(rec.salt + password);
+        if (hash !== rec.hash) throw new Error("Incorrect password. Try again.");
+        localStorage.setItem(SESSION_KEY, key);
+        const u = recordToUser(rec);
+        set({ user: u, isAdmin: u.role === "admin" });
+        return;
+      }
+      // No local record — this email likely lives in the cloud. The reachability
+      // probe only tests Firestore; Auth runs on a separate host and may still
+      // respond, so attempt a best-effort REST sign-in before giving up.
+      try {
+        const r = await fetch(
+          `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${firebaseConfig.apiKey}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password, returnSecureToken: true }),
+          }
+        );
+        const j = await r.json();
+        if (j.localId) {
+          set({
+            user: { uid: j.localId, email, displayName: j.displayName || email.split("@")[0], role: "user" },
+            isAdmin: false,
+            mode: "firebase",
+          });
+          return;
+        }
+        if (j.error?.message === "INVALID_PASSWORD") throw new Error("Incorrect password. Try again.");
+        if (j.error?.message === "EMAIL_NOT_FOUND") throw new Error("No account found for this email. Create a free account first.");
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message : "";
+        if (msg.includes("Incorrect password") || msg.includes("No account found")) throw e;
+      }
+      throw new Error(`No account for "${email}" is saved in this browser. BlissPlay could not reach the cloud — try again when online, or create a free account below.`);
     }
     const fb = await getFirebase();
     if (!fb) throw new Error("Backend unavailable");
