@@ -222,6 +222,38 @@ const ROUTES = [
   console.log(`    editor render probe: ${editorProbe.rows} palette rows, canvas=${editorProbe.canvas}`);
   if (editorProbe.rows === 0 || !editorProbe.canvas) fail("Editor did not render blocks palette/canvas");
 
+  // Costume studio + Sounds tabs (Scratch-style Costumes / Backdrops panel)
+  consoleErrors.length = 0; pageErrors.length = 0; failedRequests.length = 0;
+  await page.goto(`${BASE}/editor/${PROJ_ID}`, { waitUntil: "domcontentloaded", timeout: 120000 });
+  await page.waitForSelector(".scratch-palette", { timeout: 60000 }).catch(() => {});
+  await page.evaluate(() => {
+    const btn = [...document.querySelectorAll("button")].find((b) => b.textContent?.trim() === "Costumes");
+    btn?.click();
+  });
+  await new Promise((r) => setTimeout(r, 900));
+  const studio = await page.evaluate(() => ({
+    tab: !!document.querySelector("[data-testid=costume-studio]"),
+    thumbs: document.querySelectorAll("[data-testid=costume-thumb]").length,
+  }));
+  console.log(`    costume studio probe: ${studio.tab ? "rendered" : "MISSING"}, ${studio.thumbs} costume thumb(s)`);
+  if (!studio.tab) fail("Costume studio did not render in the Costumes tab");
+
+  await page.evaluate(() => {
+    const btn = [...document.querySelectorAll("button")].find((b) => b.textContent?.trim() === "Sounds");
+    btn?.click();
+  });
+  await new Promise((r) => setTimeout(r, 700));
+  const sounds = await page.evaluate(() => !!document.querySelector("[data-testid=sounds-panel]"));
+  console.log(`    sounds panel probe: ${sounds ? "rendered" : "MISSING"}`);
+  if (!sounds) fail("Sounds panel did not render in the Sounds tab");
+  const studioErrors = consoleErrors.length + pageErrors.length + failedRequests.length;
+  if (studioErrors > 0) {
+    console.error(`    tab navigation errors: ${studioErrors}`);
+    for (const e of consoleErrors) console.error(`      - ${e.text}`);
+    for (const e of pageErrors) console.error(`      - ${e.msg}`);
+  }
+  total += studioErrors;
+
   // signed-out admin check
   await page.evaluate(() => localStorage.removeItem("bliss.localsession"));
   await visit("/bliss", "Admin panel (guest — should gate)");

@@ -5,7 +5,7 @@
 // backdrop thumbnail button (opens a picker), and the Paint/Upload/Surprise/
 // Library add-sprite affordances. Styled with the app's semantic tokens.
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useEditor } from "@/stores/editor";
 import { scaleOf } from "@/lib/defaults";
 import type { ObjectType } from "@/lib/types";
@@ -50,6 +50,17 @@ export default function SpriteSelector() {
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [backdropOpen, setBackdropOpen] = useState(false);
+  const [spriteMenu, setSpriteMenu] = useState<{ x: number; y: number; id: string } | null>(null);
+
+  useEffect(() => {
+    if (!spriteMenu) return;
+    const close = (e: MouseEvent) => {
+      const el = e.target as HTMLElement;
+      if (!el.closest?.(".sprite-ctx-menu")) setSpriteMenu(null);
+    };
+    window.addEventListener("mousedown", close);
+    return () => window.removeEventListener("mousedown", close);
+  }, [spriteMenu]);
 
   if (!doc) return null;
 
@@ -116,6 +127,12 @@ export default function SpriteSelector() {
   const setStageColor = (color: string) =>
     useEditor.getState().mutate((d) => {
       d.stage.background = color;
+    });
+
+  const setBackdropIndex = (i: number) =>
+    useEditor.getState().mutate((d) => {
+      d.decorations = d.decorations ?? { backdrops: [], currentBackdropIndex: 0 };
+      d.decorations.currentBackdropIndex = i;
     });
 
   // Scratch's four "add a sprite" affordances — reusable row (also shown
@@ -197,6 +214,10 @@ export default function SpriteSelector() {
                     useEditor.getState().select([obj.id]);
                     useEditor.setState({ activeLogicObject: obj.id });
                   }}
+                  onContextMenu={(e) => {
+                    e.preventDefault();
+                    setSpriteMenu({ x: e.clientX, y: e.clientY, id: obj.id });
+                  }}
                   onDoubleClick={() => setRenamingId(obj.id)}
                   title={`${obj.name} — double-click to rename`}
                 >
@@ -259,6 +280,36 @@ export default function SpriteSelector() {
           </div>
         )}
 
+        {/* right-click sprite menu — duplicate / delete (Scratch-parity polish) */}
+        {spriteMenu && (
+          <div
+            className="sprite-ctx-menu fixed z-50 w-40 rounded-lg border border-[var(--editor-border)] bg-[var(--editor-bg-elevated)] shadow-xl py-1 pop-in"
+            style={{ left: Math.min(spriteMenu.x, window.innerWidth - 168), top: Math.min(spriteMenu.y, window.innerHeight - 88) }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className="w-full px-3 py-1.5 text-left text-[12px] hover:bg-[var(--editor-bg-subtle)] text-[var(--editor-text-primary)]"
+              onClick={() => {
+                useEditor.getState().select([spriteMenu.id]);
+                useEditor.getState().duplicateSelection();
+                setSpriteMenu(null);
+              }}
+            >
+              🔁 Duplicate sprite
+            </button>
+            <button
+              className="w-full px-3 py-1.5 text-left text-[12px] hover:bg-[var(--editor-bg-subtle)] text-red-400"
+              onClick={() => {
+                useEditor.getState().select([spriteMenu.id]);
+                useEditor.getState().deleteSelection();
+                setSpriteMenu(null);
+              }}
+            >
+              🗑 Delete sprite
+            </button>
+          </div>
+        )}
+
         {/* sprite library — reveals the full type grid */}
         {libraryOpen && (
           <div className="mt-1.5 grid grid-cols-4 gap-1.5 pb-1">
@@ -286,28 +337,54 @@ export default function SpriteSelector() {
           <div className="shrink-0 pt-1.5">{renderAddRow()}</div>
         )}
 
-        {/* single backdrop thumbnail button (bottom-left) + picker popover */}
+        {/* backdrop strip (Scratch-style) + add affordance */}
         <div className="relative shrink-0 mt-1.5 flex items-center gap-1.5">
+          <div className="flex gap-1.5 overflow-x-auto flex-1 min-w-0 py-0.5">
+            {(doc.decorations?.backdrops ?? []).map((b, i) => {
+              const activeIdx = doc.decorations?.currentBackdropIndex ?? 0;
+              const isActive = i === activeIdx;
+              return (
+                <button
+                  key={b.id + i}
+                  title={b.name}
+                  onClick={() => setBackdropIndex(i)}
+                  className={`w-10 h-7 shrink-0 rounded-sm border transition-all ${
+                    isActive
+                      ? "border-[var(--editor-accent)] ring-2 ring-[var(--editor-accent-soft)]"
+                      : "border-[var(--editor-border)] hover:border-[var(--editor-accent)]"
+                  }`}
+                  style={{
+                    backgroundImage: b.url ? `url("${b.url}")` : undefined,
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                    backgroundColor: b.url ? "transparent" : b.fill,
+                  }}
+                />
+              );
+            })}
+            {!(doc.decorations?.backdrops?.length) && (
+              <span className="text-[9px] font-semibold uppercase tracking-wide text-[var(--editor-text-secondary)] self-center">
+                Backdrop
+              </span>
+            )}
+          </div>
           <button
             onClick={() => setBackdropOpen((o) => !o)}
-            title="Choose a backdrop"
-            className={`flex items-center gap-1.5 rounded-md border px-1.5 py-1 transition-all ${
+            title="Choose / add a backdrop"
+            className={`flex items-center gap-1 rounded-md border px-1.5 py-1 transition-all ${
               backdropOpen
                 ? "border-[var(--editor-accent)] bg-[var(--editor-accent-soft)]"
                 : "border-[var(--editor-border)] bg-[var(--editor-bg-subtle)] hover:border-[var(--editor-accent)]"
             }`}
           >
-            <span
-              className="w-8 h-6 rounded-sm border border-[var(--editor-border)] shrink-0"
-              style={{ background: doc.stage.background }}
-            />
+            <span className="text-[11px] font-bold leading-none text-[var(--editor-text-secondary)]">+</span>
             <span className="text-[9px] font-semibold uppercase tracking-wide text-[var(--editor-text-secondary)]">
               Backdrop
             </span>
           </button>
 
           {backdropOpen && (
-            <div className="absolute bottom-full left-0 mb-1 z-30 w-56 rounded-lg border border-[var(--editor-border)] bg-[var(--editor-bg-elevated)] shadow-xl p-2.5 pop-in">
+            <div className="absolute bottom-full right-0 mb-1 z-30 w-60 rounded-lg border border-[var(--editor-border)] bg-[var(--editor-bg-elevated)] shadow-xl p-2.5 pop-in">
               <span className="label block mb-1.5">Backdrops</span>
               <div className="grid grid-cols-3 gap-1.5">
                 {BACKDROP_PRESETS.map((b) => {
@@ -338,6 +415,15 @@ export default function SpriteSelector() {
                 />
                 <span className="text-[10px] text-[var(--editor-text-secondary)]">custom color</span>
               </div>
+              <button
+                className="mt-2 w-full rounded-md px-2 py-1.5 text-[11px] font-semibold bg-[var(--editor-bg-subtle)] border border-[var(--editor-border)] text-[var(--editor-text-secondary)] hover:text-[var(--editor-text-primary)]"
+                onClick={() => {
+                  setBackdropOpen(false);
+                  window.dispatchEvent(new CustomEvent("bp:open-costumes", { detail: { mode: "backdrops" } }));
+                }}
+              >
+                ✨ AI / upload / library…
+              </button>
             </div>
           )}
         </div>

@@ -70,6 +70,9 @@ export const BLOCKS: BlockDef[] = [
   { label: "win level",              category: "looks", action: { type: "win", text: "You win!" } },
   { label: "game over",              category: "looks", action: { type: "gameOver", text: "Game Over!" } },
   { label: "next costume",           category: "looks", action: { type: "nextCostume" } },
+  { label: "switch costume",         category: "looks", action: { type: "switchCostume", name: "Costume 1" } },
+  { label: "next backdrop",          category: "looks", action: { type: "nextBackdrop" } },
+  { label: "switch backdrop",        category: "looks", action: { type: "switchBackdrop", name: "Backdrop 1" } },
 
   // Sound
   { label: "play beep",             category: "sound", action: { type: "playSound", sound: "beep" } },

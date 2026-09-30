@@ -233,7 +233,42 @@ export function useBlockInterpreter(): BlockInterpreter {
       case "gameover":
         break;
       case "next_costume":
+        useEditor.getState().mutate((d) => {
+          const o = d.objects.find((x) => x.id === objId);
+          if (!o || !o.costumes?.length) return;
+          o.currentCostumeIndex = ((o.currentCostumeIndex ?? 0) + 1) % o.costumes.length;
+        }, { history: false });
         break;
+      case "switch_costume": {
+        const name = litStr(node, "name", "");
+        useEditor.getState().mutate((d) => {
+          const o = d.objects.find((x) => x.id === objId);
+          const i = o?.costumes?.findIndex((c) => c.name === name);
+          if (o && i != null && i >= 0) o.currentCostumeIndex = i;
+        }, { history: false });
+        break;
+      }
+      case "next_backdrop":
+        useEditor.getState().mutate((d) => {
+          const b = d.decorations?.backdrops;
+          if (!b?.length) return;
+          d.decorations = d.decorations ?? { backdrops: b, currentBackdropIndex: 0 };
+          const cur = d.decorations.currentBackdropIndex ?? 0;
+          d.decorations.currentBackdropIndex = (cur + 1) % b.length;
+        }, { history: false });
+        break;
+      case "switch_backdrop": {
+        const name = litStr(node, "name", "");
+        useEditor.getState().mutate((d) => {
+          const b = d.decorations?.backdrops;
+          const i = b?.findIndex((x) => x.name === name);
+          if (b && i != null && i >= 0) {
+            d.decorations = d.decorations ?? { backdrops: b, currentBackdropIndex: 0 };
+            d.decorations.currentBackdropIndex = i;
+          }
+        }, { history: false });
+        break;
+      }
       case "play_sound":
         break;
       case "change_score": {

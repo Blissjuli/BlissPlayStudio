@@ -21,6 +21,7 @@ import type {
   ProjectDoc,
 } from "./types";
 import { scaleOf } from "./defaults";
+import { costumeCss, currentBackdrop, currentCostume } from "./costumes";
 
 const IND = "  "; // two-space indent in generated code
 
@@ -193,6 +194,13 @@ function genCSS(doc: ProjectDoc, slugs: Record<string, string>): string {
   L.push(`${IND}width: ${doc.stage.width}px;`);
   L.push(`${IND}height: ${doc.stage.height}px;`);
   L.push(`${IND}background: ${doc.stage.background};`);
+  const backdrop = currentBackdrop(doc);
+  if (backdrop?.url) {
+    L.push(`${IND}background-image: url("${backdrop.url}");`);
+    L.push(`${IND}background-size: cover;`);
+    L.push(`${IND}background-position: center;`);
+    L.push(`${IND}background-repeat: no-repeat;`);
+  }
   L.push(`${IND}overflow: hidden;`);
   L.push(`${IND}font-family: system-ui, sans-serif;`);
   L.push(`}`);
@@ -209,6 +217,7 @@ function genCSS(doc: ProjectDoc, slugs: Record<string, string>): string {
     if (o.hidden) continue;
     const s = o.style;
     const sel = `#${slugs[o.id]}`;
+    const look = costumeCss(currentCostume(o));
     L.push(`/* ${o.name} */`);
     L.push(`${sel} {`);
     L.push(`${IND}left: ${Math.round(o.x)}px;`);
@@ -216,10 +225,18 @@ function genCSS(doc: ProjectDoc, slugs: Record<string, string>): string {
     const sc = scaleOf(o) / 100;
     L.push(`${IND}width: ${Math.round(o.width * sc)}px;`);
     L.push(`${IND}height: ${Math.round(o.height * sc)}px;`);
-    if (s.fill === "transparent") L.push(`${IND}background: transparent;`);
-    else L.push(`${IND}background: ${s.fill};`);
-    if (s.radius > 0) L.push(`${IND}border-radius: ${s.radius}px;`);
-    if (s.borderWidth > 0) L.push(`${IND}border: ${s.borderWidth}px solid ${s.borderColor};`);
+    if (look.backgroundImage) {
+      L.push(`${IND}background-color: transparent;`);
+      L.push(`${IND}background-image: ${look.backgroundImage};`);
+      L.push(`${IND}background-size: contain;`);
+      L.push(`${IND}background-position: center;`);
+      L.push(`${IND}background-repeat: no-repeat;`);
+    } else {
+      if (s.fill === "transparent") L.push(`${IND}background: transparent;`);
+      else L.push(`${IND}background: ${s.fill};`);
+      if (s.radius > 0) L.push(`${IND}border-radius: ${s.radius}px;`);
+      if (s.borderWidth > 0) L.push(`${IND}border: ${s.borderWidth}px solid ${s.borderColor};`);
+    }
     if (s.shadow) L.push(`${IND}box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);`);
     L.push(`${IND}opacity: ${Number(s.opacity.toFixed(2))};`);
     if (o.rotation !== 0) L.push(`${IND}transform: rotate(${o.rotation}deg);`);
@@ -401,6 +418,7 @@ var objs = [];            // every moving object: { el, x, y, w, h, vx, vy, grav
 var contacts = {};        // active touch pairs (so events fire once per touch)
 var timers = [];
 var COSTUMES = {};        // element id -> list of appearance objects
+var BACKDROPS = [];       // stage appearances for "switch backdrop"
 
 window.onerror = function (msg) {
   try { parent.postMessage({ __bliss: "error", message: String(msg) }, "null"); } catch (e) {}
@@ -490,16 +508,55 @@ function destroy(o) {
   o.dead = true;
   if (o.el && o.el.parentNode) o.el.parentNode.removeChild(o.el);
 }
+function applyCostume(o, c) {
+  if (!c) return;
+  var img = c.url ? "url('" + c.url + "')" : "none";
+  o.el.style.backgroundImage = img;
+  o.el.style.backgroundSize = c.url ? "contain" : "";
+  o.el.style.backgroundPosition = c.url ? "center" : "";
+  o.el.style.backgroundRepeat = c.url ? "no-repeat" : "";
+  o.el.style.backgroundColor = c.url ? "transparent" : c.fill;
+  o.el.style.borderRadius = c.url ? "0px" : (c.radius > 0 ? c.radius + "px" : "0px");
+  o.el.style.border = c.borderWidth > 0 ? c.borderWidth + "px solid " + c.borderColor : "none";
+}
 function nextCostume(o) {
   var list = COSTUMES[o.el.id];
   if (!list || list.length < 2) return;   // nothing to switch between
   var i = (o._costumeIndex || 0) + 1;
   if (i >= list.length) i = 0;
   o._costumeIndex = i;
-  var c = list[i];
-  o.el.style.background = c.fill;
-  o.el.style.borderRadius = c.radius > 0 ? c.radius + "px" : "0px";
-  o.el.style.border = c.borderWidth > 0 ? c.borderWidth + "px solid " + c.borderColor : "none";
+  applyCostume(o, list[i]);
+}
+function switchCostume(o, name) {
+  var list = COSTUMES[o.el.id];
+  if (!list || !list.length) return;
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].name === name) {
+      o._costumeIndex = i;
+      applyCostume(o, list[i]);
+      return;
+    }
+  }
+}
+function applyBackdrop(b) {
+  if (!b) { game.style.backgroundImage = "none"; return; }
+  game.style.backgroundImage = b.url ? "url('" + b.url + "')" : "none";
+  game.style.backgroundSize = b.url ? "cover" : "";
+  game.style.backgroundPosition = b.url ? "center" : "";
+  game.style.backgroundRepeat = b.url ? "no-repeat" : "";
+  game.style.backgroundColor = b.fill || "#101426";
+}
+function switchBackdrop(name) {
+  for (var i = 0; i < BACKDROPS.length; i++) {
+    if (BACKDROPS[i].name === name) {
+      applyBackdrop(BACKDROPS[i]);
+      return;
+    }
+  }
+}
+function nextBackdrop() {
+  if (!BACKDROPS.length) return;
+  applyBackdrop(BACKDROPS[(window.__backdropIndex || 0) + 1 < BACKDROPS.length ? (window.__backdropIndex || 0) + 1 : 0]);
 }
 function destroyType(typeName) {
   objs.slice().forEach(function (o) { if (o.type === typeName) destroy(o); });
@@ -701,6 +758,12 @@ function actionLines(a: ActionDef, ctx: { self: string }, indent: string): strin
       return [`${indent}destroy(${ctx.self});`];
     case "nextCostume":
       return [`${indent}nextCostume(${ctx.self});`];
+    case "switchCostume":
+      return [`${indent}switchCostume(${ctx.self}, ${jsStr(a.name)});`];
+    case "nextBackdrop":
+      return [`${indent}nextBackdrop();`];
+    case "switchBackdrop":
+      return [`${indent}switchBackdrop(${jsStr(a.name)});`];
     case "destroyType":
       return [`${indent}destroyType(${jsStr(a.target)});`];
     case "spawn":
@@ -850,8 +913,9 @@ function genJS(doc: ProjectDoc, slugs: Record<string, string>): string {
     L.push(`var SPAWN_TPL = {`);
     for (const t of Array.from(spawnTypes)) {
       const proto = doc.objects.find((o) => o.type === t);
+      const cc = proto ? costumeCss(currentCostume(proto)) : undefined;
       const css = proto
-        ? `width:${proto.width}px;height:${proto.height}px;background:${proto.style.fill};border-radius:${proto.style.radius}px;left:0;top:0;position:absolute;`
+        ? `width:${proto.width}px;height:${proto.height}px;background-color:${cc!.backgroundColor};background-image:${cc!.backgroundImage || "none"};background-size:${cc!.backgroundSize || ""};background-position:${cc!.backgroundPosition || ""};background-repeat:${cc!.backgroundRepeat || ""};border-radius:${cc!.borderRadius};border:${cc!.border};left:0;top:0;position:absolute;`
         : `width:36px;height:36px;background:#fb7185;border-radius:50%;position:absolute;`;
       L.push(`${IND}${t}: { css: ${jsStr(css)} },`);
     }
@@ -859,28 +923,39 @@ function genJS(doc: ProjectDoc, slugs: Record<string, string>): string {
     L.push(``);
   }
 // Costume lists — appearance objects (base + alternates) that the
-// "next costume" action cycles through.
+// "next costume" / "switch costume" actions cycle through.
 const costumed = doc.objects.filter((o) => (o.costumes?.length ?? 0) > 0);
 if (costumed.length) {
   L.push(`var COSTUMES = {`);
   for (const o of costumed) {
     const list = [
       {
+        name: "Costume 1",
         fill: o.style.fill,
         radius: o.style.radius,
         borderWidth: o.style.borderWidth,
         borderColor: o.style.borderColor,
       },
       ...o.costumes!.map((c) => ({
+        name: c.name,
         fill: c.fill,
         radius: c.radius,
         borderWidth: c.borderWidth,
         borderColor: c.borderColor,
+        url: c.url,
       })),
     ];
     L.push(`${IND}${JSON.stringify(slugs[o.id])}: ${JSON.stringify(list)},`);
   }
   L.push(`};`);
+  L.push(``);
+}
+// Stage appearances ("backdrops") for the switch/next backdrop actions.
+const backdrops = doc.decorations?.backdrops ?? [];
+if (backdrops.length) {
+  L.push(`var BACKDROPS = ${JSON.stringify(
+    backdrops.map((b) => ({ name: b.name, fill: b.fill, url: b.url })),
+  )};`);
   L.push(``);
 }
 // Register EVERY visible object so physics & collisions see it,
@@ -890,6 +965,15 @@ if (costumed.length) {
     L.push(
       `var ${idents[o.id]} = obj(${JSON.stringify(slugs[o.id])}, { grav: ${o.physics.gravity}, solid: ${o.physics.solid}, type: ${JSON.stringify(o.type)} });`
     );
+    // Start on the look the studio is currently showing (COSTUMES[0]
+    // is the style-derived base entry, so costume #N maps to index N+1).
+    const startIdx = (o.costumes?.length ?? 0) > 0 && (o.currentCostumeIndex ?? 0) > 0
+      ? (o.currentCostumeIndex ?? 0) + 1
+      : 0;
+    if (startIdx > 0) {
+      L.push(`${IND}${idents[o.id]}._costumeIndex = ${startIdx};`);
+      L.push(`${IND}applyCostume(${idents[o.id]}, COSTUMES[${JSON.stringify(slugs[o.id])}][${startIdx}]);`);
+    }
   }
   L.push(``);
   for (const o of doc.objects) {

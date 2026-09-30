@@ -5,12 +5,40 @@
 // Contains green-flag / stop controls and variable overlay.
 // Reads from the editor store; continuously redraws via rAF.
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useEditor } from "@/stores/editor";
+import { currentBackdrop, currentCostume } from "@/lib/costumes";
 import type { GameObject } from "@/lib/types";
 
 const STAGE_W = 480;
 const STAGE_H = 360;
+
+const imgCache = new Map<string, HTMLImageElement>();
+
+/** Draw an image scaled to cover the given rect, centered (canvas edition). */
+function drawImageCover(
+  ctx: CanvasRenderingContext2D,
+  url: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+) {
+  let img = imgCache.get(url);
+  if (!img) {
+    img = new Image();
+    img.src = url;
+    imgCache.set(url, img);
+  }
+  if (!img.complete || img.naturalWidth === 0) return; // re-tried next frame
+  const ir = img.naturalWidth / img.naturalHeight;
+  const r = w / h;
+  let dw = w;
+  let dh = h;
+  if (ir > r) dh = w / ir;
+  else dw = h * ir;
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
 
 function roundRect(
   ctx: CanvasRenderingContext2D,
@@ -39,6 +67,13 @@ function drawSprite(ctx: CanvasRenderingContext2D, o: GameObject) {
   ctx.globalAlpha = opacity;
   ctx.translate(cx, cy);
   ctx.rotate((o.rotation * Math.PI) / 180);
+
+  const look = currentCostume(o);
+  if (look.url) {
+    drawImageCover(ctx, look.url, -o.width / 2, -o.height / 2, o.width, o.height);
+    ctx.restore();
+    return;
+  }
 
   // body
   ctx.beginPath();
@@ -110,6 +145,7 @@ export default function BlockStageCanvas({
   const doc = useEditor((s) => s.doc);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rafRef = useRef<number>(0);
+  const [small, setSmall] = useState(false);
 
   const render = useCallback(() => {
     const canvas = canvasRef.current;
@@ -122,6 +158,8 @@ export default function BlockStageCanvas({
     // backdrop
     ctx.fillStyle = doc.stage.background;
     ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+    const backdrop = currentBackdrop(doc);
+    if (backdrop?.url) drawImageCover(ctx, backdrop.url, 0, 0, STAGE_W, STAGE_H);
 
     // subtle ground line
     ctx.strokeStyle = "rgba(0,0,0,0.06)";
@@ -209,9 +247,35 @@ export default function BlockStageCanvas({
             Running
           </span>
         )}
+        {/* stage presentation-size toggle (Scratch chrome parity with GameStage) */}
+        <div className="ml-auto flex items-center gap-0.5 bg-[var(--editor-input-bg)] rounded-lg border border-[var(--editor-border)] p-0.5">
+          <button
+            className={`w-6 h-6 rounded-md flex items-center justify-center transition-colors ${
+              small ? "text-[var(--editor-accent)] bg-[var(--editor-accent-soft)]" : "text-[var(--editor-text-secondary)] hover:bg-[var(--editor-bg-subtle)]"
+            }`}
+            title="Switch to small stage"
+            onClick={() => setSmall(true)}
+          >
+            <svg viewBox="0 0 16 16" className="w-[13px] h-[13px]">
+              <rect x="1.5" y="1.5" width="8.5" height="8.5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+              <rect x="6.5" y="6.5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            </svg>
+          </button>
+          <button
+            className={`w-6 h-6 rounded-md flex items-center justify-center transition-colors ${
+              !small ? "text-[var(--editor-accent)] bg-[var(--editor-accent-soft)]" : "text-[var(--editor-text-secondary)] hover:bg-[var(--editor-bg-subtle)]"
+            }`}
+            title="Switch to normal stage"
+            onClick={() => setSmall(false)}
+          >
+            <svg viewBox="0 0 16 16" className="w-[13px] h-[13px]">
+              <rect x="1.5" y="1.5" width="13" height="13" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            </svg>
+          </button>
+        </div>
       </div>
       {/* canvas */}
-      <div className="relative bg-sky-100 border-b border-[var(--editor-border)]">
+      <div className="relative bg-sky-100 border-b border-[var(--editor-border)] transition-all duration-200" style={small ? { width: "62%" } : undefined}>
         <canvas
           ref={canvasRef}
           width={STAGE_W}

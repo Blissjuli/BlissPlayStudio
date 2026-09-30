@@ -1,6 +1,7 @@
 import { uid } from "./id";
 import type { GameObject, ObjectType, Physics, ProjectDoc, ObjStyle } from "./types";
 import { DOC_VERSION } from "./types";
+import { makeColorCostume } from "./costumes";
 
 export const DEFAULT_STYLE: ObjStyle = {
   fill: "#7c5cff",
@@ -120,6 +121,17 @@ export function createProjectDoc(name = "Untitled Game"): ProjectDoc {
       updatedAt: now,
     },
     stage: { width: 960, height: 540, background: "#101426" },
+    decorations: {
+      backdrops: [
+        makeColorCostume("Backdrop 1", {
+          fill: "#101426",
+          radius: 0,
+          borderWidth: 0,
+          borderColor: "#ffffff",
+        }),
+      ],
+      currentBackdropIndex: 0,
+    },
     objects: [],
     variables: { score: 0, health: 3 },
     settings: { snap: 10, grid: true, scriptMode: "rules" },

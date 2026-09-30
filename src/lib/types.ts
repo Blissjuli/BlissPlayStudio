@@ -5,7 +5,7 @@
 // no external API involved.
 // ─────────────────────────────────────────────────────────────
 
-export const DOC_VERSION = 2;
+export const DOC_VERSION = 3;
 
 // ── Scratch-style block tree types ─────────────────────
 // These model a jigsaw-script tree like Scratch 3.0. Each
@@ -80,7 +80,12 @@ export interface ObjStyle {
   textColor: string;
 }
 
-/** An alternate appearance a sprite can switch to ("next costume"). */
+export type CostumeSource = "generated" | "uploaded" | "builtin";
+
+/** An alternate appearance a sprite can switch to ("next costume").
+ *  Legacy projects only set the color fields (`fill`/`radius`/border);
+ *  image costumes add `url` and the color fields act as a fallback layer
+ *  shown behind transparent image art. */
 export interface Costume {
   id: string;
   name: string;
@@ -88,6 +93,14 @@ export interface Costume {
   radius: number;
   borderWidth: number;
   borderColor: string;
+  /** Image art (data URL, or hosted URL). When present the sprite is drawn
+   *  from this image instead of the flat color. */
+  url?: string;
+  /** How this art was made — guides the editor's studio badge + remix text. */
+  source?: CostumeSource;
+  /** The AI prompt that produced this art (saved so kids can remix it). */
+  prompt?: string;
+  createdAt?: number;
 }
 
 export interface Physics {
@@ -159,6 +172,9 @@ export type ActionDef =
   | { type: "changeHealth"; delta: number; expr?: NumExpr }
   | { type: "destroySelf" }
   | { type: "nextCostume" }
+  | { type: "switchCostume"; name: string }
+  | { type: "nextBackdrop" }
+  | { type: "switchBackdrop"; name: string }
   | { type: "destroyType"; target: ObjectType }
   | { type: "spawn"; objectType: ObjectType }
   | { type: "showMessage"; text: string }
@@ -194,6 +210,9 @@ export interface GameObject {
   logic: LogicRule[];
   /** Alternate appearances; the primary look lives in `style`. */
   costumes?: Costume[];
+  /** Which costume in `costumes` is currently shown (defaults to the code
+   *  generator's implicit "Costume 1" derived from `style` when missing). */
+  currentCostumeIndex?: number;
   locked?: boolean;
   hidden?: boolean;
 }
@@ -213,6 +232,12 @@ export interface ProjectDoc {
     width: number;
     height: number;
     background: string;
+  };
+  /** Scratch-style backdrops. The active one is `backdrops[currentBackdropIndex]`;
+   *  when the list is empty the stage falls back to `stage.background`. */
+  decorations?: {
+    backdrops?: Costume[];
+    currentBackdropIndex?: number;
   };
   objects: GameObject[];
   variables: {

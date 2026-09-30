@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useEditor } from "@/stores/editor";
 import { scaleOf } from "@/lib/defaults";
+import { costumeCss, currentBackdrop, currentCostume } from "@/lib/costumes";
 import { generateCode } from "@/lib/codegen";
 import { makeCodegenDoc } from "@/lib/blockCompiler";
 import { friendlyError } from "@/lib/runtimeMessages";
@@ -614,6 +615,13 @@ export default function GameStage({ onMessage }: { onMessage?: (m: ConsoleMsg) =
             height: doc.stage.height,
             transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
             background: doc.stage.background,
+            backgroundImage: (() => {
+              const b = currentBackdrop(doc);
+              return b?.url ? `url("${b.url}")` : undefined;
+            })(),
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
             boxShadow: "0 0 0 1px rgba(0,0,0,0.08), 0 18px 50px -20px rgba(0,0,0,.45)",
             borderRadius: 2,
           }}
@@ -625,46 +633,55 @@ export default function GameStage({ onMessage }: { onMessage?: (m: ConsoleMsg) =
             />
           )}
 
-          {doc.objects.map((o) => (
-            <div
-              key={o.id}
-              onPointerDown={(e) => {
-                if (spaceRef.current) return;
-                startMove(e, o);
-              }}
-              onDoubleClick={() => {
-                useEditor.setState({ activeLogicObject: o.id });
-                window.dispatchEvent(new CustomEvent("bp:focus-logic"));
-              }}
-              className="absolute select-none"
-              style={{
-                left: o.x,
-                top: o.y,
-                width: o.width * (scaleOf(o) / 100),
-                height: o.height * (scaleOf(o) / 100),
-                background: o.style.fill,
-                borderRadius: Math.min(o.style.radius, Math.floor(Math.max(o.width, o.height) / 2)),
-                border: o.style.borderWidth > 0 ? `${o.style.borderWidth}px solid ${o.style.borderColor}` : undefined,
-                boxShadow: o.style.shadow ? "0 6px 20px rgba(0,0,0,.35)" : undefined,
-                opacity: o.hidden ? 0.2 : o.style.opacity,
-                transform: `rotate(${o.rotation}deg)`,
-                display: o.type === "text" || o.type === "button" ? "flex" : undefined,
-                alignItems: "center",
-                justifyContent: "center",
-                color: o.style.textColor,
-                fontSize: o.style.fontSize,
-                fontWeight: 700,
-                whiteSpace: "nowrap",
-                cursor: o.locked ? "not-allowed" : "move",
-                outline: selectedSet.has(o.id) ? "2px solid #6366f1" : undefined,
-                outlineOffset: 2,
-                pointerEvents: o.locked ? "none" : "auto",
-                transition: "outline-color 0.1s ease",
-              }}
-            >
-              {(o.type === "text" || o.type === "button") && o.style.text}
-            </div>
-          ))}
+          {doc.objects.map((o) => {
+            const look = costumeCss(currentCostume(o));
+            return (
+              <div
+                key={o.id}
+                onPointerDown={(e) => {
+                  if (spaceRef.current) return;
+                  startMove(e, o);
+                }}
+                onDoubleClick={() => {
+                  useEditor.setState({ activeLogicObject: o.id });
+                  window.dispatchEvent(new CustomEvent("bp:focus-logic"));
+                }}
+                className="absolute select-none"
+                style={{
+                  left: o.x,
+                  top: o.y,
+                  width: o.width * (scaleOf(o) / 100),
+                  height: o.height * (scaleOf(o) / 100),
+                  background: look.backgroundImage ? undefined : look.backgroundColor,
+                  backgroundImage: look.backgroundImage,
+                  backgroundSize: look.backgroundImage ? "contain" : undefined,
+                  backgroundPosition: "center",
+                  backgroundRepeat: look.backgroundImage ? "no-repeat" : undefined,
+                  borderRadius: look.backgroundImage
+                    ? undefined
+                    : Math.min(o.style.radius, Math.floor(Math.max(o.width, o.height) / 2)),
+                  border: o.style.borderWidth > 0 ? `${o.style.borderWidth}px solid ${o.style.borderColor}` : undefined,
+                  boxShadow: o.style.shadow ? "0 6px 20px rgba(0,0,0,.35)" : undefined,
+                  opacity: o.hidden ? 0.2 : o.style.opacity,
+                  transform: `rotate(${o.rotation}deg)`,
+                  display: o.type === "text" || o.type === "button" ? "flex" : undefined,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: o.style.textColor,
+                  fontSize: o.style.fontSize,
+                  fontWeight: 700,
+                  whiteSpace: "nowrap",
+                  cursor: o.locked ? "not-allowed" : "move",
+                  outline: selectedSet.has(o.id) ? "2px solid #6366f1" : undefined,
+                  outlineOffset: 2,
+                  pointerEvents: o.locked ? "none" : "auto",
+                  transition: "outline-color 0.1s ease",
+                }}
+              >
+                {(o.type === "text" || o.type === "button") && o.style.text}
+              </div>
+            );
+          })}
 
           {selectedObj && selection.length === 1 && !selectedObj.locked && (
             <>

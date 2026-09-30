@@ -19,6 +19,7 @@ import type {
   SoundName,
 } from "@/lib/types";
 import { exprToJS } from "@/lib/codegen";
+import { backdropNames, costumeNames } from "@/lib/costumes";
 import type { OperatorTarget } from "@/stores/editor";
 
 const KEY_OPTIONS: KeyName[] = ["left", "right", "up", "down", "space"];
@@ -48,6 +49,9 @@ const ACTION_COLORS: Record<ActionDef["type"], string> = {
   restart: "var(--scratch-control)",
   if: "var(--scratch-control)",
   repeat: "var(--scratch-control)",
+  switchCostume: "var(--scratch-looks)",
+  nextBackdrop: "var(--scratch-looks)",
+  switchBackdrop: "var(--scratch-looks)",
 };
 
 const ACTION_LABELS: Record<ActionDef["type"], string> = {
@@ -60,6 +64,9 @@ const ACTION_LABELS: Record<ActionDef["type"], string> = {
   spawn: "Spawn",
   showMessage: "Show message",
   nextCostume: "Next costume",
+  switchCostume: "Switch costume…",
+  nextBackdrop: "Next backdrop",
+  switchBackdrop: "Switch backdrop…",
   win: "Level complete",
   gameOver: "Game over",
   restart: "Restart game",
@@ -696,6 +703,23 @@ function ActionBlock({
             onChange={(v) => update((a) => { if (a.type === "playSound") a.sound = v; })}
           />
         )}
+        {(action.type === "switchCostume" || action.type === "switchBackdrop") && (
+          <ScratchSelect
+            compact
+            value={action.name}
+            onChange={(v) =>
+              update((a) => {
+                if (a.type === "switchCostume" || a.type === "switchBackdrop") a.name = v;
+              })
+            }
+            options={
+              (action.type === "switchCostume"
+                ? costumeNames(doc?.objects.find((o) => o.id === objId))
+                : backdropNames(doc)
+              ).map((n) => ({ v: n, l: n }))
+            }
+          />
+        )}
         {(action.type === "showMessage" || action.type === "win" || action.type === "gameOver") && (
           <input
             className="scratch-input flex-1 min-w-28"
@@ -860,6 +884,9 @@ function newAction(type: ActionDef["type"]): ActionDef {
     case "spawn": return { type, objectType: "enemy" };
     case "playSound": return { type, sound: "beep" };
     case "nextCostume": return { type };
+    case "switchCostume": return { type, name: "Costume 1" };
+    case "nextBackdrop": return { type };
+    case "switchBackdrop": return { type, name: "Backdrop 1" };
     case "showMessage": return { type, text: "Nice!" };
     case "win": return { type, text: "You win!" };
     case "gameOver": return { type, text: "Game Over!" };

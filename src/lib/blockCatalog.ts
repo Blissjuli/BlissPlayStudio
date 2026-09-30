@@ -101,6 +101,14 @@ export const BLOCKDEFS: BlockDef2[] = [
     slots: { text: { kind: "txt", default: "Game Over!" } }, fields: {}, isHat: false, isCap: false, isC: false },
   { opcode: "next_costume",   category: "looks",  shape: "stack", label: "next costume",
     slots: {}, fields: {}, isHat: false, isCap: false, isC: false },
+  { opcode: "switch_costume", category: "looks",  shape: "stack", label: "switch costume to {name}",
+    slots: { name: { kind: "name", default: "Costume 1", options: [] } },
+    fields: {}, isHat: false, isCap: false, isC: false },
+  { opcode: "next_backdrop",  category: "looks",  shape: "stack", label: "next backdrop",
+    slots: {}, fields: {}, isHat: false, isCap: false, isC: false },
+  { opcode: "switch_backdrop", category: "looks", shape: "stack", label: "switch backdrop to {name}",
+    slots: { name: { kind: "name", default: "Backdrop 1", options: [] } },
+    fields: {}, isHat: false, isCap: false, isC: false },
 
   // ── sound ─────────────────────────────────────────────────
   { opcode: "play_sound",     category: "sound",  shape: "stack", label: "play {sound}",

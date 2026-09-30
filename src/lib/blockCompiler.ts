@@ -118,6 +118,12 @@ function nodeToActions(n: BlockNode): ActionDef[] {
       return action({ type: "gameOver", text: litStr(n, "text", "Game Over!") });
     case "next_costume":
       return action({ type: "nextCostume" });
+    case "switch_costume":
+      return action({ type: "switchCostume", name: litStr(n, "name", "Costume 1") });
+    case "next_backdrop":
+      return action({ type: "nextBackdrop" });
+    case "switch_backdrop":
+      return action({ type: "switchBackdrop", name: litStr(n, "name", "Backdrop 1") });
     case "play_sound":
       return action({ type: "playSound", sound: litStr(n, "sound", "beep") as never });
     case "if": {

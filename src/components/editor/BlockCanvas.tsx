@@ -6,7 +6,7 @@
 // stacks, snapping a stack onto the bottom of another chain, dragging
 // reporter/boolean blocks into sockets, and in-place field editing.
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useEditor } from "@/stores/editor";
 import {
   blockDef,
@@ -14,6 +14,7 @@ import {
   createBlock,
   type SlotDef,
 } from "@/lib/blockCatalog";
+import { backdropNames, costumeNames } from "@/lib/costumes";
 import {
   addStack,
   attachToTail,
@@ -545,6 +546,7 @@ function renderSlotRow(
           <SlotView
             key={i}
             nodeId={node.id}
+            objectId={objectId}
             name={name}
             slot={slot}
             value={value}
@@ -559,21 +561,34 @@ function renderSlotRow(
 // ── a single field / input / socket ─────────────────────────
 function SlotView({
   nodeId,
+  objectId,
   name,
   slot,
   value,
   onFieldChange,
 }: {
   nodeId: string;
+  objectId: string;
   name: string;
   slot: SlotDef;
   value: { kind: string; value?: string | number } | undefined;
   onFieldChange: (id: string, slot: string, val: string | number) => void;
 }) {
   const [editing, setEditing] = useState(false);
+  const doc = useEditor((s) => s.doc);
+
+  const nameOptions = useMemo(() => {
+    if (nodeId === "switch_costume")
+      return costumeNames(doc?.objects.find((o) => o.id === objectId) ?? null);
+    if (nodeId === "switch_backdrop") return backdropNames(doc);
+    return slot.options ?? [];
+  }, [nodeId, objectId, doc, slot.options]);
 
   const color = categoryColor(blockDef(nodeId)?.category ?? "events");
   if (slot.kind === "name") {
+    const allOptions = Array.from(
+      new Set([...(slot.options ?? []), ...nameOptions, String(value?.value ?? "").trim()].filter(Boolean)),
+    );
     return (
       <span
         className="canvas-blk-field"
@@ -585,7 +600,7 @@ function SlotView({
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
         >
-          {slot.options?.map((o) => (
+          {allOptions.map((o) => (
             <option key={o} value={o}>
               {o}
             </option>

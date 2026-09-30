@@ -11,11 +11,13 @@ import BlockPalette from "./BlockPalette";
 import BlockStageCanvas from "./BlockStageCanvas";
 import CodeView from "./CodeView";
 import ConsolePanel, { type ConsoleMsg } from "./ConsolePanel";
+import CostumeStudio from "./CostumeStudio";
 import EditorLoading from "./EditorLoading";
 import GameStage from "./GameStage";
 import InspectorPanel from "./InspectorPanel";
 import LogicBuilder from "./LogicBuilder";
 import PreviewModal from "./PreviewModal";
+import SoundsPanel from "./SoundsPanel";
 import SpriteInfoBar from "./SpriteInfoBar";
 import SpriteSelector from "./SpriteSelector";
 import Toolbar from "./Toolbar";
@@ -28,6 +30,7 @@ import { useBlockInterpreter } from "@/lib/useBlockInterpreter";
 import { hydrateTheme } from "@/lib/theme";
 
 type DockTab = "code" | "console" | "inspector" | "tutorial";
+type CenterTab = "scripts" | "costumes" | "sounds";
 
 export default function EditorShell({ projectId }: { projectId: string }) {
   const doc = useEditor((s) => s.doc);
@@ -41,9 +44,16 @@ export default function EditorShell({ projectId }: { projectId: string }) {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [messages, setMessages] = useState<ConsoleMsg[]>([]);
   const [blockRunning, setBlockRunning] = useState(false);
+  const [centerTab, setCenterTab] = useState<CenterTab>("scripts");
   const loadedRef = useRef(false);
   const lastCloudSync = useRef(0);
   const firstRunRef = useRef(false);
+
+  useEffect(() => {
+    const openCostumes = () => setCenterTab("costumes");
+    window.addEventListener("bp:open-costumes", openCostumes);
+    return () => window.removeEventListener("bp:open-costumes", openCostumes);
+  }, []);
 
   const interpreter = useBlockInterpreter();
 
@@ -242,40 +252,68 @@ export default function EditorShell({ projectId }: { projectId: string }) {
           <BlockPalette />
         </div>
 
-        {/* CENTER — open scripts canvas (full height, Scratch-faithful) */}
+        {/* CENTER — open scripts canvas / costume studio (full height, Scratch-faithful) */}
         <div className="flex-1 flex flex-col min-w-0 min-h-0">
           <div className="flex items-center gap-1 px-3 py-1.5 border-b border-[var(--editor-border)] bg-[var(--editor-bg-subtle)] shrink-0">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--editor-text-secondary)] mr-1">
-              Scripts
-            </span>
-            <button
-              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
-                scriptMode === "rules"
-                  ? "bg-[var(--editor-accent)] text-white"
-                  : "text-[var(--editor-text-secondary)] hover:bg-[var(--editor-bg-hover)]"
-              }`}
-              onClick={() => {
-                handleBlockStop();
-                useEditor.getState().setScriptMode("rules");
-              }}
-              title="Classic WHEN→DO rule rows"
-            >
-              Rules
-            </button>
-            <button
-              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
-                scriptMode === "blocks"
-                  ? "bg-[var(--editor-accent)] text-white"
-                  : "text-[var(--editor-text-secondary)] hover:bg-[var(--editor-bg-hover)]"
-              }`}
-              onClick={() => useEditor.getState().setScriptMode("blocks")}
-              title="Scratch-style snap-together block canvas"
-            >
-              Blocks
-            </button>
+            {(
+              [
+                ["scripts", "Code"],
+                ["costumes", "Costumes"],
+                ["sounds", "Sounds"],
+              ] as Array<[CenterTab, string]>
+            ).map(([t, l]) => (
+              <button
+                key={t}
+                className={`px-3 py-1 rounded-md text-[11px] font-bold uppercase tracking-widest transition-colors ${
+                  centerTab === t
+                    ? "bg-[var(--editor-accent)] text-white"
+                    : "text-[var(--editor-text-secondary)] hover:bg-[var(--editor-bg-hover)]"
+                }`}
+                onClick={() => {
+                  if (t === "scripts" && centerTab !== "scripts") handleBlockStop();
+                  setCenterTab(t);
+                }}
+              >
+                {l}
+              </button>
+            ))}
+            {centerTab === "scripts" && (
+              <>
+                <span className="mx-1 h-4 w-px bg-[var(--editor-border)]" />
+                <button
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                    scriptMode === "rules"
+                      ? "bg-[var(--editor-accent)] text-white"
+                      : "text-[var(--editor-text-secondary)] hover:bg-[var(--editor-bg-hover)]"
+                  }`}
+                  onClick={() => {
+                    handleBlockStop();
+                    useEditor.getState().setScriptMode("rules");
+                  }}
+                  title="Classic WHEN→DO rule rows"
+                >
+                  Rules
+                </button>
+                <button
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                    scriptMode === "blocks"
+                      ? "bg-[var(--editor-accent)] text-white"
+                      : "text-[var(--editor-text-secondary)] hover:bg-[var(--editor-bg-hover)]"
+                  }`}
+                  onClick={() => useEditor.getState().setScriptMode("blocks")}
+                  title="Scratch-style snap-together block canvas"
+                >
+                  Blocks
+                </button>
+              </>
+            )}
           </div>
           <div className="flex-1 min-h-0 overflow-hidden border-r border-[var(--editor-border)]">
-            {isBlockMode && scriptObjectId ? (
+            {centerTab === "costumes" ? (
+              <CostumeStudio />
+            ) : centerTab === "sounds" ? (
+              <SoundsPanel />
+            ) : isBlockMode && scriptObjectId ? (
               <BlockCanvas key={scriptObjectId} objectId={scriptObjectId} />
             ) : (
               <LogicBuilder />
