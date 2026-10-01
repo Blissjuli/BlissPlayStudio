@@ -417,6 +417,14 @@ export default function GameStage({ onMessage }: { onMessage?: (m: ConsoleMsg) =
   const selectedSet = new Set(selection);
   const selectedObj = doc.objects.find((o) => o.id === selection[0]);
 
+  // Empty-backdrop affordance: when no backdrop image exists and the stage
+  // color is still the untouched default, show a photo-editor checkerboard
+  // so the stage reads as "nothing here yet — add a backdrop".
+  const backdropUrl = currentBackdrop(doc)?.url;
+  const checker = !backdropUrl && doc.stage.background.trim().toUpperCase() === "#101426";
+  const checkerPattern =
+    "repeating-conic-gradient(var(--editor-checker-a) 0% 25%, var(--editor-checker-b) 0% 50%)";
+
   return (
     <>
       {/* dark backing layer when the stage is presented fullscreen */}
@@ -614,14 +622,15 @@ export default function GameStage({ onMessage }: { onMessage?: (m: ConsoleMsg) =
             width: doc.stage.width,
             height: doc.stage.height,
             transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
-            background: doc.stage.background,
-            backgroundImage: (() => {
-              const b = currentBackdrop(doc);
-              return b?.url ? `url("${b.url}")` : undefined;
-            })(),
-            backgroundSize: "cover",
+            background: checker ? "transparent" : doc.stage.background,
+            backgroundImage: backdropUrl
+              ? `url("${backdropUrl}")`
+              : checker
+                ? checkerPattern
+                : undefined,
+            backgroundSize: checker ? "14px 14px" : backdropUrl ? "cover" : undefined,
             backgroundPosition: "center",
-            backgroundRepeat: "no-repeat",
+            backgroundRepeat: "repeat",
             boxShadow: "0 0 0 1px rgba(0,0,0,0.08), 0 18px 50px -20px rgba(0,0,0,.45)",
             borderRadius: 2,
           }}

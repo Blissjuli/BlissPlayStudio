@@ -355,6 +355,29 @@ export default function BlockCanvas({ objectId }: { objectId: string }) {
         </div>
       )}
 
+      {/* onboarding empty-state — pointer-transparent so drops still land on the canvas */}
+      {stacks.length === 0 && (
+        <div className="blk-onboard">
+          <div className="blk-onboard-card">
+            <div className="blk-onboard-dots">
+              <i style={{ background: "var(--scratch-motion)" }} />
+              <i style={{ background: "var(--scratch-events)" }} />
+              <i style={{ background: "var(--scratch-operators)" }} />
+            </div>
+            <p className="mt-3 text-[13px] font-bold text-[var(--editor-text-primary)]">
+              Snap your first blocks here
+            </p>
+            <p className="mt-1 text-[12px] leading-relaxed text-[var(--editor-text-secondary)]">
+              Pick a category on the left, then drag blocks onto this canvas.
+              Drop one onto a block’s notch to chain a script together.
+            </p>
+            <p className="mt-3 text-[10px] font-bold uppercase tracking-wide text-[var(--editor-accent-text)]">
+              ← grab a block from the palette
+            </p>
+          </div>
+        </div>
+      )}
+
       <div className="absolute top-2 left-3 z-10 flex items-center gap-1 rounded-full bg-[var(--editor-bg)] border border-[var(--editor-border)] px-2.5 py-1 text-[11px] font-bold text-[var(--editor-text-primary)] select-none">
         <span className="w-2 h-2 rounded-full" style={{ background: "var(--editor-accent)" }} />
         Blocks: {blockCount}

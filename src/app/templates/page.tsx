@@ -37,8 +37,8 @@ export default function TemplatesPage() {
     <>
       <SiteHeader />
       <main className="max-w-6xl mx-auto px-5 py-12 min-h-[70vh]">
-        <h1 className="text-4xl font-black tracking-tight">Game templates</h1>
-        <p className="text-fog mt-2 mb-10 max-w-2xl">
+        <h1 className="text-4xl font-black tracking-tight slide-up">Game templates</h1>
+        <p className="text-fog mt-2 mb-10 max-w-2xl slide-up" style={{ animationDelay: "60ms" }}>
           Real, playable starting points — open one and it's already running.
           Customize everything, then read how it works in Code View.
         </p>

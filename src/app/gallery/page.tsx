@@ -30,8 +30,8 @@ export default function GalleryPage() {
     <>
       <SiteHeader />
       <main className="max-w-6xl mx-auto px-5 py-12 min-h-[70vh]">
-        <h1 className="text-4xl font-black tracking-tight">Community Games</h1>
-        <p className="text-fog mt-2 mb-10 max-w-2xl">
+        <h1 className="text-4xl font-black tracking-tight slide-up">Community Games</h1>
+        <p className="text-fog mt-2 mb-10 max-w-2xl slide-up" style={{ animationDelay: "60ms" }}>
           Play games built by the BlissPlay community. Every game here was created
           with the visual editor and exported as real HTML/CSS/JS.
         </p>

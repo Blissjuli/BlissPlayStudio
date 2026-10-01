@@ -334,7 +334,13 @@ export default function SpriteSelector() {
 
         {/* ADD-SPRITE affordances — Scratch's Paint / Upload / Surprise / Library (persistent once sprites exist) */}
         {doc.objects.length > 0 && (
-          <div className="shrink-0 pt-1.5">{renderAddRow()}</div>
+          <div className="shrink-0 pt-2">
+            <div className="flex items-center gap-2 mb-1.5">
+              <span className="label">Add a sprite</span>
+              <span className="flex-1 h-px bg-[var(--editor-border)]" />
+            </div>
+            {renderAddRow()}
+          </div>
         )}
 
         {/* backdrop strip (Scratch-style) + add affordance */}

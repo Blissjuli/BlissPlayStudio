@@ -96,7 +96,7 @@ export default function DashboardPage() {
       <Toasts />
       <main className="max-w-6xl mx-auto px-5 py-10 min-h-[70vh]">
         {/* welcome */}
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-8 slide-up">
           <div>
             <h1 className="text-3xl font-black tracking-tight">
               Welcome to BlissPlay Studio {user ? `👋` : "👋"}

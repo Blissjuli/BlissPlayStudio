@@ -143,6 +143,41 @@ function DataVariables() {
   );
 }
 
+// ── shared vertical category strip — full category names + icons ──
+function CategoryStrip({
+  activeCat,
+  onSelect,
+}: {
+  activeCat: BlockCategory;
+  onSelect: (c: BlockCategory) => void;
+}) {
+  return (
+    <div className="w-[74px] flex flex-col items-center gap-1 py-3 border-r border-[var(--editor-border)] bg-[var(--editor-bg-subtle)] shrink-0">
+      {CATEGORIES.map((c) => {
+        const on = activeCat === c.id;
+        return (
+          <button
+            key={c.id}
+            data-cat={c.id}
+            onClick={() => onSelect(c.id)}
+            aria-pressed={on}
+            className={`flex flex-col items-center justify-center gap-[3px] w-[66px] py-2 px-0.5 rounded-xl transition-all duration-150 ${
+              on ? "text-white" : "text-[var(--editor-text-secondary)] hover:text-[var(--editor-text-primary)]"
+            }`}
+            style={on ? { background: c.color, boxShadow: "0 3px 10px rgba(0,0,0,0.28)" } : undefined}
+            title={c.label}
+          >
+            <span className="text-[16px] leading-none">{c.icon}</span>
+            <span className={`text-[8px] font-extrabold uppercase tracking-[0.06em] whitespace-nowrap ${on ? "" : "opacity-80"}`}>
+              {c.label}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 // ── block-mode palette: draggable jigsaw blocks ──────────────
 function BlockModeRow({ opcode }: { opcode: string }) {
   const def = BLOCKDEFS.find((d) => d.opcode === opcode);
@@ -181,27 +216,7 @@ function BlockModePalette() {
   return (
     <aside className="scratch-palette flex h-full min-h-0 w-[224px] md:w-[264px] shrink-0 border-r border-[var(--editor-border)]">
       {/* vertical category strip */}
-      <div className="w-[58px] flex flex-col items-center gap-1 py-3 border-r border-[var(--editor-border)] bg-[var(--editor-bg-subtle)] shrink-0">
-        {CATEGORIES.map((c) => {
-          const on = activeCat === c.id;
-          return (
-            <button
-              key={c.id}
-              onClick={() => setActiveCat(c.id)}
-              className={`flex flex-col items-center justify-center gap-0.5 w-[48px] py-1.5 rounded-xl transition-all duration-150 ${
-                on ? "text-white" : "text-[var(--editor-text-secondary)] hover:text-[var(--editor-text-primary)]"
-              }`}
-              style={on ? { background: c.color, boxShadow: "0 3px 10px rgba(0,0,0,0.28)" } : undefined}
-              title={c.label}
-            >
-              <span className="text-[16px] leading-none">{c.icon}</span>
-              <span className={`text-[8px] font-extrabold uppercase tracking-wide ${on ? "" : "opacity-70"}`}>
-                {c.label.slice(0, 3)}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <CategoryStrip activeCat={activeCat} onSelect={setActiveCat} />
 
       {/* blocks panel */}
       <div className="flex flex-col min-h-0 flex-1 bg-[var(--editor-bg-elevated)]">
@@ -330,27 +345,7 @@ export default function BlockPalette() {
   return (
     <aside className="scratch-palette flex h-full min-h-0 w-[224px] md:w-[264px] shrink-0 border-r border-[var(--editor-border)]">
       {/* vertical category strip — light chrome like Scratch */}
-      <div className="w-[58px] flex flex-col items-center gap-1 py-3 border-r border-[var(--editor-border)] bg-[var(--editor-bg-subtle)] shrink-0">
-        {CATEGORIES.map((c) => {
-          const on = activeCat === c.id;
-          return (
-            <button
-              key={c.id}
-              onClick={() => setActiveCat(c.id)}
-              className={`flex flex-col items-center justify-center gap-0.5 w-[48px] py-1.5 rounded-xl transition-all duration-150 ${
-                on ? "text-white" : "text-[var(--editor-text-secondary)] hover:text-[var(--editor-text-primary)]"
-              }`}
-              style={on ? { background: c.color, boxShadow: "0 3px 10px rgba(0,0,0,0.28)" } : undefined}
-              title={c.label}
-            >
-              <span className="text-[16px] leading-none">{c.icon}</span>
-              <span className={`text-[8px] font-extrabold uppercase tracking-wide ${on ? "" : "opacity-70"}`}>
-                {c.label.slice(0, 3)}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <CategoryStrip activeCat={activeCat} onSelect={setActiveCat} />
 
       {/* blocks panel — white Scratch palette */}
       <div className="flex flex-col min-h-0 flex-1 bg-[var(--editor-bg-elevated)]">

@@ -105,14 +105,14 @@ export default function CostumeGenerator({
           ))}
         </div>
 
-        {error && <p className="mt-2 text-[12px] text-red-400">{error}</p>}
+        {error && <p className="mt-2 text-[12px] text-[var(--editor-danger)]">{error}</p>}
 
         <div className="flex justify-end gap-2 mt-4">
           <button className="px-3 py-1.5 rounded-lg text-[12px] font-semibold text-[var(--editor-text-secondary)] hover:bg-[var(--editor-bg-hover)]" onClick={onClose}>
             Cancel
           </button>
           {ready === false && (
-            <span className="self-center text-[11px] text-amber-400" title="Set IMAGEGEN_ENDPOINT on the server to enable AI art.">
+            <span className="self-center text-[11px] text-[var(--editor-warn)]" title="Set IMAGEGEN_ENDPOINT on the server to enable AI art.">
               ⚠ Not set up on this server
             </span>
           )}

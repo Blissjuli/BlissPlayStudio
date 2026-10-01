@@ -142,21 +142,21 @@ export default function Toolbar({
             🌍 Publish
           </button>
         <button
-          className={`btn btn-sm md:hidden ${stageOpen ? "btn-primary" : "btn-ghost"}`}
+          className={`btn btn-sm md:hidden ${stageOpen ? "btn-ghost !text-[var(--editor-accent-text)] border-[var(--editor-accent)] bg-[var(--editor-accent-soft)]" : "btn-ghost"}`}
           onClick={onToggleStage}
           title="Toggle stage view"
         >
           🎬
         </button>
         <button
-          className={`btn btn-sm ${codeOpen ? "btn-primary" : "btn-ghost"}`}
+          className={`btn btn-sm ${codeOpen ? "btn-ghost !text-[var(--editor-accent-text)] border-[var(--editor-accent)] bg-[var(--editor-accent-soft)]" : "btn-ghost"}`}
           onClick={onToggleCode}
           title="View the generated HTML / CSS / JS"
         >
           {"</>"} Code
         </button>
         <button
-          className={`btn btn-sm ${tutorialOpen ? "btn-primary" : "btn-ghost"} hidden sm:inline-flex`}
+          className={`btn btn-sm ${tutorialOpen ? "btn-ghost !text-[var(--editor-accent-text)] border-[var(--editor-accent)] bg-[var(--editor-accent-soft)]" : "btn-ghost"} hidden sm:inline-flex`}
           onClick={onToggleTutorial}
           title="Beginner tutorial missions"
         >

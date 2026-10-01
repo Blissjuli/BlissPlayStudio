@@ -155,10 +155,22 @@ export default function BlockStageCanvas({
 
     ctx.clearRect(0, 0, STAGE_W, STAGE_H);
 
-    // backdrop
-    ctx.fillStyle = doc.stage.background;
-    ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+    // backdrop — photo-editor checkerboard when the backdrop is empty
     const backdrop = currentBackdrop(doc);
+    const checker =
+      !backdrop?.url && doc.stage.background.trim().toUpperCase() === "#101426";
+    if (checker) {
+      const cells = { a: "#c9cfd9", b: "#e9edf2", size: 14 };
+      for (let y = 0; y < STAGE_H; y += cells.size) {
+        for (let x = 0; x < STAGE_W; x += cells.size) {
+          ctx.fillStyle = ((x / cells.size + y / cells.size) % 2 === 0) ? cells.a : cells.b;
+          ctx.fillRect(x, y, cells.size, cells.size);
+        }
+      }
+    } else {
+      ctx.fillStyle = doc.stage.background;
+      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+    }
     if (backdrop?.url) drawImageCover(ctx, backdrop.url, 0, 0, STAGE_W, STAGE_H);
 
     // subtle ground line
