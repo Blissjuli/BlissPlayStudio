@@ -23,10 +23,12 @@ export function emptyProject(): LabProject {
 }
 
 export function starterProject(): LabProject {
-  const heading = makeLabBlock("html_heading", uid("b"));
-  const paragraph = makeLabBlock("html_paragraph", uid("b"));
-  const color = makeLabBlock("css_color", uid("b"));
-  const log = makeLabBlock("js_console", uid("b"));
+  // Fixed ids keep the server-rendered starter page identical to the
+  // client's first render, so React does not report a hydration mismatch.
+  const heading = makeLabBlock("html_heading", "b_starter_heading");
+  const paragraph = makeLabBlock("html_paragraph", "b_starter_paragraph");
+  const color = makeLabBlock("css_color", "b_starter_color");
+  const log = makeLabBlock("js_console", "b_starter_console");
   if (!heading || !paragraph || !color || !log) return emptyProject();
   heading.fields.text = "My first page";
   paragraph.fields.text = "I built this with real HTML, CSS and JavaScript.";
