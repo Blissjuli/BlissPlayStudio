@@ -42,6 +42,9 @@ export default function SiteHeader() {
           <Link href="/learn" className="px-3.5 py-2 rounded-lg hover:text-snow hover:bg-white/5 transition">
             Learn
           </Link>
+          <Link href="/lab" className="px-3.5 py-2 rounded-lg hover:text-snow hover:bg-white/5 transition">
+            Code Lab
+          </Link>
           <Link href="/dashboard" className="px-3.5 py-2 rounded-lg hover:text-snow hover:bg-white/5 transition">
             Dashboard
           </Link>

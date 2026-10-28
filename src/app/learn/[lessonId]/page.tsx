@@ -87,6 +87,20 @@ export default function LessonPage({ params }: { params: Promise<{ lessonId: str
         <h1 className="text-4xl font-black tracking-tight mt-3">{lesson.title}</h1>
         <p className="text-fog mt-2 mb-8">{lesson.summary} · {lesson.minutes} min read</p>
 
+        <Link
+          href="/lab"
+          className="card card-hover p-4 mb-8 flex flex-wrap items-center gap-3 border-accent/25"
+        >
+          <span className="text-xl" aria-hidden>🧪</span>
+          <div className="flex-1 min-w-[200px]">
+            <p className="font-bold text-sm">Try it in Code Lab</p>
+            <p className="text-xs text-fog mt-0.5">
+              Build this lesson with drag-and-drop blocks and read the real code.
+            </p>
+          </div>
+          <span className="btn btn-ghost btn-sm">Open Code Lab →</span>
+        </Link>
+
         {/* sections */}
         <div className="space-y-5">
           {lesson.sections.map((sec, i) => (

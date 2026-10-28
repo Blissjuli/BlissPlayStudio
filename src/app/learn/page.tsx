@@ -22,10 +22,30 @@ export default function LearnPage() {
       <SiteHeader />
       <main className="max-w-6xl mx-auto px-5 py-12 min-h-[70vh]">
         <h1 className="text-4xl font-black tracking-tight slide-up">Learn to code by making games</h1>
-        <p className="text-fog mt-2 mb-10 max-w-2xl slide-up" style={{ animationDelay: "60ms" }}>
+        <p className="text-fog mt-2 mb-8 max-w-2xl slide-up" style={{ animationDelay: "60ms" }}>
           Short lessons that connect what you drag in the editor to the real
           HTML, CSS and JavaScript it creates. +30 XP per lesson.
         </p>
+
+        <Link
+          href="/lab"
+          className="card card-hover p-5 mb-10 flex flex-wrap items-center gap-4 border-accent/25"
+        >
+          <span className="w-11 h-11 rounded-xl grid place-items-center text-xl bg-accent/15 border border-accent/30">
+            🧪
+          </span>
+          <div className="flex-1 min-w-[220px]">
+            <div className="flex items-center gap-2 mb-1">
+              <h2 className="font-extrabold">Code Lab</h2>
+              <span className="chip !text-accent !border-accent/40">New</span>
+            </div>
+            <p className="text-sm text-fog leading-relaxed">
+              Drag real HTML, CSS and JavaScript blocks, watch the page run, and
+              flip any block over to see the code it writes.
+            </p>
+          </div>
+          <span className="btn btn-primary btn-sm">Open Code Lab →</span>
+        </Link>
 
         {ORDER.map((level) => (
           <section key={level} className="mb-12">
