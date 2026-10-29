@@ -19,6 +19,13 @@ import {
 import { getTemplate, TEMPLATES } from "@/lib/templates";
 import { createProjectDoc } from "@/lib/defaults";
 import type { ProjectDoc } from "@/lib/types";
+import { buildCode } from "@/lib/webbuilder/code";
+import {
+  deleteWebDoc,
+  listWebDocs,
+  loadWebDoc,
+  type ProjectSummary,
+} from "@/lib/webbuilder/store";
 import { useAuth } from "@/stores/auth";
 import { BADGES, currentStreak, levelFor, levelFloor, useProgress } from "@/stores/progress";
 
@@ -34,6 +41,7 @@ export default function DashboardPage() {
   const { user, isAdmin, init } = useAuth();
   const progress = useProgress();
   const [projects, setProjects] = useState<ProjectIndexEntry[]>([]);
+  const [webProjects, setWebProjects] = useState<ProjectSummary[]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [renaming, setRenaming] = useState<ProjectIndexEntry | null>(null);
   const [renameVal, setRenameVal] = useState("");
@@ -42,7 +50,14 @@ export default function DashboardPage() {
     init();
     useProgress.getState().hydrate();
     setProjects(listLocalProjects());
+    setWebProjects(listWebDocs());
   }, [init]);
+
+  const doDeleteWeb = (entry: ProjectSummary) => {
+    if (!confirm(`Delete "${entry.name}"? The page cannot be recovered.`)) return;
+    deleteWebDoc(entry.id);
+    setWebProjects(listWebDocs());
+  };
 
   const lp = nextLevelProgress(progress.xp);
   const streak = useMemo(() => currentStreak(progress.activityDates), [progress.activityDates]);
@@ -119,7 +134,56 @@ export default function DashboardPage() {
         <div className="grid lg:grid-cols-3 gap-5">
           {/* projects */}
           <section className="lg:col-span-2 space-y-4">
-            <h2 className="label">My projects</h2>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="label">My websites</h2>
+              <Link href="/dashboard/new" className="btn btn-ghost btn-sm">
+                + New page
+              </Link>
+            </div>
+
+            {webProjects.length === 0 ? (
+              <div className="card p-6 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h3 className="font-bold">Build your first real page</h3>
+                  <p className="text-sm text-fog mt-1">
+                    Start from a page template, then read and edit the code it writes.
+                  </p>
+                </div>
+                <Link href="/dashboard/new" className="btn btn-primary btn-sm">
+                  Browse templates
+                </Link>
+              </div>
+            ) : (
+              <div className="grid sm:grid-cols-2 gap-4">
+                {webProjects.map((p) => (
+                  <div key={p.id} className="card card-hover p-4">
+                    <Link href={`/builder/${p.id}`} className="block">
+                      <WebProjectPreview id={p.id} />
+                      <h3 className="font-bold truncate mt-3">{p.name}</h3>
+                      <p className="text-xs text-fog mt-0.5">
+                        Website · edited {new Date(p.updatedAt).toLocaleDateString()}
+                      </p>
+                    </Link>
+                    <div className="flex gap-1.5 mt-3">
+                      <Link href={`/builder/${p.id}`} className="btn btn-ghost btn-sm flex-1">
+                        Open
+                      </Link>
+                      <button
+                        className="btn btn-danger btn-sm"
+                        title="Delete"
+                        onClick={() => doDeleteWeb(p)}
+                      >
+                        🗑
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="flex items-center justify-between gap-3 pt-3">
+              <h2 className="label">My games</h2>
+            </div>
             {projects.length === 0 ? (
               <div className="card p-10 text-center">
                 <div className="text-5xl mb-4">🕹️</div>
@@ -302,4 +366,60 @@ function ProjectPreview({ id, name }: { id: string; name: string }) {
     }
   }, [id, name]);
   return <CinematicPreview doc={doc} height={132} />;
+}
+
+/** Renders the real generated HTML of a saved website in a small frame. */
+function WebProjectPreview({ id }: { id: string }) {
+  const [code, setCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    const doc = loadWebDoc(id);
+    setCode(doc ? buildCode(doc).full : null);
+  }, [id]);
+
+  if (!code) {
+    return (
+      <div
+        className="grid place-items-center text-xs text-fog"
+        style={{
+          height: 120,
+          borderRadius: 10,
+          border: "1px solid var(--color-line)",
+          background: "#080710",
+        }}
+      >
+        Page unavailable
+      </div>
+    );
+  }
+
+  return (
+    <div
+      style={{
+        height: 120,
+        overflow: "hidden",
+        borderRadius: 10,
+        border: "1px solid var(--color-line)",
+        background: "#080710",
+        position: "relative",
+      }}
+    >
+      <iframe
+        title=""
+        srcDoc={code}
+        sandbox="allow-scripts"
+        tabIndex={-1}
+        loading="lazy"
+        style={{
+          width: "200%",
+          height: 240,
+          border: 0,
+          transform: "scale(0.5)",
+          transformOrigin: "top left",
+          pointerEvents: "none",
+          background: "#080710",
+        }}
+      />
+    </div>
+  );
 }

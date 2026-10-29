@@ -1,0 +1,182 @@
+"use client";
+
+// Template picker for the website builder. Every card shows a live
+// render of the template's real HTML — no screenshots, no placeholders.
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import SiteFooter from "@/components/site/SiteFooter";
+import SiteHeader from "@/components/site/SiteHeader";
+import { buildCode } from "@/lib/webbuilder/code";
+import { createWebDoc, listWebDocs } from "@/lib/webbuilder/store";
+import { WEB_TEMPLATES, type WebTemplate } from "@/lib/webbuilder/templates";
+import "./picker.css";
+
+type Mode = "all" | "page" | "part";
+
+const MODES: { id: Mode; label: string; hint: string }[] = [
+  { id: "all", label: "Everything", hint: "Pages and parts" },
+  { id: "page", label: "Whole pages", hint: "Complete sites to edit" },
+  { id: "part", label: "Parts", hint: "Small pieces to reuse" },
+];
+
+export default function NewProjectPicker() {
+  const router = useRouter();
+  const [mode, setMode] = useState<Mode>("all");
+  const [creating, setCreating] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [previews, setPreviews] = useState<{ template: WebTemplate; code: string }[]>([]);
+  const [saved, setSaved] = useState<{ id: string }[]>([]);
+
+  // Build each template once, after mount, so server and client markup match.
+  useEffect(() => {
+    setPreviews(
+      WEB_TEMPLATES.map((template: WebTemplate) => ({
+        template,
+        code: buildCode(template.build()).full,
+      }))
+    );
+    setSaved(listWebDocs());
+  }, []);
+
+  const visible = previews.filter(
+    ({ template }) => mode === "all" || template.category === mode
+  );
+
+  const open = (templateId?: string) => {
+    setError(null);
+    setCreating(templateId ?? "blank");
+    try {
+      const doc = createWebDoc(templateId);
+      router.push(`/builder/${doc.id}`);
+    } catch {
+      setCreating(null);
+      setError("Your browser blocked local storage, so the project could not be saved.");
+    }
+  };
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="max-w-6xl mx-auto px-5 py-10 min-h-[70vh]">
+        <div className="flex flex-wrap items-end justify-between gap-5 mb-7">
+          <div className="max-w-2xl">
+            <p className="label mb-2">New project</p>
+            <h1 className="text-3xl sm:text-4xl font-black tracking-tight">
+              Start with a real page
+            </h1>
+            <p className="text-fog mt-2 leading-relaxed">
+              Pick a template and every word, colour and block is yours to edit.
+              Each one is real HTML, CSS and JavaScript — never a screenshot.
+            </p>
+          </div>
+          {saved.length > 0 && (
+            <Link href="/dashboard" className="btn btn-ghost">
+              My projects ({saved.length})
+            </Link>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div className="picker-modes" role="tablist" aria-label="Template type">
+            {MODES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={mode === item.id}
+                className={`picker-mode${mode === item.id ? " is-active" : ""}`}
+                onClick={() => setMode(item.id)}
+              >
+                <strong>{item.label}</strong>
+                <span>{item.hint}</span>
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => open()}
+            disabled={creating !== null}
+          >
+            {creating === "blank" ? "Creating…" : "+ Blank page"}
+          </button>
+        </div>
+
+        {error && (
+          <p className="card p-3 mb-4 text-sm" style={{ color: "#fda4af", borderColor: "rgba(251,113,133,.35)" }}>
+            {error}
+          </p>
+        )}
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {previews.length === 0 &&
+            Array.from({ length: 6 }).map((_, index) => (
+              <div key={index} className="card overflow-hidden animate-pulse">
+                <div className="picker-thumb" style={{ background: "#0d0b18" }} />
+                <div className="p-4 space-y-2">
+                  <div className="h-4 w-1/2 rounded bg-white/5" />
+                  <div className="h-3 w-4/5 rounded bg-white/5" />
+                </div>
+              </div>
+            ))}
+          {visible.map(({ template, code }) => (
+            <article key={template.id} className="card card-hover overflow-hidden flex flex-col">
+              <div className="picker-thumb" aria-hidden="true">
+                <iframe
+                  title=""
+                  srcDoc={code}
+                  sandbox="allow-scripts"
+                  tabIndex={-1}
+                  loading="lazy"
+                />
+                <span
+                  className="picker-accent"
+                  style={{ background: template.accent }}
+                />
+              </div>
+              <div className="p-4 flex flex-col flex-1">
+                <div className="flex items-start justify-between gap-2">
+                  <h2 className="font-bold text-base leading-tight">{template.name}</h2>
+                  <span className="chip shrink-0">{template.level}</span>
+                </div>
+                <p className="text-sm text-fog mt-1.5 leading-relaxed flex-1">
+                  {template.description}
+                </p>
+                <div className="flex items-center justify-between gap-3 mt-4">
+                  <span className="text-xs text-fog">~{template.minutes} min</span>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => open(template.id)}
+                    disabled={creating !== null}
+                  >
+                    {creating === template.id ? "Creating…" : "Use template"}
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {previews.length > 0 && visible.length === 0 && (
+          <div className="card p-10 text-center text-fog">
+            No templates in this group yet. Try “Everything”, or start with a
+            blank page.
+          </div>
+        )}
+
+        <p className="text-xs text-fog mt-8">
+          Looking for the game builder? Open{" "}
+          <Link href="/dashboard" className="underline underline-offset-2">
+            My projects
+          </Link>{" "}
+          and choose “Create new game”. Projects are saved in this browser as
+          you work.
+        </p>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
