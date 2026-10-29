@@ -1,13 +1,121 @@
 import Link from "next/link";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
+import CodeShowcase from "@/components/home/CodeShowcase";
 
-const AUDIENCE = [
-  { emoji: "👦", title: "Kids", text: "Drag-and-drop simple enough for a first grader." },
-  { emoji: "🎓", title: "Students", text: "Every block maps to real HTML, CSS & JS you can read." },
-  { emoji: "🧑‍💻", title: "Aspiring devs", text: "Export standalone games. Study the generated source." },
-  { emoji: "👩‍🏫", title: "Teachers", text: "Missions, XP and progress tracking built in." },
+const STEPS = [
+  {
+    n: "01",
+    title: "Learn",
+    color: "#ffac45",
+    text: "Short lessons explain the HTML, CSS and JavaScript behind each idea — one small step at a time.",
+    points: ["Beginner-friendly explanations", "Real examples you can run"],
+    href: "/learn",
+    cta: "Browse lessons",
+  },
+  {
+    n: "02",
+    title: "Build",
+    color: "#9d7bff",
+    text: "Drag blocks onto the canvas, change the text and colours, then preview your page instantly in the browser.",
+    points: ["Drag, drop and reorder", "Edit the code whenever you like"],
+    href: "/dashboard/new",
+    cta: "Open the builder",
+  },
+  {
+    n: "03",
+    title: "Publish",
+    color: "#65a5ff",
+    text: "Everything you build is yours. Export a standalone site or share a link when you are ready.",
+    points: ["Copy the full source", "Share a real, working page"],
+    href: "/dashboard",
+    cta: "See my projects",
+  },
 ];
+
+const STARTERS = [
+  {
+    name: "Login page",
+    level: "Beginner",
+    time: "15 min",
+    text: "Email, password and a working check.",
+    accent: "#ffac45",
+    kind: "form" as const,
+  },
+  {
+    name: "Portfolio",
+    level: "Beginner",
+    time: "20 min",
+    text: "A hero, your work and a contact link.",
+    accent: "#9d7bff",
+    kind: "portfolio" as const,
+  },
+  {
+    name: "Landing page",
+    level: "Easy",
+    time: "20 min",
+    text: "A headline, features and a call to action.",
+    accent: "#65a5ff",
+    kind: "landing" as const,
+  },
+  {
+    name: "Photo gallery",
+    level: "Easy",
+    time: "15 min",
+    text: "A responsive grid for your pictures.",
+    accent: "#34d399",
+    kind: "gallery" as const,
+  },
+];
+
+function MockPage({ kind, accent }: { kind: (typeof STARTERS)[number]["kind"]; accent: string }) {
+  return (
+    <div className="rounded-lg border border-line bg-[#0b0a14] p-3" aria-hidden>
+      <div className="mb-2 flex gap-1">
+        <span className="h-1.5 w-1.5 rounded-full bg-white/20" />
+        <span className="h-1.5 w-1.5 rounded-full bg-white/20" />
+        <span className="h-1.5 w-1.5 rounded-full bg-white/20" />
+      </div>
+      {kind === "form" ? (
+        <div className="mx-auto w-3/4 space-y-1.5 py-1">
+          <div className="h-2 w-1/2 rounded-sm bg-white/30" />
+          <div className="h-3 rounded-sm border border-line bg-white/5" />
+          <div className="h-3 rounded-sm border border-line bg-white/5" />
+          <div className="h-3 w-2/3 rounded-sm" style={{ background: accent }} />
+        </div>
+      ) : kind === "portfolio" ? (
+        <div className="space-y-2 py-1">
+          <div className="h-2 w-2/3 rounded-sm bg-white/30" />
+          <div className="grid grid-cols-3 gap-1">
+            <div className="h-8 rounded-sm border border-line bg-white/5" />
+            <div className="h-8 rounded-sm border border-line bg-white/5" />
+            <div className="h-8 rounded-sm border border-line bg-white/5" />
+          </div>
+          <div className="h-1.5 w-1/3 rounded-sm" style={{ background: accent }} />
+        </div>
+      ) : kind === "landing" ? (
+        <div className="space-y-2 py-1">
+          <div className="h-2 w-4/5 rounded-sm bg-white/30" />
+          <div className="h-1.5 w-2/3 rounded-sm bg-white/15" />
+          <div className="mt-2 flex gap-1">
+            <div className="h-3 w-12 rounded-sm" style={{ background: accent }} />
+            <div className="h-3 w-10 rounded-sm border border-line" />
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-3 gap-1 py-1">
+          {[0, 1, 2, 3, 4, 5].map((n) => (
+            <div
+              key={n}
+              className="h-7 rounded-sm border border-line"
+              style={{ background: n % 2 ? "rgba(255,255,255,0.06)" : `${accent}33` }}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function LandingPage() {
   return (
@@ -15,179 +123,174 @@ export default function LandingPage() {
       <SiteHeader />
       <main className="overflow-hidden">
         {/* ── HERO ── */}
-        <section className="max-w-6xl mx-auto px-5 pt-20 pb-16 text-center">
-          <div className="chip mx-auto mb-6 slide-up">🎮 No setup · Runs in your browser · Free to start</div>
-          <h1
-            className="text-5xl md:text-7xl font-black leading-[1.04] tracking-tight slide-up"
-            style={{ animationDelay: "60ms" }}
-          >
-            Build games.
-            <br />
-            <span className="grad-text">Understand the code behind them.</span>
-          </h1>
-          <p
-            className="mt-6 text-lg md:text-xl text-fog max-w-2xl mx-auto leading-relaxed slide-up"
-            style={{ animationDelay: "120ms" }}
-          >
-            BlissPlay Studio is a visual game builder with a twist: every drag,
-            color and rule you add generates <strong className="text-snow">real HTML, CSS and JavaScript</strong> you can read, learn from and export.
-          </p>
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-3 slide-up" style={{ animationDelay: "180ms" }}>
-            <Link href="/dashboard" className="btn btn-primary text-base px-7 py-3.5">
-              🚀 Start building free
-            </Link>
-            <Link href="/learn" className="btn btn-ghost text-base px-7 py-3.5">
-              📚 Explore lessons
-            </Link>
-          </div>
-
-          {/* ── VISUAL → CODE SHOWCASE ── */}
+        <section className="relative">
           <div
-            className="mt-16 card grad-border p-5 md:p-8 text-left slide-up floaty"
-            style={{ animationDelay: "240ms", animationDuration: "7s" }}
-          >
-            <div className="grid md:grid-cols-2 gap-5 items-stretch">
-              <div className="rounded-xl border border-line bg-panel p-5">
-                <div className="label mb-3">You drag</div>
-                <div className="space-y-2.5 text-sm font-semibold">
-                  <div className="flex items-center gap-2 rounded-lg bg-white/5 border border-line px-3 py-2.5">
-                    <span>🕹️</span> Player → stage
-                  </div>
-                  <div className="flex items-center gap-2 rounded-lg bg-white/5 border border-line px-3 py-2.5 pl-8">
-                    <span>🎨</span> Color → <span className="inline-block w-4 h-4 rounded-full" style={{ background: "#22d3ee" }} /> cyan
-                  </div>
-                  <div className="flex items-center gap-2 rounded-lg bg-white/5 border border-line px-3 py-2.5 pl-8">
-                    <span>⌨️</span> When Arrow Right → Move → 220 px/s
-                  </div>
-                </div>
-              </div>
-              <div className="rounded-xl border border-line bg-[#0a0a14] p-5 codeblock overflow-x-auto">
-                <div className="label mb-3">BlissPlay writes</div>
-                <pre className="whitespace-pre">
-                  <code>
-                    <span className="tok-com">// player.vx — real physics, real JS</span>{"\n"}
-                    <span className="tok-kw">holdKey</span>(<span className="tok-str">&quot;right&quot;</span>,{" "}
-                    <span className="tok-kw">function</span> (dt) {"{"}{"\n"}
-                    {"  "}player.<span className="tok-prop">vx</span> = <span className="tok-num">220</span>;{"\n"}
-                    {"});"}
-                  </code>
-                </pre>
-                <pre className="whitespace-pre mt-3">
-                  <code>
-                    <span className="tok-com">/* #player — real CSS */</span>{"\n"}
-                    <span className="tok-tag">#player</span> {"{"}{" "}
-                    <span className="tok-prop">background</span>: <span className="tok-num">#22d3ee</span>;{" "}
-                    <span className="tok-prop">border-radius</span>: <span className="tok-num">14px</span>;{"}"}
-                  </code>
-                </pre>
-              </div>
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 top-0 h-[420px]"
+            style={{
+              background:
+                "radial-gradient(60% 70% at 50% 0%, rgba(98,70,245,0.22) 0%, rgba(8,7,16,0) 70%)",
+            }}
+          />
+          <div className="relative max-w-6xl mx-auto px-5 pt-16 md:pt-24 pb-14 text-center">
+            <div className="chip mx-auto mb-6 slide-up">
+              Learn → Build → Publish · free to start
+            </div>
+            <h1
+              className="text-5xl md:text-7xl font-black leading-[1.03] tracking-tight slide-up"
+              style={{ animationDelay: "60ms" }}
+            >
+              Drag blocks.
+              <br />
+              Read real code.
+              <br />
+              <span className="grad-text">Build real things.</span>
+            </h1>
+            <p
+              className="mt-6 text-lg md:text-xl text-fog max-w-2xl mx-auto leading-relaxed slide-up"
+              style={{ animationDelay: "120ms" }}
+            >
+              Build real websites like login pages, portfolios and landing pages,
+              with your own images. Every block writes genuine HTML, CSS and
+              JavaScript.
+            </p>
+            <div
+              className="mt-9 flex flex-wrap items-center justify-center gap-3 slide-up"
+              style={{ animationDelay: "180ms" }}
+            >
+              <Link href="/dashboard/new" className="btn btn-primary text-base px-7 py-3.5">
+                Start Building
+              </Link>
+              <Link href="#how-it-works" className="btn btn-ghost text-base px-7 py-3.5">
+                See How It Works
+              </Link>
+            </div>
+            <p
+              className="mt-4 text-xs text-fog/80 slide-up"
+              style={{ animationDelay: "220ms" }}
+            >
+              Free forever tier · No credit card · Runs in your browser
+            </p>
+
+            <div
+              className="mt-14 max-w-5xl mx-auto slide-up"
+              style={{ animationDelay: "260ms" }}
+            >
+              <CodeShowcase />
             </div>
           </div>
         </section>
 
-        {/* ── HOW IT WORKS ── */}
-        <section className="max-w-6xl mx-auto px-5 py-16">
-          <h2 className="text-3xl md:text-4xl font-extrabold text-center tracking-tight">
-            Drag → Drop → Customize → Add Logic → <span className="grad-text">See the code</span>
-          </h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
-            {[
-              { n: "01", t: "Build visually", d: "Drag players, enemies, platforms and coins onto a professional game stage.", e: "🧱" },
-              { n: "02", t: "Add real logic", d: "Connect events to actions: key presses, collisions, score, health, win & lose.", e: "⚡" },
-              { n: "03", t: "Preview instantly", d: "Press play. Your game runs in a safe sandbox with friendly error hints.", e: "▶️" },
-              { n: "04", t: "Read the source", d: "Open HTML / CSS / JS tabs to see exactly what your blocks created.", e: "💻" },
-            ].map((s) => (
-              <div key={s.n} className="card card-hover p-6">
-                <div className="text-3xl mb-3">{s.e}</div>
-                <div className="text-xs font-black text-accent mb-1.5 tracking-widest">{s.n}</div>
-                <h3 className="font-bold text-base mb-2">{s.t}</h3>
-                <p className="text-sm text-fog leading-relaxed">{s.d}</p>
-              </div>
+        {/* ── THREE STEPS ── */}
+        <section id="how-it-works" className="max-w-6xl mx-auto px-5 py-16 scroll-mt-24">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight">
+              Three steps, one real website
+            </h2>
+            <p className="text-fog mt-3 max-w-2xl mx-auto">
+              Learn a concept, build it visually, then publish the result. Each
+              stage hands the next one real code.
+            </p>
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {STEPS.map((step) => (
+              <article key={step.n} className="card card-hover p-6 flex flex-col">
+                <div className="flex items-center justify-between">
+                  <span
+                    className="grid h-10 w-10 place-items-center rounded-xl font-black"
+                    style={{
+                      color: step.color,
+                      background: `${step.color}1f`,
+                      border: `1px solid ${step.color}55`,
+                    }}
+                  >
+                    {step.n}
+                  </span>
+                  <span
+                    aria-hidden
+                    className="h-1 w-10 rounded-full"
+                    style={{ background: step.color }}
+                  />
+                </div>
+                <h3 className="mt-4 text-xl font-extrabold">{step.title}</h3>
+                <p className="mt-2 text-sm text-fog leading-relaxed flex-1">{step.text}</p>
+                <ul className="mt-4 space-y-1.5 text-sm">
+                  {step.points.map((point) => (
+                    <li key={point} className="flex gap-2 items-start text-fog">
+                      <span className="text-mint mt-0.5" aria-hidden>✓</span>
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href={step.href}
+                  className="mt-5 text-sm font-bold hover:underline"
+                  style={{ color: step.color }}
+                >
+                  {step.cta} →
+                </Link>
+              </article>
             ))}
           </div>
         </section>
 
-        {/* ── DIFFERENCE ── */}
+        {/* ── STARTERS ── */}
         <section className="max-w-6xl mx-auto px-5 py-10">
-          <div className="card grad-border p-8 md:p-12 grid md:grid-cols-2 gap-10 items-center">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
             <div>
-              <div className="chip mb-4">Scratch-style, taken further</div>
-              <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight leading-tight">
-                Built like Scratch.
-                <br />
-                <span className="grad-text">Writes real code.</span>
+              <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight">
+                Start from something real
               </h2>
-              <p className="text-fog mt-5 leading-relaxed">
-                The familiar, friendly block editor you already know — but every block you snap
-                together generates real HTML, CSS and JavaScript you can read. Start with blocks,
-                then outgrow them into the code behind your game.
+              <p className="text-fog mt-2">
+                Every starter opens a working page you can change and make your own.
               </p>
-              <ul className="mt-6 space-y-2.5 text-sm">
-                {[
-                  "Every visual action produces genuine HTML / CSS / JavaScript",
-                  "Beginner-friendly errors: «Your Player has no movement action connected»",
-                  "One-click export to a standalone .html file that runs anywhere",
-                ].map((li) => (
-                  <li key={li} className="flex gap-2.5 items-start">
-                    <span className="text-mint mt-0.5">✓</span>
-                    <span className="text-fog">{li}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
-            <div className="relative h-72 hidden md:block">
-              <div className="absolute inset-x-8 top-6 bottom-0 rounded-2xl bg-gradient-to-br from-accent/30 to-cyan/10 border border-line rotate-2" />
-              <div className="absolute inset-x-4 top-3 bottom-2 rounded-2xl glass p-6 -rotate-1">
-                <div className="label mb-4">The journey</div>
-                <div className="space-y-3 text-sm font-bold">
-                  {["LEARN", "BUILD", "PLAY", "UNDERSTAND CODE", "CREATE", "PUBLISH"].map((step, i) => (
-                    <div key={step} className="flex items-center gap-3">
-                      <span
-                        className="w-7 h-7 rounded-lg grid place-items-center text-xs font-black"
-                        style={{
-                          background: `linear-gradient(135deg, rgba(124,92,255,${0.35 + i * 0.11}), rgba(34,211,238,${0.15 + i * 0.13}))`,
-                        }}
-                      >
-                        {i + 1}
-                      </span>
-                      <span className={i === 3 ? "grad-text text-base" : ""}>{step}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+            <Link href="/dashboard/new" className="btn btn-ghost btn-sm">
+              See all starters →
+            </Link>
           </div>
-        </section>
-
-        {/* ── AUDIENCES ── */}
-        <section className="max-w-6xl mx-auto px-5 py-14">
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {AUDIENCE.map((a) => (
-              <div key={a.title} className="card card-hover p-6 text-center">
-                <div className="text-4xl mb-3">{a.emoji}</div>
-                <h3 className="font-bold mb-1.5">{a.title}</h3>
-                <p className="text-sm text-fog leading-relaxed">{a.text}</p>
-              </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {STARTERS.map((starter) => (
+              <Link
+                key={starter.name}
+                href="/dashboard/new"
+                className="card card-hover p-4 flex flex-col focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-2"
+              >
+                <MockPage kind={starter.kind} accent={starter.accent} />
+                <h3 className="mt-3 font-bold">{starter.name}</h3>
+                <p className="mt-1 text-xs text-fog leading-relaxed flex-1">{starter.text}</p>
+                <p className="mt-3 flex items-center gap-2 text-[11px] text-fog">
+                  <span
+                    className="rounded-md border px-1.5 py-0.5"
+                    style={{ color: starter.accent, borderColor: `${starter.accent}55` }}
+                  >
+                    {starter.level}
+                  </span>
+                  <span>≈ {starter.time}</span>
+                </p>
+              </Link>
             ))}
           </div>
         </section>
 
         {/* ── CTA ── */}
-        <section className="max-w-4xl mx-auto px-5 pb-8 pt-6 text-center">
+        <section className="max-w-4xl mx-auto px-5 pb-10 pt-14 text-center">
           <h2 className="text-4xl md:text-5xl font-black tracking-tight leading-tight">
-            Your first game is
+            Your first website is
             <br />
             <span className="grad-text">ten minutes away.</span>
           </h2>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/signup" className="btn btn-primary text-base px-8 py-3.5">
-              Create free account
+            <Link href="/dashboard/new" className="btn btn-primary text-base px-8 py-3.5">
+              Start Building
             </Link>
-            <Link href="/templates" className="btn btn-ghost text-base px-8 py-3.5">
-              Browse templates
+            <Link href="/learn" className="btn btn-ghost text-base px-8 py-3.5">
+              Browse lessons
             </Link>
           </div>
-          <p className="text-xs text-fog/70 mt-4">Free forever tier · Works offline · No credit card</p>
+          <p className="text-xs text-fog/70 mt-4">
+            Build in the browser · Your images stay on your device
+          </p>
         </section>
       </main>
       <SiteFooter />

@@ -10,14 +10,14 @@ export default function SiteFooter() {
           <p className="text-fog leading-relaxed">
             Build. Play. Learn. Create.
             <br />
-            The visual game builder that teaches real code.
+            The visual website builder that teaches real code.
           </p>
         </div>
         <div>
           <h4 className="label mb-3">Create</h4>
           <ul className="space-y-2 text-fog">
-            <li><Link href="/dashboard" className="hover:text-snow">New game</Link></li>
-            <li><Link href="/templates" className="hover:text-snow">Templates</Link></li>
+            <li><Link href="/dashboard/new" className="hover:text-snow">New project</Link></li>
+            <li><Link href="/lab" className="hover:text-snow">Code Lab</Link></li>
           </ul>
         </div>
         <div>
