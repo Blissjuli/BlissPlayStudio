@@ -28,16 +28,30 @@ export default function NewProjectPicker() {
   const [error, setError] = useState<string | null>(null);
   const [previews, setPreviews] = useState<{ template: WebTemplate; code: string }[]>([]);
   const [saved, setSaved] = useState<{ id: string }[]>([]);
+  const [picked, setPicked] = useState<string | null>(null);
 
   // Build each template once, after mount, so server and client markup match.
   useEffect(() => {
-    setPreviews(
-      WEB_TEMPLATES.map((template: WebTemplate) => ({
-        template,
-        code: buildCode(template.build()).full,
-      }))
-    );
+    const built = WEB_TEMPLATES.map((template: WebTemplate) => ({
+      template,
+      code: buildCode(template.build()).full,
+    }));
+    setPreviews(built);
     setSaved(listWebDocs());
+
+    // Deep link from the home page: /dashboard/new?template=portfolio
+    const requested = new URLSearchParams(window.location.search).get("template");
+    if (requested && built.some(({ template }) => template.id === requested)) {
+      setPicked(requested);
+      setMode("all");
+      window.setTimeout(() => {
+        const card = document.querySelector<HTMLElement>(
+          `[data-template="${requested}"]`
+        );
+        card?.scrollIntoView({ block: "center", behavior: "smooth" });
+        card?.querySelector<HTMLButtonElement>("button.btn-primary")?.focus();
+      }, 250);
+    }
   }, []);
 
   const visible = previews.filter(
@@ -110,6 +124,14 @@ export default function NewProjectPicker() {
           </p>
         )}
 
+        {picked && (
+          <p className="picker-picked mb-4" role="status">
+            <span className="picker-picked-dot" />
+            <strong>{previews.find(({ template }) => template.id === picked)?.template.name}</strong>
+            {" "}is ready below — choose “Use template” to start editing it.
+          </p>
+        )}
+
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {previews.length === 0 &&
             Array.from({ length: 6 }).map((_, index) => (
@@ -122,7 +144,13 @@ export default function NewProjectPicker() {
               </div>
             ))}
           {visible.map(({ template, code }) => (
-            <article key={template.id} className="card card-hover overflow-hidden flex flex-col">
+            <article
+              key={template.id}
+              data-template={template.id}
+              className={`card card-hover overflow-hidden flex flex-col${
+                picked === template.id ? " is-picked" : ""
+              }`}
+            >
               <div className="picker-thumb" aria-hidden="true">
                 <iframe
                   title=""

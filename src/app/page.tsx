@@ -41,6 +41,7 @@ const STARTERS = [
     text: "Email, password and a working check.",
     accent: "#ffac45",
     kind: "form" as const,
+    template: "login-page",
   },
   {
     name: "Portfolio",
@@ -49,6 +50,7 @@ const STARTERS = [
     text: "A hero, your work and a contact link.",
     accent: "#9d7bff",
     kind: "portfolio" as const,
+    template: "portfolio",
   },
   {
     name: "Landing page",
@@ -57,6 +59,7 @@ const STARTERS = [
     text: "A headline, features and a call to action.",
     accent: "#65a5ff",
     kind: "landing" as const,
+    template: "landing-page",
   },
   {
     name: "Photo gallery",
@@ -65,6 +68,7 @@ const STARTERS = [
     text: "A responsive grid for your pictures.",
     accent: "#34d399",
     kind: "gallery" as const,
+    template: "photo-gallery",
   },
 ];
 
@@ -253,7 +257,7 @@ export default function LandingPage() {
             {STARTERS.map((starter) => (
               <Link
                 key={starter.name}
-                href="/dashboard/new"
+                href={`/dashboard/new?template=${starter.template}`}
                 className="card card-hover p-4 flex flex-col focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-2"
               >
                 <MockPage kind={starter.kind} accent={starter.accent} />

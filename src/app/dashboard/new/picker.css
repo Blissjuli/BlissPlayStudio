@@ -73,3 +73,30 @@
   height: 3px;
   opacity: 0.8;
 }
+
+.picker-picked {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(118, 88, 255, 0.4);
+  background: rgba(98, 70, 245, 0.12);
+  color: var(--color-snow);
+  font-size: 13px;
+}
+
+.picker-picked-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #9d7bff;
+  box-shadow: 0 0 0 3px rgba(157, 123, 255, 0.2);
+}
+
+.picker-card.is-picked,
+article.is-picked {
+  border-color: rgba(118, 88, 255, 0.65);
+  box-shadow: 0 18px 50px -22px rgba(98, 70, 245, 0.6);
+}
