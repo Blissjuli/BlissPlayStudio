@@ -118,28 +118,28 @@ export default function DashboardPage() {
             </h1>
             <p className="text-fog mt-1.5">
               {user ? `Good to see you, ${user.displayName}. ` : ""}
-              Ready to build something fun?
+              Build a real page, then read the code behind it.
             </p>
           </div>
-          <button className="btn btn-primary px-6 py-3 text-base" onClick={() => setPickerOpen(true)}>
-            + Create new game
-          </button>
-          {isAdmin && (
-            <a href="/bliss" className="btn btn-ghost px-4 py-3 text-base">
-              🔑 Admin Panel
-            </a>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/dashboard/new" className="btn btn-primary px-6 py-3 text-base">
+              + New page
+            </Link>
+            <button className="btn btn-ghost px-4 py-3 text-base" onClick={() => setPickerOpen(true)}>
+              + New game
+            </button>
+            {isAdmin && (
+              <a href="/bliss" className="btn btn-ghost px-4 py-3 text-base">
+                🔑 Admin Panel
+              </a>
+            )}
+          </div>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-5">
           {/* projects */}
           <section className="lg:col-span-2 space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="label">My websites</h2>
-              <Link href="/dashboard/new" className="btn btn-ghost btn-sm">
-                + New page
-              </Link>
-            </div>
+            <h2 className="label">My websites</h2>
 
             {webProjects.length === 0 ? (
               <div className="card p-6 flex flex-wrap items-center justify-between gap-4">
@@ -181,9 +181,7 @@ export default function DashboardPage() {
               </div>
             )}
 
-            <div className="flex items-center justify-between gap-3 pt-3">
-              <h2 className="label">My games</h2>
-            </div>
+            <h2 className="label pt-3">My games</h2>
             {projects.length === 0 ? (
               <div className="card p-10 text-center">
                 <div className="text-5xl mb-4">🕹️</div>

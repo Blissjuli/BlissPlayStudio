@@ -9,7 +9,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Modal from "@/components/ui/Modal";
 import { buildCode } from "@/lib/webbuilder/code";
-import { useWebBuilder, createWebDoc } from "@/lib/webbuilder/store";
+import { useWebBuilder, createWebDoc, saveWebDoc } from "@/lib/webbuilder/store";
 import { countNodes, type WebNodeType } from "@/lib/webbuilder/types";
 import WebCanvas from "@/components/builder/WebCanvas";
 import WebInspector from "@/components/builder/WebInspector";
@@ -66,6 +66,19 @@ export default function BuilderPage() {
     const ok = load(projectId);
     setStatus(ok ? "ready" : "missing");
   }, [projectId, load]);
+
+  // Flush the latest edits if the tab closes or the route changes quickly.
+  useEffect(() => {
+    const flush = () => {
+      const current = useWebBuilder.getState().doc;
+      if (current) saveWebDoc(current);
+    };
+    window.addEventListener("beforeunload", flush);
+    return () => {
+      window.removeEventListener("beforeunload", flush);
+      flush();
+    };
+  }, []);
 
   // Keyboard shortcuts. Text fields keep their native behaviour.
   useEffect(() => {
