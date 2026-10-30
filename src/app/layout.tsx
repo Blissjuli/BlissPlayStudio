@@ -5,11 +5,11 @@ import "./blocks.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "BlissPlay Studio — Build. Play. Learn. Create.",
-    template: "%s · BlissPlay Studio",
+    default: "BlissPlayStudio — Learn. Build. Code. Create.",
+    template: "%s · BlissPlayStudio",
   },
   description:
-    "A visual game builder that teaches real HTML, CSS and JavaScript. Drag, drop, create games — then read the code you made.",
+    "A free visual website builder that teaches real HTML, CSS and JavaScript. Drag blocks, read the code, and export a page you can host anywhere.",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/logo.svg", apple: "/logo.svg" },
 };

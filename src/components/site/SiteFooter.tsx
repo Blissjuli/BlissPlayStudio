@@ -8,15 +8,16 @@ export default function SiteFooter() {
         <div className="space-y-3">
           <Logo />
           <p className="text-fog leading-relaxed">
-            Build. Play. Learn. Create.
+            Learn. Build. Code. Create.
             <br />
-            The visual website builder that teaches real code.
+            The free visual website builder that teaches real code.
           </p>
         </div>
         <div>
-          <h4 className="label mb-3">Create</h4>
+          <h4 className="label mb-3">Build</h4>
           <ul className="space-y-2 text-fog">
-            <li><Link href="/dashboard/new" className="hover:text-snow">New project</Link></li>
+            <li><Link href="/dashboard/new" className="hover:text-snow">New page</Link></li>
+            <li><Link href="/dashboard" className="hover:text-snow">My projects</Link></li>
             <li><Link href="/lab" className="hover:text-snow">Code Lab</Link></li>
           </ul>
         </div>
@@ -24,20 +25,20 @@ export default function SiteFooter() {
           <h4 className="label mb-3">Learn</h4>
           <ul className="space-y-2 text-fog">
             <li><Link href="/learn" className="hover:text-snow">All lessons</Link></li>
-            <li><Link href="/learn/what-is-html" className="hover:text-snow">Start with HTML</Link></li>
+            <li><Link href="/learn/html-structure" className="hover:text-snow">Start with HTML</Link></li>
           </ul>
         </div>
         <div>
           <h4 className="label mb-3">Platform</h4>
           <ul className="space-y-2 text-fog">
-            <li><Link href="/settings" className="hover:text-snow">Settings & safety</Link></li>
-            <li><span className="text-fog/60">BlissPlay Pro — soon</span></li>
-            <li><span className="text-fog/60">Schools — soon</span></li>
+            <li><Link href="/settings" className="hover:text-snow">Settings &amp; safety</Link></li>
+            <li><span>Saved in your browser</span></li>
+            <li><span>Export any page as HTML</span></li>
           </ul>
         </div>
       </div>
-      <div className="border-t border-line py-5 text-center text-xs text-fog/70">
-        © {new Date().getFullYear()} BlissPlay Studio — made for future developers.
+      <div className="border-t border-line py-5 text-center text-xs text-fog">
+        © {new Date().getFullYear()} BlissPlayStudio — made for future developers.
       </div>
     </footer>
   );

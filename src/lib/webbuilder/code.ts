@@ -40,6 +40,12 @@ function cls(node: WebNode): string {
   return `wb-${node.id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
 }
 
+/** Stable DOM id so a <label for> can point at its input. */
+function fieldId(nodeOrId: WebNode | string): string {
+  const id = typeof nodeOrId === "string" ? nodeOrId : nodeOrId.id;
+  return `wb-field-${id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+}
+
 function declarations(style: NodeStyle): string[] {
   const out: string[] = [];
   const background = safeCssValue(style.background);
@@ -55,8 +61,8 @@ function declarations(style: NodeStyle): string[] {
   if (style.align) out.push(`text-align:${style.align}`);
   if (width) out.push(`width:${width}`);
   if (style.gap !== undefined) out.push(`gap:${style.gap}px`);
-  if (style.gap !== undefined && !style.grid) {
-    out.push("display:flex", "flex-direction:column");
+  if (!style.grid && (style.gap !== undefined || style.direction)) {
+    out.push("display:flex", `flex-direction:${style.direction ?? "column"}`);
   }
   if (margin) out.push(`margin:${margin}`);
   if (style.grid) out.push(`display:grid`, `grid-template-columns:repeat(${style.grid}, minmax(0, 1fr))`);
@@ -69,12 +75,12 @@ function styleRule(node: WebNode): string {
   return decls.length ? `.${cls(node)} { ${decls.join("; ")}; }` : "";
 }
 
-function renderNode(node: WebNode, depth: number): string {
+function renderNode(node: WebNode, depth: number, labelled: Set<string>): string {
   const pad = "  ".repeat(depth);
   const klass = cls(node);
   const text = escapeHtml(node.text ?? "");
   const kids = node.children
-    .map((child) => renderNode(child, depth + 1))
+    .map((child) => renderNode(child, depth + 1, labelled))
     .join("\n");
 
   const wrap = (tag: string, inner: string, attrs = "") =>
@@ -97,12 +103,39 @@ function renderNode(node: WebNode, depth: number): string {
       return `${pad}<img class="${klass}" src="${escapeHtml(safeUrl(node.src))}" alt="${escapeHtml(
         node.alt ?? ""
       )}" />`;
-    case "input":
-      return `${pad}<input class="${klass}" type="${node.inputType ?? "text"}" placeholder="${escapeHtml(
+    case "label":
+      return `${pad}<label class="${klass}" for="${
+        node.htmlFor ? fieldId(node.htmlFor) : ""
+      }">${text}</label>`;
+    case "input": {
+      const required = node.required !== false ? " required" : "";
+      const name = node.name ? ` name="${escapeHtml(node.name)}"` : "";
+      const autocomplete = node.autocomplete
+        ? ` autocomplete="${escapeHtml(node.autocomplete.replace(/[^a-zA-Z-]/g, ""))}"`
+        : "";
+      const aria = labelled.has(node.id)
+        ? ""
+        : ` aria-label="${escapeHtml(node.name || node.placeholder || "Form field")}"`;
+      return `${pad}<input class="${klass}" id="${fieldId(node)}" type="${
+        node.inputType ?? "text"
+      }"${name}${autocomplete} placeholder="${escapeHtml(
         node.placeholder ?? ""
-      )}" aria-label="${escapeHtml(node.placeholder ?? "Field")}" required />`;
+      )}"${required}${aria} />`;
+    }
+    case "textarea": {
+      const required = node.required !== false ? " required" : "";
+      const name = node.name ? ` name="${escapeHtml(node.name)}"` : "";
+      const aria = labelled.has(node.id)
+        ? ""
+        : ` aria-label="${escapeHtml(node.name || node.placeholder || "Message")}"`;
+      return `${pad}<textarea class="${klass}" id="${fieldId(node)}"${
+        node.placeholder ? ` placeholder="${escapeHtml(node.placeholder)}"` : ""
+      } rows="${Math.max(2, Math.min(12, node.rows ?? 4))}"${name}${required}${aria}></textarea>`;
+    }
     case "checkbox":
-      return `${pad}<label class="${klass}"><input type="checkbox" /> ${text}</label>`;
+      return `${pad}<label class="${klass}"><input type="checkbox"${
+        node.required ? " required" : ""
+      } /> ${text}</label>`;
     case "divider":
       return `${pad}<hr class="${klass}" />`;
     case "navbar":
@@ -127,8 +160,10 @@ function renderCss(nodes: WebNode[]): string {
     "h1, h2, h3, p { margin: 0; }",
     "img { max-width: 100%; display: block; }",
     "a { color: #9d7bff; }",
-    "input[type='text'], input[type='email'], input[type='password'] { display: block; width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #30264f; background: #19152d; color: #f7f5ff; font: inherit; }",
-    "input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid #9d7bff; outline-offset: 2px; }",
+    "input[type='text'], input[type='email'], input[type='password'], input[type='tel'], input[type='number'], input[type='search'], textarea { display: block; width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #30264f; background: #19152d; color: #f7f5ff; font: inherit; }",
+    "textarea { min-height: 96px; resize: vertical; }",
+    "label { display: block; font-size: 14px; font-weight: 600; color: #e7e2f8; }",
+    "input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid #9d7bff; outline-offset: 2px; }",
     "button { cursor: pointer; font: inherit; }",
     ".wb-brand { font-weight: 800; }",
     ".wb-links { display: flex; flex-wrap: wrap; gap: 18px; }",
@@ -187,16 +222,19 @@ function renderJs(nodes: WebNode[]): string {
 document.querySelectorAll("form").forEach((form) => {
   const message = document.createElement("p");
   message.className = "wb-form-msg";
+  message.setAttribute("role", "status");
+  message.setAttribute("aria-live", "polite");
   form.appendChild(message);
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    const empty = [...form.querySelectorAll("input")].some(
-      (input) => input.type !== "checkbox" && !input.value.trim()
+    const fields = [...form.querySelectorAll("input, textarea")];
+    const empty = fields.some((field) =>
+      field.type === "checkbox" ? field.required && !field.checked : !field.value.trim()
     );
     message.textContent = empty
-      ? "Please fill in every field."
-      : "Looks good — this form is ready to connect.";
+      ? "Please fill in every required field."
+      : "Looks good — this demo form is ready to connect to a server.";
   });
 });`;
 }
@@ -209,7 +247,15 @@ export interface BuiltCode {
 }
 
 export function buildCode(doc: WebDoc): BuiltCode {
-  const body = doc.nodes.map((node) => renderNode(node, 2)).join("\n");
+  const labelled = new Set<string>();
+  const collect = (list: WebNode[]) => {
+    for (const item of list) {
+      if (item.type === "label" && item.htmlFor) labelled.add(item.htmlFor);
+      collect(item.children);
+    }
+  };
+  collect(doc.nodes);
+  const body = doc.nodes.map((node) => renderNode(node, 2, labelled)).join("\n");
   const html = `<main class="wb-page">\n${body}\n</main>`;
   const css = renderCss(doc.nodes);
   const js = renderJs(doc.nodes);

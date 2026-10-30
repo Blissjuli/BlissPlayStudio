@@ -201,6 +201,7 @@ interface WebState {
   remove: (id: string) => void;
   duplicate: (id: string) => void;
   move: (id: string, direction: -1 | 1) => void;
+  replaceNodes: (nodes: WebNode[]) => void;
   undo: () => void;
   redo: () => void;
   setDevice: (device: "desktop" | "tablet" | "phone") => void;
@@ -340,6 +341,15 @@ export const useWebBuilder = create<WebState>()((set, get) => {
       const doc = get().doc;
       if (!doc) return;
       commit(moveInTree(doc.nodes, id, direction));
+    },
+
+    replaceNodes: (nodes) => {
+      const doc = get().doc;
+      if (!doc) return;
+      if (nodes.length === 0) return;
+      if (countNodes(nodes) > MAX_NODES) return;
+      set({ selectedId: null });
+      commit(nodes);
     },
 
     undo: () => {

@@ -872,6 +872,125 @@ textarea.lab-input {
   font-style: italic;
 }
 
+/* ── in-page console ─────────────────────────────────────── */
+.lab-console {
+  height: 300px;
+  display: flex;
+  flex-direction: column;
+  background: var(--lab-code-bg);
+  color: var(--lab-code-text);
+}
+
+.lab-console-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-bottom: 1px solid #262b3a;
+  font-size: 11px;
+  color: var(--lab-muted);
+}
+
+.lab-console-clear {
+  border: 1px solid #333a4d;
+  border-radius: 7px;
+  background: #1b2030;
+  color: var(--lab-code-text);
+  font: inherit;
+  font-size: 11px;
+  padding: 3px 9px;
+  cursor: pointer;
+}
+
+.lab-console-clear:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.lab-console-clear:focus-visible {
+  outline: 2px solid var(--lab-focus);
+  outline-offset: 2px;
+}
+
+.lab-console-list {
+  flex: 1;
+  margin: 0;
+  padding: 6px 0 10px;
+  list-style: none;
+  overflow: auto;
+}
+
+.lab-console-line {
+  display: grid;
+  grid-template-columns: 58px 42px minmax(0, 1fr);
+  gap: 7px;
+  padding: 3px 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.55;
+  border-left: 2px solid transparent;
+}
+
+.lab-console-line.is-warn {
+  border-left-color: #d97706;
+  background: rgba(217, 119, 6, 0.08);
+}
+
+.lab-console-line.is-error {
+  border-left-color: #dc2626;
+  background: rgba(220, 38, 38, 0.1);
+}
+
+.lab-console-time {
+  color: #7b8299;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-console-level {
+  text-transform: uppercase;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #7dd3fc;
+  align-self: center;
+}
+
+.lab-console-line.is-warn .lab-console-level {
+  color: #fbbf24;
+}
+
+.lab-console-line.is-error .lab-console-level {
+  color: #fca5a5;
+}
+
+.lab-console-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.lab-console-empty {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  gap: 6px;
+  padding: 22px;
+  text-align: center;
+  color: var(--lab-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.lab-console-empty p {
+  margin: 0;
+  color: var(--lab-code-text);
+  font-weight: 700;
+}
+
+.lab-console-empty code {
+  color: #7dd3fc;
+}
+
 .lab-warnings {
   margin: 0;
   padding: 8px 12px 12px;

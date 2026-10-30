@@ -7,7 +7,7 @@
   --color-panel-2: #181926;
   --color-line: rgba(255, 255, 255, 0.06);
   --color-line-2: rgba(255, 255, 255, 0.1);
-  --color-fog: #8b92a8;
+  --color-fog: #9aa2b8;
   --color-snow: #e8ecf4;
   --color-accent: #6366f1;
   --color-accent-2: #818cf8;
@@ -27,6 +27,8 @@ body {
   background: var(--color-ink);
   color: var(--color-snow);
   font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -113,15 +115,15 @@ body {
   justify-content: center;
   gap: 6px;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   border-radius: 10px;
-  padding: 8px 16px;
+  padding: 9px 16px;
   cursor: pointer;
   transition: all 0.15s cubic-bezier(0.22, 1, 0.36, 1);
   border: 1px solid transparent;
   user-select: none;
   white-space: nowrap;
-  line-height: 1;
+  line-height: 1.15;
 }
 .btn:active {
   transform: scale(0.97);
@@ -158,8 +160,8 @@ body {
   background: rgba(251, 113, 133, 0.2);
 }
 .btn-sm {
-  padding: 5px 10px;
-  font-size: 12px;
+  padding: 6px 11px;
+  font-size: 13px;
   border-radius: 8px;
 }
 .btn-icon {
@@ -174,8 +176,8 @@ body {
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--color-line);
   border-radius: 8px;
-  padding: 8px 12px;
-  font-size: 13px;
+  padding: 9px 12px;
+  font-size: 15px;
   color: var(--color-snow);
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -195,12 +197,12 @@ select.input {
   padding-right: 28px;
 }
 .label {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-fog);
-  opacity: 0.7;
+  opacity: 0.85;
 }
 
 /* ── chips / badges ─────────────────────────── */
@@ -208,7 +210,7 @@ select.input {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   padding: 3px 8px;
   border-radius: 6px;

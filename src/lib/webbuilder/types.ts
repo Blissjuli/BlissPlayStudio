@@ -14,6 +14,8 @@ export type WebNodeType =
   | "button"
   | "image"
   | "input"
+  | "textarea"
+  | "label"
   | "checkbox"
   | "link"
   | "divider";
@@ -33,6 +35,7 @@ export interface NodeStyle {
   gap?: number;
   margin?: string;
   grid?: number;
+  direction?: "row" | "column";
 }
 
 export interface WebNode {
@@ -43,7 +46,12 @@ export interface WebNode {
   src?: string;
   alt?: string;
   placeholder?: string;
-  inputType?: "text" | "email" | "password";
+  inputType?: "text" | "email" | "password" | "tel" | "number" | "search";
+  name?: string;
+  autocomplete?: string;
+  required?: boolean;
+  htmlFor?: string;
+  rows?: number;
   level?: 1 | 2 | 3;
   style: NodeStyle;
   children: WebNode[];

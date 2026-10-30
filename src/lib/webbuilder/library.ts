@@ -131,6 +131,18 @@ export const WEB_BLOCKS: WebBlockDef[] = [
     },
   },
   {
+    type: "label",
+    label: "Label",
+    codeName: "<label>",
+    category: "forms",
+    description: "A visible name for the field below it.",
+    lesson: {
+      title: "What is a label?",
+      body: "A <label> names a form control. Its for attribute must match the input's id, so clicking the label focuses the field and screen readers announce the right name. Placeholders are examples, not labels.",
+      snippet: '<label for="email">Email address</label>\n<input id="email" type="email" />',
+    },
+  },
+  {
     type: "input",
     label: "Input",
     codeName: "<input>",
@@ -140,6 +152,18 @@ export const WEB_BLOCKS: WebBlockDef[] = [
       title: "What is an input?",
       body: "An <input> collects one piece of information. type='email' brings up the right keyboard on a phone and lets the browser check the address.",
       snippet: '<input type="email" placeholder="Email" />',
+    },
+  },
+  {
+    type: "textarea",
+    label: "Message box",
+    codeName: "<textarea>",
+    category: "forms",
+    description: "A larger multi-line text field.",
+    lesson: {
+      title: "What is a textarea?",
+      body: "A <textarea> is for longer answers, such as a message. Give it a visible label and a name, just like an input.",
+      snippet: '<label for="message">Message</label>\n<textarea id="message" rows="4"></textarea>',
     },
   },
   {

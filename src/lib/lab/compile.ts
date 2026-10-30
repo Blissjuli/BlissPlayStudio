@@ -425,6 +425,45 @@ const WATCHDOG = `
   var timers = 0;
   var intervals = 0;
   var started = Date.now();
+  var CONSOLE_SOURCE = "bliss-lab-console";
+  function formatValue(value) {
+    try {
+      if (typeof value === "string") return value;
+      if (value instanceof Error) return value.name + ": " + value.message;
+      if (typeof value === "undefined") return "undefined";
+      if (typeof value === "function") return "[function " + (value.name || "anonymous") + "]";
+      var json = JSON.stringify(value);
+      if (typeof json === "string") return json;
+    } catch (e) {}
+    try { return String(value); } catch (e) { return "[unprintable value]"; }
+  }
+  function send(level, args) {
+    try {
+      var text = Array.prototype.slice.call(args, 0, 10).map(formatValue).join(" ");
+      if (text.length > 2000) text = text.slice(0, 2000) + "…";
+      parent.postMessage({
+        source: CONSOLE_SOURCE,
+        kind: "console",
+        level: level,
+        text: text,
+        at: Date.now()
+      }, "*");
+    } catch (e) {}
+  }
+  var nativeConsole = {
+    log: console.log.bind(console),
+    info: console.info.bind(console),
+    warn: console.warn.bind(console),
+    error: console.error.bind(console)
+  };
+  ["log", "info", "warn", "error"].forEach(function (level) {
+    console[level] = function () {
+      var args = arguments;
+      try { nativeConsole[level].apply(console, args); } catch (e) {}
+      send(level, args);
+      return undefined;
+    };
+  });
   function showProblem(message) {
     try {
       if (document.getElementById("__bliss_problem")) return;
@@ -438,6 +477,7 @@ const WATCHDOG = `
   }
   function stop(message) {
     try {
+      send("warn", [message]);
       document.documentElement.innerHTML =
         '<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#f7f8fc;color:#1e1e2e;font:600 15px system-ui;padding:24px;text-align:center">' +
         '<div><div style="font-size:32px;margin-bottom:8px">🛑</div>' + String(message).replace(/[<>]/g, "") + '</div></body>';
@@ -462,7 +502,13 @@ const WATCHDOG = `
     }, delay);
   };
   window.addEventListener("error", function (event) {
+    send("error", [event && event.message ? event.message : "A small JavaScript error happened."]);
     showProblem(event && event.message ? event.message : "A small JavaScript error happened.");
+  });
+  window.addEventListener("unhandledrejection", function (event) {
+    var reason = event && event.reason ? event.reason : "A promise failed.";
+    send("error", [reason]);
+    showProblem(reason && reason.message ? reason.message : "A promise failed in the preview.");
   });
   nativeInterval(function () {
     if (Date.now() - started > 12000) stop("Preview stopped after 12 seconds so the page stayed fast. Press Restart to try again.");

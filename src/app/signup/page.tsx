@@ -64,7 +64,7 @@ export default function SignupPage() {
     <div className="min-h-screen grid place-items-center px-4 py-12">
       <div className="w-full max-w-md card grad-border p-8 pop-in">
         <h1 className="text-2xl font-extrabold mb-1">Create your studio 🎨</h1>
-        <p className="text-sm text-fog mb-6">Free forever. Build your first game today.</p>
+        <p className="text-sm text-fog mb-6">Free forever. Build your first page today.</p>
         <form onSubmit={submit} className="space-y-4">
           <div>
             <label className="label block mb-1.5">Display name</label>

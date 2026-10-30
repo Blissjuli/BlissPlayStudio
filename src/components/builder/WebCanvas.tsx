@@ -10,6 +10,11 @@ import { nodeLabel, styleToCss } from "./styles";
 
 export const BLOCK_MIME = "application/x-bliss-block";
 
+function fieldDomId(nodeOrId: WebNode | string): string {
+  const id = typeof nodeOrId === "string" ? nodeOrId : nodeOrId.id;
+  return `wb-field-${id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+}
+
 interface CanvasProps {
   nodes: WebNode[];
   selectedId: string | null;
@@ -143,13 +148,38 @@ function WebNodeView({
           draggable={false}
         />
       );
+    case "label":
+      return (
+        <label {...shared} htmlFor={node.htmlFor ? fieldDomId(node.htmlFor) : undefined}>
+          {node.text}
+        </label>
+      );
     case "input":
       return (
         <input
           {...shared}
+          id={fieldDomId(node)}
+          name={node.name}
           type={node.inputType ?? "text"}
+          autoComplete={node.autocomplete}
           placeholder={node.placeholder ?? ""}
-          aria-label={node.placeholder ?? "Form field"}
+          aria-label={
+            node.name || node.placeholder || "Form field"
+          }
+          required={node.required !== false}
+          readOnly
+        />
+      );
+    case "textarea":
+      return (
+        <textarea
+          {...shared}
+          id={fieldDomId(node)}
+          name={node.name}
+          placeholder={node.placeholder ?? ""}
+          aria-label={node.name || node.placeholder || "Message"}
+          rows={Math.max(2, Math.min(12, node.rows ?? 4))}
+          required={node.required !== false}
           readOnly
         />
       );
@@ -158,6 +188,7 @@ function WebNodeView({
         <label {...shared}>
           <input
             type="checkbox"
+            required={node.required}
             onClick={(event) => {
               event.preventDefault();
               select(event);

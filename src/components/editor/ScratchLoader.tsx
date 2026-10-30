@@ -35,7 +35,7 @@ export default function ScratchLoader() {
       <div className="w-full max-w-3xl px-6 flex flex-col items-center">
         <div className="flex items-center gap-3 mb-8 w-full justify-center">
           <span className="scratch-run-logo">🕹️</span>
-          <span className="text-xl font-black tracking-tight">BlissPlay Studio</span>
+          <span className="text-xl font-black tracking-tight">BlissPlayStudio</span>
         </div>
 
         {/* skeleton editor panels */}

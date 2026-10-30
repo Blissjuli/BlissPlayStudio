@@ -21,10 +21,11 @@ export default function LearnPage() {
     <>
       <SiteHeader />
       <main className="max-w-6xl mx-auto px-5 py-12 min-h-[70vh]">
-        <h1 className="text-4xl font-black tracking-tight slide-up">Learn to code by making games</h1>
+        <h1 className="text-4xl font-black tracking-tight slide-up">Learn to build for the web</h1>
         <p className="text-fog mt-2 mb-8 max-w-2xl slide-up" style={{ animationDelay: "60ms" }}>
-          Short lessons that connect what you drag in the editor to the real
-          HTML, CSS and JavaScript it creates. +30 XP per lesson.
+          Sixteen short lessons take you from your first heading to a published
+          page. Every example uses the same HTML, CSS and JavaScript the Builder
+          writes. +30 XP per lesson.
         </p>
 
         <Link

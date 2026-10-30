@@ -26,8 +26,8 @@ const STEPS = [
     n: "03",
     title: "Publish",
     color: "#65a5ff",
-    text: "Everything you build is yours. Export a standalone site or share a link when you are ready.",
-    points: ["Copy the full source", "Share a real, working page"],
+    text: "Everything you build is yours. Download a standalone HTML file, or save an editable project file you can open later.",
+    points: ["Copy the full source", "Host it anywhere, for free"],
     href: "/dashboard",
     cta: "See my projects",
   },
@@ -54,7 +54,7 @@ const STARTERS = [
   },
   {
     name: "Landing page",
-    level: "Easy",
+    level: "Intermediate",
     time: "20 min",
     text: "A headline, features and a call to action.",
     accent: "#65a5ff",
@@ -63,7 +63,7 @@ const STARTERS = [
   },
   {
     name: "Photo gallery",
-    level: "Easy",
+    level: "Intermediate",
     time: "15 min",
     text: "A responsive grid for your pictures.",
     accent: "#34d399",
@@ -173,7 +173,7 @@ export default function LandingPage() {
               className="mt-4 text-xs text-fog/80 slide-up"
               style={{ animationDelay: "220ms" }}
             >
-              Free forever tier · No credit card · Runs in your browser
+              Free to use · No credit card · Runs in your browser
             </p>
 
             <div

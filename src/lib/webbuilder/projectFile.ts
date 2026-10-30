@@ -39,6 +39,8 @@ const ALLOWED_TYPES: WebNodeType[] = [
   "button",
   "image",
   "input",
+  "textarea",
+  "label",
   "checkbox",
   "link",
   "divider",
@@ -109,6 +111,9 @@ function sanitizeStyle(raw: unknown): NodeStyle {
 
   const grid = boundedNumber(raw.grid, 2, 4);
   if (grid !== undefined) style.grid = grid;
+  if (raw.direction === "row" || raw.direction === "column") {
+    style.direction = raw.direction;
+  }
   if (raw.border === true) style.border = true;
 
   return style;
@@ -163,8 +168,27 @@ function importNode(raw: unknown, depth: number, context: ImportContext): WebNod
   if (alt) node.alt = alt;
   const placeholder = optionalText(raw.placeholder);
   if (placeholder) node.placeholder = placeholder;
+  const name = optionalText(raw.name);
+  if (name) node.name = name.slice(0, 64);
+  if (typeof raw.autocomplete === "string") {
+    const autocomplete = raw.autocomplete.replace(/[^a-zA-Z-]/g, "").slice(0, 48);
+    if (autocomplete) node.autocomplete = autocomplete;
+  }
+  if (typeof raw.required === "boolean") node.required = raw.required;
+  if (typeof raw.htmlFor === "string" && ID_PATTERN.test(raw.htmlFor)) {
+    node.htmlFor = raw.htmlFor;
+  }
+  const rows = boundedNumber(raw.rows, 2, 12);
+  if (rows !== undefined) node.rows = rows;
 
-  if (raw.inputType === "text" || raw.inputType === "email" || raw.inputType === "password") {
+  if (
+    raw.inputType === "text" ||
+    raw.inputType === "email" ||
+    raw.inputType === "password" ||
+    raw.inputType === "tel" ||
+    raw.inputType === "number" ||
+    raw.inputType === "search"
+  ) {
     node.inputType = raw.inputType;
   }
   if (raw.level === 1 || raw.level === 2 || raw.level === 3) {
@@ -205,7 +229,7 @@ export function readProjectFile(text: string, now = Date.now()): WebDoc {
 
   if (wrapped && parsed.version !== WEBSITE_FILE_VERSION) {
     throw new ProjectFileError(
-      "This project file was made by a newer version of BlissPlay Studio."
+      "This project file was made by a newer version of BlissPlayStudio."
     );
   }
 
@@ -283,7 +307,7 @@ export function writeProjectFile(doc: WebDoc, exportedAt = new Date()): string {
     {
       format: WEBSITE_FILE_FORMAT,
       version: WEBSITE_FILE_VERSION,
-      app: "BlissPlay Studio",
+      app: "BlissPlayStudio",
       exportedAt: exportedAt.toISOString(),
       doc,
     },

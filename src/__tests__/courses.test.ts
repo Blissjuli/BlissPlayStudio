@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest";
 import { LESSONS, getLesson, LEVEL_META } from "../lib/courses";
 
 describe("LESSONS", () => {
-  it("has 20 lessons", () => {
-    expect(LESSONS.length).toBe(20);
+  it("has 16 website-development lessons", () => {
+    expect(LESSONS.length).toBe(16);
   });
 
   it("each has a unique id", () => {
@@ -27,9 +27,9 @@ describe("LESSONS", () => {
 
 describe("getLesson", () => {
   it("returns a lesson by id", () => {
-    const l = getLesson("what-is-html");
+    const l = getLesson("html-structure");
     expect(l).toBeDefined();
-    expect(l!.title).toBe("What is HTML?");
+    expect(l!.title).toBe("HTML Structure and Semantic Elements");
   });
 
   it("returns undefined for unknown id", () => {

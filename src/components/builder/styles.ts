@@ -28,10 +28,10 @@ export function styleToCss(style: NodeStyle): CSSProperties {
     css.display = "grid";
     css.gridTemplateColumns = `repeat(${style.grid}, minmax(0, 1fr))`;
     if (style.gap !== undefined) css.gap = `${style.gap}px`;
-  } else if (style.gap !== undefined) {
+  } else if (style.gap !== undefined || style.direction) {
     css.display = "flex";
-    css.flexDirection = "column";
-    css.gap = `${style.gap}px`;
+    css.flexDirection = style.direction ?? "column";
+    if (style.gap !== undefined) css.gap = `${style.gap}px`;
   }
 
   return css;
@@ -50,6 +50,8 @@ export function nodeLabel(type: string): string {
     button: "Button",
     image: "Image",
     input: "Input",
+    textarea: "Message box",
+    label: "Label",
     checkbox: "Checkbox",
     link: "Link",
     divider: "Divider",

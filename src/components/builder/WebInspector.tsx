@@ -6,6 +6,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { buildCode } from "@/lib/webbuilder/code";
 import { getWebBlock } from "@/lib/webbuilder/library";
+import { HtmlParseError, htmlToBlocks } from "@/lib/webbuilder/parseHtml";
 import { useWebBuilder } from "@/lib/webbuilder/store";
 import {
   countNodes,
@@ -168,10 +169,15 @@ export default function WebInspector() {
   const remove = useWebBuilder((state) => state.remove);
   const duplicate = useWebBuilder((state) => state.duplicate);
   const move = useWebBuilder((state) => state.move);
+  const replaceNodes = useWebBuilder((state) => state.replaceNodes);
 
   const [tab, setTab] = useState<Tab>("style");
   const [codeTab, setCodeTab] = useState<CodeTab>("html");
   const [copied, setCopied] = useState(false);
+  const [htmlDraft, setHtmlDraft] = useState("");
+  const [htmlError, setHtmlError] = useState<string | null>(null);
+  const [htmlWarnings, setHtmlWarnings] = useState<string[]>([]);
+  const [htmlApplied, setHtmlApplied] = useState<string | null>(null);
 
   const selected = useMemo(
     () => (doc && selectedId ? pathToNode(doc.nodes, selectedId).at(-1) ?? null : null),
@@ -190,6 +196,18 @@ export default function WebInspector() {
 
   const lesson = selected ? getWebBlock(selected.type) : undefined;
 
+  const formFields = useMemo(() => {
+    const out: WebNode[] = [];
+    const visit = (list: WebNode[]) => {
+      for (const item of list) {
+        if (item.type === "input" || item.type === "textarea") out.push(item);
+        visit(item.children);
+      }
+    };
+    if (doc) visit(doc.nodes);
+    return out;
+  }, [doc]);
+
   const setStyle = (patch: NodeStyle) => {
     if (selected) updateStyle(selected.id, patch);
   };
@@ -202,6 +220,36 @@ export default function WebInspector() {
       window.setTimeout(() => setCopied(false), 1600);
     } catch {
       setCopied(false);
+    }
+  };
+
+  const convertHtml = () => {
+    setHtmlApplied(null);
+    setHtmlWarnings([]);
+    try {
+      const result = htmlToBlocks(htmlDraft);
+      const hasContent = (doc?.nodes.length ?? 0) > 0;
+      if (
+        hasContent &&
+        !window.confirm(
+          "Replace every block on this page with the blocks converted from your HTML? You can undo this with Ctrl/Cmd + Z."
+        )
+      ) {
+        return;
+      }
+      replaceNodes(result.nodes);
+      setHtmlWarnings(result.warnings);
+      setHtmlError(null);
+      setHtmlApplied(
+        `Converted ${countNodes(result.nodes)} block${countNodes(result.nodes) === 1 ? "" : "s"}.`
+      );
+      setHtmlDraft("");
+    } catch (error) {
+      setHtmlError(
+        error instanceof HtmlParseError
+          ? error.message
+          : "That HTML could not be converted. Check that every tag is closed."
+      );
     }
   };
 
@@ -270,7 +318,7 @@ export default function WebInspector() {
             <section className="wb-section">
               <h3 className="wb-section-title">{nodeLabel(selected.type)} content</h3>
 
-              {["heading", "paragraph", "button", "link", "checkbox", "navbar", "footer"].includes(
+              {["heading", "paragraph", "button", "link", "label", "checkbox", "navbar", "footer"].includes(
                 selected.type
               ) && (
                 <Row label={selected.type === "navbar" ? "Brand text" : selected.type === "footer" ? "Footer text" : "Text"}>
@@ -338,9 +386,38 @@ export default function WebInspector() {
                 </>
               )}
 
+              {selected.type === "label" && (
+                <Row
+                  label="Connects to field"
+                  hint="Pick the input this label names. The for/id pair is what makes it a real label."
+                >
+                  <select
+                    className="input"
+                    value={selected.htmlFor ?? ""}
+                    onChange={(event) =>
+                      update(selected.id, { htmlFor: event.target.value || undefined })
+                    }
+                  >
+                    <option value="">Not connected yet</option>
+                    {formFields.map((field) => (
+                      <option key={field.id} value={field.id}>
+                        {field.name || field.placeholder || field.type} ({field.id.slice(-4)})
+                      </option>
+                    ))}
+                  </select>
+                </Row>
+              )}
+
               {selected.type === "input" && (
                 <>
-                  <Row label="Placeholder">
+                  <Row label="Field label" hint="Add a Label block above this field and connect it here.">
+                    <span className="wb-field-hint">
+                      {formFields.some((field) => field.id === selected.id)
+                        ? "Use a Label block, then choose this field in its “Connects to field” menu."
+                        : "Add a Label block above this field."}
+                    </span>
+                  </Row>
+                  <Row label="Placeholder" hint="An example only — it is not a label.">
                     <input
                       className="input"
                       value={selected.placeholder ?? ""}
@@ -353,14 +430,73 @@ export default function WebInspector() {
                       value={selected.inputType ?? "text"}
                       onChange={(event) =>
                         update(selected.id, {
-                          inputType: event.target.value as "text" | "email" | "password",
+                          inputType: event.target.value as WebNode["inputType"],
                         })
                       }
                     >
                       <option value="text">Text</option>
                       <option value="email">Email</option>
                       <option value="password">Password</option>
+                      <option value="tel">Telephone</option>
+                      <option value="number">Number</option>
+                      <option value="search">Search</option>
                     </select>
+                  </Row>
+                  <Row label="Name" hint="The key a server receives, e.g. email.">
+                    <input
+                      className="input"
+                      value={selected.name ?? ""}
+                      onChange={(event) => update(selected.id, { name: event.target.value })}
+                    />
+                  </Row>
+                  <Row label="Autocomplete" hint="Helps password managers, e.g. username, email, current-password.">
+                    <input
+                      className="input"
+                      value={selected.autocomplete ?? ""}
+                      onChange={(event) => update(selected.id, { autocomplete: event.target.value })}
+                    />
+                  </Row>
+                  <Row label="Required">
+                    <input
+                      type="checkbox"
+                      checked={selected.required !== false}
+                      onChange={(event) => update(selected.id, { required: event.target.checked })}
+                    />
+                  </Row>
+                </>
+              )}
+
+              {selected.type === "textarea" && (
+                <>
+                  <Row label="Placeholder" hint="An example only — add a real Label block too.">
+                    <input
+                      className="input"
+                      value={selected.placeholder ?? ""}
+                      onChange={(event) => update(selected.id, { placeholder: event.target.value })}
+                    />
+                  </Row>
+                  <Row label="Name">
+                    <input
+                      className="input"
+                      value={selected.name ?? ""}
+                      onChange={(event) => update(selected.id, { name: event.target.value })}
+                    />
+                  </Row>
+                  <Row label="Visible rows">
+                    <NumberInput
+                      value={selected.rows ?? 4}
+                      min={2}
+                      max={12}
+                      suffix="rows"
+                      onChange={(rows) => update(selected.id, { rows })}
+                    />
+                  </Row>
+                  <Row label="Required">
+                    <input
+                      type="checkbox"
+                      checked={selected.required !== false}
+                      onChange={(event) => update(selected.id, { required: event.target.checked })}
+                    />
                   </Row>
                 </>
               )}
@@ -567,6 +703,70 @@ export default function WebInspector() {
               This is the real code for your page — the preview and the export
               use exactly this output.
             </p>
+
+            <section className="wb-section wb-html-import">
+              <h3 className="wb-section-title">Turn HTML into blocks</h3>
+              <p className="wb-field-hint">
+                Paste a fragment of HTML to convert the supported parts into
+                editable blocks. Headings, paragraphs, links, images, forms and
+                sections work. Unsupported tags are refused rather than skipped,
+                and your pasted code stays here so nothing is lost.
+              </p>
+              <label className="wb-field">
+                <span>HTML to convert</span>
+                <textarea
+                  className="input wb-html-draft"
+                  rows={7}
+                  spellCheck={false}
+                  value={htmlDraft}
+                  onChange={(event) => {
+                    setHtmlDraft(event.target.value);
+                    setHtmlApplied(null);
+                  }}
+                  placeholder={'<h1>Hello</h1>\n<p>A paragraph of text.</p>'}
+                />
+              </label>
+              <div className="wb-actions">
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={convertHtml}
+                  disabled={!htmlDraft.trim()}
+                >
+                  Convert and replace page
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => {
+                    setHtmlDraft("");
+                    setHtmlError(null);
+                    setHtmlWarnings([]);
+                    setHtmlApplied(null);
+                  }}
+                  disabled={!htmlDraft && !htmlError && !htmlApplied}
+                >
+                  Clear
+                </button>
+              </div>
+              {htmlError && (
+                <p className="wb-html-error" role="alert">
+                  {htmlError}
+                </p>
+              )}
+              {htmlApplied && (
+                <p className="wb-html-ok" role="status">
+                  {htmlApplied}
+                </p>
+              )}
+              {htmlWarnings.length > 0 && (
+                <ul className="wb-html-warnings">
+                  {htmlWarnings.map((warning) => (
+                    <li key={warning}>{warning}</li>
+                  ))}
+                </ul>
+              )}
+            </section>
           </div>
         )}
 

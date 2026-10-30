@@ -193,15 +193,19 @@ export default function SettingsPage() {
           </p>
         </section>
 
-        {/* coming soon */}
-        <section className="card p-6 opacity-80">
-          <h2 className="font-extrabold mb-3">Coming soon</h2>
+        {/* honest scope */}
+        <section className="card p-6">
+          <h2 className="font-extrabold mb-3">What this studio does today</h2>
           <ul className="grid sm:grid-cols-2 gap-2 text-sm text-fog">
-            <li>💳 BlissPlay Pro subscriptions</li>
-            <li>🏫 School & classroom licenses</li>
-            <li>🛍️ Creator marketplace payouts</li>
-            <li>🌐 Public game publishing</li>
+            <li>✅ Visual website builder with real HTML, CSS and JavaScript</li>
+            <li>✅ 16 beginner lessons and an in-page Code Lab</li>
+            <li>✅ Export a page as files or save a portable .blissweb project</li>
+            <li>✅ Projects stay in your browser — no paid plan required</li>
           </ul>
+          <p className="text-xs text-fog mt-3 leading-relaxed">
+            There is no subscription, marketplace or classroom tier. If a feature
+            is not in this list, it does not exist yet.
+          </p>
         </section>
       </main>
       <SiteFooter />

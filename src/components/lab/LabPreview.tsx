@@ -14,7 +14,15 @@ import {
 import type { LabCompileResult } from "@/lib/lab/types";
 
 export type CodeTab = "html" | "css" | "js";
-type PreviewTab = "preview" | CodeTab;
+type PreviewTab = "preview" | "console" | CodeTab;
+const CONSOLE_SOURCE = "bliss-lab-console";
+
+interface ConsoleEntry {
+  id: number;
+  level: "log" | "info" | "warn" | "error";
+  text: string;
+  at: number;
+}
 
 interface LabPreviewProps {
   compiled: LabCompileResult;
@@ -27,6 +35,7 @@ interface LabPreviewProps {
 
 const TABS: Array<{ id: PreviewTab; label: string; hint: string }> = [
   { id: "preview", label: "Preview", hint: "See the page running" },
+  { id: "console", label: "Console", hint: "Messages from your code" },
   { id: "html", label: "HTML", hint: "The page structure" },
   { id: "css", label: "CSS", hint: "The styles" },
   { id: "js", label: "JS", hint: "The behaviour" },
@@ -91,6 +100,41 @@ export default function LabPreview({
   const [tab, setTab] = useState<PreviewTab>("preview");
   const [copied, setCopied] = useState(false);
   const [running, setRunning] = useState(true);
+  const [logs, setLogs] = useState<ConsoleEntry[]>([]);
+  const frameRef = useRef<HTMLIFrameElement | null>(null);
+  const logId = useRef(0);
+
+  // Only accept messages that come from this exact preview frame.
+  // The frame has an opaque origin, so we cannot rely on event.origin.
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== frameRef.current?.contentWindow) return;
+      const data = event.data;
+      if (
+        !data ||
+        typeof data !== "object" ||
+        data.source !== CONSOLE_SOURCE ||
+        data.kind !== "console" ||
+        typeof data.text !== "string" ||
+        typeof data.level !== "string" ||
+        !["log", "info", "warn", "error"].includes(data.level)
+      ) {
+        return;
+      }
+      logId.current += 1;
+      setLogs((previous) => [
+        ...previous.slice(-199),
+        {
+          id: logId.current,
+          level: data.level,
+          text: data.text.slice(0, 2000),
+          at: typeof data.at === "number" ? data.at : Date.now(),
+        },
+      ]);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
 
   const html = source?.html ?? compiled.html.text;
   const css = source?.css ?? compiled.css.text;
@@ -108,6 +152,7 @@ export default function LabPreview({
     if (!running) return;
     const timer = setTimeout(() => {
       setSrcDoc(doc);
+      setLogs([]);
       setFrameKey((key) => key + 1);
     }, 420);
     return () => clearTimeout(timer);
@@ -144,6 +189,7 @@ export default function LabPreview({
   const stop = () => {
     setRunning(false);
     setSrcDoc(buildStoppedDocument());
+    setLogs([]);
     setFrameKey((key) => key + 1);
     onNotify("Preview stopped. Press Restart to run it again.");
   };
@@ -151,6 +197,7 @@ export default function LabPreview({
   const restart = () => {
     setRunning(true);
     setSrcDoc(doc);
+    setLogs([]);
     setFrameKey((key) => key + 1);
     onNotify("Preview restarted.");
   };
@@ -161,7 +208,9 @@ export default function LabPreview({
       ? compiled.blockLines[highlight.blockId]?.[tab] ?? []
       : [];
 
-  const visibleTabs = codeMode ? TABS.slice(0, 1) : TABS;
+  const visibleTabs = codeMode
+    ? TABS.filter((item) => item.id === "preview" || item.id === "console")
+    : TABS;
 
   return (
     <section className="lab-preview" aria-label="Preview and generated code">
@@ -219,6 +268,7 @@ export default function LabPreview({
         >
           <iframe
             key={frameKey}
+            ref={frameRef}
             className="lab-frame"
             title="Your page preview"
             srcDoc={srcDoc}
@@ -232,6 +282,50 @@ export default function LabPreview({
               <span className="lab-frame-stopped">Preview stopped</span>
             )}
           </div>
+        </div>
+      ) : tab === "console" ? (
+        <div
+          className="lab-console"
+          id="lab-panel-console"
+          role="tabpanel"
+          aria-labelledby="lab-tab-console"
+        >
+          <div className="lab-console-head">
+            <span>
+              {logs.length === 0
+                ? "Messages from your code will appear here."
+                : `${logs.length} message${logs.length === 1 ? "" : "s"}`}
+            </span>
+            <button
+              type="button"
+              className="lab-console-clear"
+              onClick={() => setLogs([])}
+              disabled={logs.length === 0}
+            >
+              Clear console
+            </button>
+          </div>
+          {logs.length === 0 ? (
+            <div className="lab-console-empty">
+              <p>Nothing logged yet.</p>
+              <span>
+                Add a “Log a message” block, or call <code>console.log(&quot;Hello!&quot;)</code>,
+                then run the preview.
+              </span>
+            </div>
+          ) : (
+            <ol className="lab-console-list" role="log" aria-live="polite" aria-label="Console output">
+              {logs.map((entry) => (
+                <li key={entry.id} className={`lab-console-line is-${entry.level}`}>
+                  <span className="lab-console-time" aria-hidden>
+                    {new Date(entry.at).toTimeString().slice(0, 8)}
+                  </span>
+                  <span className="lab-console-level">{entry.level}</span>
+                  <span className="lab-console-text">{entry.text || "(empty message)"}</span>
+                </li>
+              ))}
+            </ol>
+          )}
         </div>
       ) : (
         <div

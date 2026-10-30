@@ -16,7 +16,6 @@ import {
   saveLocalProject,
   type ProjectIndexEntry,
 } from "@/lib/projects";
-import { getTemplate, TEMPLATES } from "@/lib/templates";
 import { createProjectDoc } from "@/lib/defaults";
 import type { ProjectDoc } from "@/lib/types";
 import { buildCode } from "@/lib/webbuilder/code";
@@ -50,7 +49,6 @@ export default function DashboardPage() {
   const progress = useProgress();
   const [projects, setProjects] = useState<ProjectIndexEntry[]>([]);
   const [webProjects, setWebProjects] = useState<ProjectSummary[]>([]);
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [renaming, setRenaming] = useState<ProjectIndexEntry | null>(null);
   const [renameVal, setRenameVal] = useState("");
   const [fileBusy, setFileBusy] = useState(false);
@@ -107,15 +105,6 @@ export default function DashboardPage() {
     [progress.lessonsDone]
   );
 
-  const createFromTemplate = (templateId: string) => {
-    const tpl = TEMPLATES.find((t) => t.id === templateId) ?? TEMPLATES[0];
-    const doc: ProjectDoc = tpl.build();
-    doc.project.name = tpl.id === "blank" ? "My New Game" : tpl.name;
-    saveLocalProject(doc);
-    useProgress.getState().record("gamesCreated");
-    router.push(`/editor/${doc.project.id}`);
-  };
-
   const doDuplicate = (entry: ProjectIndexEntry) => {
     const src = loadLocalProject(entry.id);
     if (!src) return;
@@ -155,9 +144,9 @@ export default function DashboardPage() {
         <div className="flex flex-wrap items-end justify-between gap-4 mb-8 slide-up">
           <div>
             <h1 className="text-3xl font-black tracking-tight">
-              Welcome to BlissPlay Studio {user ? `👋` : "👋"}
+              Welcome to BlissPlayStudio {user ? `👋` : "👋"}
             </h1>
-            <p className="text-fog mt-1.5">
+            <p className="text-fog mt-2">
               {user ? `Good to see you, ${user.displayName}. ` : ""}
               Build a real page, then read the code behind it.
             </p>
@@ -166,9 +155,6 @@ export default function DashboardPage() {
             <Link href="/dashboard/new" className="btn btn-primary px-6 py-3 text-base">
               + New page
             </Link>
-            <button className="btn btn-ghost px-4 py-3 text-base" onClick={() => setPickerOpen(true)}>
-              + New game
-            </button>
             <button
               className="btn btn-ghost px-4 py-3 text-base"
               onClick={() => fileRef.current?.click()}
@@ -252,45 +238,44 @@ export default function DashboardPage() {
               </div>
             )}
 
-            <h2 className="label pt-3">My games</h2>
-            {projects.length === 0 ? (
-              <div className="card p-10 text-center">
-                <div className="text-5xl mb-4">🕹️</div>
-                <h3 className="font-bold text-lg mb-2">No games yet — let's fix that!</h3>
-                <p className="text-sm text-fog mb-5">Pick a template or start from a blank stage.</p>
-                <button className="btn btn-primary" onClick={() => setPickerOpen(true)}>
-                  Create your first game
-                </button>
-              </div>
-            ) : (
-              <div className="grid sm:grid-cols-2 gap-4">
-                {projects.map((p) => (
-                  <div key={p.id} className="card card-hover p-4">
-                    <Link href={`/editor/${p.id}`} className="block">
-                      <ProjectPreview id={p.id} name={p.name} />
-                      <h3 className="font-bold truncate mt-3">{p.name}</h3>
-                      <p className="text-xs text-fog mt-0.5">
-                        {p.objectCount} objects · edited{" "}
-                        {new Date(p.updatedAt).toLocaleDateString()}
-                      </p>
-                    </Link>
-                    <div className="flex gap-1.5 mt-3">
-                      <Link href={`/editor/${p.id}`} className="btn btn-ghost btn-sm flex-1">
-                        Open
+            {projects.length > 0 && (
+              <details className="card p-4 mt-3">
+                <summary className="cursor-pointer font-bold text-sm">
+                  Older game projects ({projects.length})
+                </summary>
+                <p className="text-xs text-fog mt-2 mb-3">
+                  These are saved from the earlier game-building lessons. They
+                  still open in the old editor, but new projects are websites.
+                </p>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  {projects.map((p) => (
+                    <div key={p.id} className="card card-hover p-4">
+                      <Link href={`/editor/${p.id}`} className="block">
+                        <ProjectPreview id={p.id} name={p.name} />
+                        <h3 className="font-bold truncate mt-3">{p.name}</h3>
+                        <p className="text-xs text-fog mt-0.5">
+                          {p.objectCount} objects · edited{" "}
+                          {new Date(p.updatedAt).toLocaleDateString()}
+                        </p>
                       </Link>
-                      <button className="btn btn-ghost btn-sm" title="Rename" onClick={() => { setRenaming(p); setRenameVal(p.name); }}>
-                        ✏️
-                      </button>
-                      <button className="btn btn-ghost btn-sm" title="Duplicate" onClick={() => doDuplicate(p)}>
-                        ⧉
-                      </button>
-                      <button className="btn btn-danger btn-sm" title="Delete" onClick={() => doDelete(p)}>
-                        🗑
-                      </button>
+                      <div className="flex gap-1.5 mt-3">
+                        <Link href={`/editor/${p.id}`} className="btn btn-ghost btn-sm flex-1">
+                          Open
+                        </Link>
+                        <button className="btn btn-ghost btn-sm" title="Rename" onClick={() => { setRenaming(p); setRenameVal(p.name); }}>
+                          ✏️
+                        </button>
+                        <button className="btn btn-ghost btn-sm" title="Duplicate" onClick={() => doDuplicate(p)}>
+                          ⧉
+                        </button>
+                        <button className="btn btn-danger btn-sm" title="Delete" onClick={() => doDelete(p)}>
+                          🗑
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              </details>
             )}
           </section>
 
@@ -330,20 +315,17 @@ export default function DashboardPage() {
               )}
             </div>
 
-            {/* weekly challenge teaser */}
+            {/* next build */}
             <div className="card grad-border p-5">
-              <span className="chip chip-pro mb-3">Weekly challenge</span>
-              <h3 className="font-bold">🚀 Space Shooter Challenge</h3>
+              <span className="chip mb-3">Next step</span>
+              <h3 className="font-bold">🧪 Open Code Lab</h3>
               <p className="text-sm text-fog mt-1.5 mb-3">
-                Build a game with a player, falling enemies, collision and score.
+                Drag code blocks, run them safely and read the console without
+                leaving the page.
               </p>
-              <div className="flex items-center justify-between text-xs text-fog mb-3">
-                <span>Reward</span>
-                <span className="font-bold text-amber">+500 XP</span>
-              </div>
-              <button className="btn btn-primary btn-sm w-full" onClick={() => createFromTemplate("falling-stars")}>
-                Accept challenge
-              </button>
+              <Link href="/lab" className="btn btn-primary btn-sm w-full">
+                Open Code Lab
+              </Link>
             </div>
 
             {/* badges */}
@@ -372,32 +354,6 @@ export default function DashboardPage() {
         </div>
       </main>
 
-      {/* template picker */}
-      <Modal open={pickerOpen} onClose={() => setPickerOpen(false)} title="Choose a starting point" wide>
-        <div className="grid sm:grid-cols-2 gap-4">
-          {TEMPLATES.map((t) => (
-            <button
-              key={t.id}
-              className="card card-hover p-4 text-left"
-              onClick={() => {
-                setPickerOpen(false);
-                createFromTemplate(t.id);
-              }}
-            >
-              <TemplatePreviewWrapper id={t.id} />
-              <div className="mt-3 flex items-center gap-2">
-                <span className="text-xl">{t.emoji}</span>
-                <h4 className="font-bold">{t.name}</h4>
-              </div>              <p className="text-xs text-fog mt-1 leading-relaxed">{t.desc}</p>
-              <div className="flex gap-1.5 mt-2.5 flex-wrap">
-                <span className="chip">{t.difficulty}</span>
-                <span className="chip">~{t.minutes} min</span>
-              </div>
-            </button>
-          ))}
-        </div>
-      </Modal>
-
       {/* rename modal */}
       <Modal open={!!renaming} onClose={() => setRenaming(null)} title="Rename project">
         <input
@@ -416,12 +372,6 @@ export default function DashboardPage() {
       <SiteFooter />
     </>
   );
-}
-
-/** Lazily builds the template doc for its preview thumbnail. */
-function TemplatePreviewWrapper({ id }: { id: string }) {
-  const doc = useMemo(() => getTemplate(id)?.build(), [id]);
-  return doc ? <CinematicPreview doc={doc} height={120} /> : null;
 }
 
 /** Renders a live preview for one of the user's saved projects. */

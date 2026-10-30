@@ -11,7 +11,7 @@ export function Logo({ size = 30 }: { size?: number }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/logo.svg" alt="" width={size} height={size} className="rounded-lg" />
       <span className="font-extrabold tracking-tight text-[17px]">
-        BlissPlay <span className="grad-text">Studio</span>
+        BlissPlay<span className="grad-text">Studio</span>
       </span>
     </span>
   );

@@ -32,10 +32,21 @@ export default function NewProjectPicker() {
 
   // Build each template once, after mount, so server and client markup match.
   useEffect(() => {
-    const built = WEB_TEMPLATES.map((template: WebTemplate) => ({
-      template,
-      code: buildCode(template.build()).full,
-    }));
+    const built = WEB_TEMPLATES.map((template: WebTemplate) => {
+      const code = buildCode(template.build());
+      // Thumbnails are static: show the real markup and CSS but leave out
+      // the form script, so the sandboxed frame has nothing to block.
+      const preview = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>${code.css}</style>
+</head>
+<body>${code.html}</body>
+</html>`;
+      return { template, code: preview };
+    });
     setPreviews(built);
     setSaved(listWebDocs());
 
@@ -147,7 +158,7 @@ export default function NewProjectPicker() {
             <article
               key={template.id}
               data-template={template.id}
-              className={`card card-hover overflow-hidden flex flex-col${
+              className={`card card-hover picker-card overflow-hidden flex flex-col${
                 picked === template.id ? " is-picked" : ""
               }`}
             >
@@ -155,7 +166,8 @@ export default function NewProjectPicker() {
                 <iframe
                   title=""
                   srcDoc={code}
-                  sandbox="allow-scripts"
+                  sandbox=""
+                  scrolling="no"
                   tabIndex={-1}
                   loading="lazy"
                 />
@@ -195,13 +207,28 @@ export default function NewProjectPicker() {
           </div>
         )}
 
-        <p className="text-xs text-fog mt-8">
-          Looking for the game builder? Open{" "}
-          <Link href="/dashboard" className="underline underline-offset-2">
-            My projects
-          </Link>{" "}
-          and choose “Create new game”. Projects are saved in this browser as
-          you work.
+        <div className="card p-5 mt-8 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="font-bold">Ready to build something for the web?</h2>
+            <p className="text-sm text-fog mt-1">
+              Start with a template above, begin from a blank page, or open a
+              project file you saved earlier.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => open()}>
+              Start from scratch
+            </button>
+            <Link href="/dashboard" className="btn btn-ghost btn-sm">
+              Open an existing project
+            </Link>
+          </div>
+        </div>
+
+        <p className="text-xs text-fog mt-5">
+          Projects save in this browser as you work. Use the File menu in the
+          builder to save a portable <code>.blissweb</code> copy you can open on
+          another computer.
         </p>
       </main>
       <SiteFooter />

@@ -1,5 +1,5 @@
-// Learning content — short, real lessons that connect game building
-// to the actual HTML/CSS/JS the editor generates.
+// Website-development curriculum. Every lesson connects a beginner
+// idea to the same HTML, CSS and JavaScript the Builder generates.
 
 export type LessonLevel = "beginner" | "intermediate" | "advanced";
 
@@ -12,9 +12,16 @@ export interface QuizQuestion {
 
 export interface LessonSection {
   heading?: string;
-  body?: string; // supports `inline code`
+  body?: string; // supports **bold** and `inline code`
   code?: { lang: string; src: string };
   list?: string[];
+}
+
+export interface LessonPreview {
+  html: string;
+  css?: string;
+  js?: string;
+  note?: string;
 }
 
 export interface Lesson {
@@ -23,7 +30,10 @@ export interface Lesson {
   title: string;
   minutes: number;
   summary: string;
-  note: string; // friendly "remember this" study note shown before the quiz
+  note: string;
+  challenge: string;
+  hint?: string;
+  preview?: LessonPreview;
   sections: LessonSection[];
   quiz: QuizQuestion[];
 }
@@ -31,624 +41,678 @@ export interface Lesson {
 export const LESSONS: Lesson[] = [
   // ── BEGINNER ─────────────────────────────────────────────────
   {
-    id: "what-is-html",
+    id: "html-structure",
     level: "beginner",
-    title: "What is HTML?",
-    minutes: 5,
-    summary: "HTML is the skeleton of every website and every game object you drag onto the stage.",
-    note: "Think of HTML as the skeleton of your game. Every object (Player, Platform, Coin) you drag on the stage becomes a real `<div>` box. The `id` is that box's unique name tag, and `class` groups boxes that share a style. HTML alone only says WHAT exists — it doesn't move or color anything.",
+    title: "HTML Structure and Semantic Elements",
+    minutes: 6,
+    summary: "Every page starts with a document skeleton. Learn what belongs in head and body.",
+    note: "Remember: `<!doctype html>` tells the browser this is modern HTML. The `<head>` holds information *about* the page (its title, character set and styles). The `<body>` holds everything people actually see. Semantic elements such as `<header>`, `<main>`, `<section>` and `<footer>` describe the job of each area, which helps screen readers and search engines.",
+    challenge:
+      "Open a blank page in the Builder. Change the H1 to your name, add a paragraph about yourself and a footer line.",
+    hint: "Use the Text blocks in the left palette. Select a block on the canvas to edit its words.",
+    preview: {
+      html: `<header><strong>My Studio</strong></header>
+<main>
+  <h1>Hello, world!</h1>
+  <p>This is a real page with a heading and a paragraph.</p>
+</main>
+<footer>A small footer lives here.</footer>`,
+      css: `header,main,footer{padding:18px}header{border-bottom:1px solid #d8dbea}footer{border-top:1px solid #d8dbea;color:#5b6070}h1{margin:0 0 8px}p{margin:0}`,
+      note: "A header, main area and footer — the basic shape of almost every page.",
+    },
     sections: [
       {
-        body: "Every time you drag a **Player** or a **Platform** onto the Game Stage, BlissPlay writes real HTML for you. HTML describes *what things are*.",
+        body: "HTML is the structure of a page. It tells the browser **what each piece of content is**, not how it looks.",
       },
       {
         code: {
           lang: "html",
-          src: `<div id="player" class="bp-obj"></div>\n<div id="enemy" class="bp-obj"></div>`,
+          src: `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>My first page</title>
+  </head>
+  <body>
+    <header>My Studio</header>
+    <main>
+      <h1>Hello, world!</h1>
+      <p>This is my first paragraph.</p>
+    </main>
+    <footer>© 2026 Me</footer>
+  </body>
+</html>`,
         },
       },
       {
-        body: "A `<div>` is a box. The `id` is its unique name — like giving your character a name tag so JavaScript can find it later.",
+        heading: "Why “semantic” matters",
+        body: "A `<div>` is a generic box. A `<main>` says “this is the main content”. Using the right element helps screen readers, search engines and the next person reading your code.",
       },
       {
         list: [
-          "`<div>` — a box / object",
-          "`id=\"player\"` — unique name",
-          "`class=\"bp-obj\"` — shared group name",
+          "`<header>` — the top area, often a logo and navigation",
+          "`<main>` — the one main part of the page",
+          "`<section>` — a themed group of content",
+          "`<footer>` — closing information at the bottom",
         ],
       },
     ],
     quiz: [
       {
-        q: "What does HTML describe in your game?",
-        options: ["How fast objects move", "What objects exist on the page", "The score of the game"],
+        q: "Which part of the document holds the content people see?",
+        options: ["The <head>", "The <body>", "The <title>"],
         answer: 1,
-        explain: "HTML is the structure — the 'what'. CSS styles it, JavaScript animates it.",
+        explain: "The body holds visible content. The head holds information about the page.",
       },
       {
-        q: "What is the `id` attribute on a `<div>` for?",
+        q: "Why use <main> instead of a plain <div>?",
         options: [
-          "It gives the box a unique name so JavaScript can find it",
-          "It sets the box's color",
-          "It makes the box move",
+          "It describes the main content for browsers and assistive technology",
+          "It makes the text bigger",
+          "It loads faster",
         ],
         answer: 0,
-        explain: "An `id` is a unique name tag. Code uses it to grab that specific element — like calling your character by name.",
-      },
-      {
-        q: "If a `class` groups boxes, which is the shared group name in `<div id=\"player\" class=\"bp-obj\">`?",
-        options: ["player", "bp-obj", "div"],
-        answer: 1,
-        explain: "`bp-obj` is the class — it says 'this is one of the game objects'. `player` is the unique id.",
+        explain: "Semantic elements explain the purpose of a region, not just its appearance.",
       },
     ],
   },
   {
-    id: "what-is-css",
+    id: "headings-paragraphs-links",
     level: "beginner",
-    title: "What is CSS?",
+    title: "Headings, Paragraphs and Links",
     minutes: 6,
-    summary: "CSS is the skin of your game: colors, sizes, shadows and animations.",
-    note: "Remember: HTML builds the boxes, CSS dresses them up. A CSS rule looks like `#player { background: #22d3ee; }` — the `#player` part picks which element to style, and inside the `{}` are the properties. `background` sets color, `left`/`top` place the box in pixels, `width`/`height` set its size.",
+    summary: "Give a page a clear outline and connect it to other pages with real links.",
+    note: "Remember: use one `<h1>` per page, then `<h2>` for main sections and `<h3>` inside them. Do not skip levels just to make text smaller — use CSS for size. A link is an `<a>` element and its destination lives in the `href` attribute. Link text should make sense on its own, so “read the guide” is better than “click here”.",
+    challenge:
+      "Build a page with one H1, two H2 sections, a paragraph under each, and a link to https://developer.mozilla.org.",
+    hint: "The heading level dropdown appears in the Style tab when a heading is selected.",
+    preview: {
+      html: `<h1>Learning the web</h1>
+<h2>Start with structure</h2>
+<p>Headings create an outline that everyone can follow.</p>
+<h2>Then add links</h2>
+<p>Read the <a href="https://developer.mozilla.org">MDN web docs</a> to go deeper.</p>`,
+      css: `h1{font-size:28px;margin:0 0 12px}h2{font-size:19px;margin:16px 0 6px}p{margin:0 0 8px}a{color:#3b4fd8}`,
+      note: "The heading outline is visible even without styles.",
+    },
     sections: [
       {
-        body: "When you change your player's color to blue, BlissPlay generates a CSS rule. CSS controls how things *look*.",
+        body: "Headings are the table of contents of your page. Paragraphs hold the reading text. Links move people to another page, file or email address.",
       },
       {
         code: {
-          lang: "css",
-          src: `#player {\n  left: 100px;\n  top: 200px;\n  width: 48px;\n  height: 48px;\n  background: #22d3ee; /* your blue! */\n}`,
+          lang: "html",
+          src: `<h1>Learning the web</h1>
+<h2>Start with structure</h2>
+<p>Headings create an outline that everyone can follow.</p>
+
+<h2>Then add links</h2>
+<p>Read the <a href="https://developer.mozilla.org">MDN web docs</a>.</p>`,
         },
       },
       {
-        body: "Each line is a **property**. `background` sets the color. `left` and `top` place the box on the stage using pixels (px).",
+        list: [
+          "`<h1>` — the page title (use one)",
+          "`<h2>` and `<h3>` — section and sub-section titles",
+          "`<p>` — a paragraph of text",
+          "`<a href=\"…\">` — a link to another destination",
+        ],
+      },
+      {
+        body: "Good link text describes the destination. Screen-reader users often jump from link to link, so “Read the MDN guide” is much more useful than “Click here”.",
       },
     ],
     quiz: [
       {
-        q: "Which CSS property sets an object's color?",
-        options: ["color-name", "background", "paint"],
-        answer: 1,
-      },
-      {
-        q: "In `#player { left: 100px; top: 200px; }`, what do `left` and `top` do?",
-        options: [
-          "Set the box's size",
-          "Place the box at that position in pixels",
-          "Set the text inside the box",
-        ],
-        answer: 1,
-        explain: "`left` and `top` are coordinates in pixels (px). They position the box on the stage.",
-      },
-      {
-        q: "What does the `#` in `#player` mean in CSS?",
-        options: [
-          "It targets an element by its unique id",
-          "It targets every element by class",
-          "It's a comment",
-        ],
+        q: "How many <h1> elements should a normal page have?",
+        options: ["One", "As many as you like", "None"],
         answer: 0,
-        explain: "`#` selects by id. A `.` (like `.bp-obj`) selects by class, and `#` selects the one element with that id.",
+        explain: "One H1 names the page. Everything else is a sub-heading.",
+      },
+      {
+        q: "Which attribute holds a link's destination?",
+        options: ["src", "href", "alt"],
+        answer: 1,
+        explain: "`href` is the hyperlink reference. `src` is for images and scripts.",
       },
     ],
   },
   {
-    id: "what-is-js",
+    id: "images-alt",
     level: "beginner",
-    title: "What is JavaScript?",
+    title: "Images and Alternative Text",
+    minutes: 6,
+    summary: "Add pictures that load reliably and make sense to everyone.",
+    note: "Remember: `<img>` needs `src` (the image address) and `alt` (a short description). Alt text is read aloud by screen readers and shown when an image fails to load. If a picture is purely decorative, use an empty `alt=\"\"` so it is skipped. Never put important words only inside an image.",
+    challenge:
+      "Add an image block to your page. Write alt text that describes what the picture shows in one short sentence.",
+    hint: "The Image block has an Alt text field in the Style tab. Use a full https:// image address.",
+    preview: {
+      html: `<h1>My cat, Pepper</h1>
+<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMjAiIGhlaWdodD0iMTgwIj48cmVjdCB3aWR0aD0iMzIwIiBoZWlnaHQ9IjE4MCIgZmlsbD0iI2ZmYWM0NSIvPjxjaXJjbGUgY3g9IjE2MCIgY3k9IjkwIiByPSI0MCIgZmlsbD0iIzEwMGQxZSIvPjwvc3ZnPg==" alt="A simple orange drawing of a cat's face" />
+<p>Pepper sleeps for roughly eighteen hours a day.</p>`,
+      css: `img{display:block;max-width:100%;border-radius:12px;margin:10px 0}p{margin:0}`,
+      note: "The alt text describes the picture without needing to see it.",
+    },
+    sections: [
+      {
+        body: "An image is not part of the text flow, so the browser needs two pieces of information: where the picture is, and what it means.",
+      },
+      {
+        code: {
+          lang: "html",
+          src: `<img
+  src="https://example.com/pepper.jpg"
+  alt="Pepper the cat asleep on a blue cushion"
+/>`,
+        },
+      },
+      {
+        list: [
+          "`src` — the image address (https:// or a local file)",
+          "`alt` — a short description of the image",
+          "`alt=\"\"` — marks a decorative image that can be skipped",
+          "`width` and `height` — optional, but they stop the page jumping while images load",
+        ],
+      },
+      {
+        body: "If the internet is slow or the file is missing, the alt text is what people see. It is also what a screen reader announces.",
+      },
+    ],
+    quiz: [
+      {
+        q: "What is alt text for?",
+        options: [
+          "Describing an image for people who cannot see it",
+          "Making the image load faster",
+          "Choosing the image colour",
+        ],
+        answer: 0,
+      },
+      {
+        q: "A decorative background pattern should have…",
+        options: ["A long description", "alt=\"\"", "No src"],
+        answer: 1,
+        explain: "An empty alt tells assistive technology to skip a purely decorative image.",
+      },
+    ],
+  },
+  {
+    id: "forms-labels",
+    level: "beginner",
+    title: "Forms and Real HTML Labels",
     minutes: 7,
-    summary: "JavaScript makes games playable: movement, collisions, score — all logic lives here.",
-    note: "Remember the trio: HTML makes the boxes, CSS styles them, and JavaScript is the brain that makes them move and react. Your visual «When → Do» blocks rewrite themselves into real JS like `holdKey(\"right\", function (dt) { player.vx = 220; })`. A *function* is a recipe of steps that runs when called.",
+    summary: "Connect every input to a visible label so forms work for everyone.",
+    note: "Remember: a `<label>` is not decoration. Its `for` attribute must match the input's `id`. Clicking the label then focuses the field, and screen readers announce the label name. Placeholders are examples, not labels — they disappear as soon as someone types.",
+    challenge:
+      "Open the Login Page template. Select each field and make sure its label is visible above the input, not only inside the placeholder.",
+    hint: "The Login Page, Sign-up Form and Contact Form templates already use real labels — study them, then build your own.",
+    preview: {
+      html: `<form>
+  <label for="demo-email">Email address</label>
+  <input id="demo-email" name="email" type="email" autocomplete="username" placeholder="you@example.com" required />
+  <label for="demo-name">Your name</label>
+  <input id="demo-name" name="name" type="text" autocomplete="name" required />
+  <button type="submit">Continue</button>
+</form>`,
+      css: `form{display:flex;flex-direction:column;gap:8px;max-width:340px}label{font-weight:600;font-size:14px}input{padding:9px 11px;border:1px solid #b9bed2;border-radius:8px;font:inherit}button{margin-top:6px;padding:10px;border:0;border-radius:8px;background:#3b4fd8;color:#fff;font:inherit;font-weight:600}`,
+      note: "Every field has a label. The placeholder only shows an example.",
+    },
     sections: [
       {
-        body: "HTML is the skeleton, CSS is the skin… **JavaScript is the brain**. When you add «When Arrow Right Pressed → Move Player», BlissPlay writes:",
+        body: "A form collects information. Each field needs a **label** that is always visible — not just a placeholder that vanishes when someone types.",
       },
       {
         code: {
-          lang: "js",
-          src: `holdKey("right", function (dt) {\n  player.vx = 220; // px per second\n});`,
+          lang: "html",
+          src: `<label for="login-email">Email address</label>
+<input
+  id="login-email"
+  name="email"
+  type="email"
+  autocomplete="username"
+  required
+/>
+
+<label for="login-password">Password</label>
+<input
+  id="login-password"
+  name="password"
+  type="password"
+  autocomplete="current-password"
+  required
+/>`,
         },
       },
       {
-        body: "A **function** is a recipe of steps. This one runs while the right arrow is held down, setting the player's horizontal speed (`vx`) to 220 pixels per second.",
+        list: [
+          "`for=\"login-email\"` — matches the input's `id`",
+          "`name` — the key sent to a server",
+          "`type` — email, password, text and more",
+          "`autocomplete` — helps password managers fill the right field",
+          "`required` — the browser refuses an empty submit",
+        ],
+      },
+      {
+        heading: "Be honest about what a form does",
+        body: "A form on a static page only checks the input in the browser. It does **not** create an account or send email by itself. A real sign-in needs a backend you control, and you should never store real passwords in browser storage.",
       },
     ],
     quiz: [
       {
-        q: "In BlissPlay's generated engine, what does `vx` mean?",
-        options: ["Vertical speed", "Horizontal speed", "The player's name"],
-        answer: 1,
+        q: "What must a label's `for` attribute match?",
+        options: ["The input's id", "The input's placeholder", "The form's name"],
+        answer: 0,
+        explain: "The for/id pair is what connects a label to its field.",
       },
       {
-        q: "What is a function in JavaScript?",
+        q: "Why are placeholders not enough as labels?",
         options: [
-          "A recipe of steps that runs when something calls it",
-          "A style applied to a box",
-          "A type of HTML element",
+          "They disappear once the person starts typing",
+          "They are always too long",
+          "Browsers cannot display them",
         ],
         answer: 0,
-        explain: "A function is a reusable recipe. `function (dt) { ... }` runs the steps inside its curly braces when triggered.",
-      },
-      {
-        q: "Which of these tasks needs JavaScript?",
-        options: [
-          "Turning a sprite's color blue",
-          "Making the player slide right when you hold the arrow key",
-          "Creating a `<div>` box",
-        ],
-        answer: 1,
-        explain: "Color is CSS, the `<div>` is HTML, but *reaction over time* — like sliding while a key is held — is logic, which needs JavaScript.",
+        explain: "A visible label stays put and is announced reliably.",
       },
     ],
   },
   {
-    id: "objects-events",
+    id: "buttons-input-types",
     level: "beginner",
-    title: "Objects & Events",
-    minutes: 8,
-    summary: "Games listen. Events say WHEN something happens — rules say WHAT to do about it.",
-    note: "Remember the pattern: **When → Do**. The **event** is the \"when\" (a key press, a click, two things touching). The **rule** pairs that event with **actions** (the \"do\"). Almost every interactive program — a game, your phone's keyboard, a website — works this way: listen for an event, then react.",
+    title: "Buttons and Input Types",
+    minutes: 6,
+    summary: "Pick the right control and the right input type for the job.",
+    note: "Remember: a `<button>` performs an action; an `<a>` goes somewhere. Always set `type=\"button\"` on a button that is not submitting a form, otherwise it may submit by accident. Input types matter: `email` checks the address shape and shows an email keyboard on phones, `password` hides the characters, `number` shows a numeric keypad.",
+    challenge:
+      "Make a small form with a text field, an email field, a password field and two buttons — one that submits and one that does not.",
+    hint: "Use the Button and Input blocks. The Input block's field type dropdown is in the Style tab.",
+    preview: {
+      html: `<form>
+  <label for="t-email">Email</label>
+  <input id="t-email" type="email" placeholder="you@example.com" required />
+  <div class="row">
+    <button type="submit">Send</button>
+    <button type="button" class="ghost">Cancel</button>
+  </div>
+</form>`,
+      css: `form{display:flex;flex-direction:column;gap:9px;max-width:340px}label{font-weight:600;font-size:14px}input{padding:9px 11px;border:1px solid #b9bed2;border-radius:8px;font:inherit}.row{display:flex;gap:8px}button{padding:9px 16px;border:0;border-radius:8px;background:#3b4fd8;color:#fff;font:inherit;font-weight:600}.ghost{background:#eef0f8;color:#262b3a}`,
+      note: "The email field brings up the right keyboard and checks the address.",
+    },
     sections: [
       {
-        body: "An **event** is something that happens: a key press, a click, two objects touching. A **rule** connects an event to actions.",
+        body: "Buttons and links look similar but do different jobs. A **link** navigates. A **button** acts — submit, save, open a menu.",
       },
       {
+        code: {
+          lang: "html",
+          src: `<button type="submit">Send message</button>
+<button type="button">Cancel</button>
+<a href="/learn">Read the lessons</a>`,
+        },
+      },
+      {
+        heading: "Useful input types",
         list: [
-          "**Event:** When Space is pressed",
-          "**Action:** Jump with power 520",
-          "**Event:** When Player touches Enemy",
-          "**Action:** Decrease health by 1",
+          "`type=\"text\"` — a single line of plain text",
+          "`type=\"email\"` — checks the address shape and shows an email keyboard",
+          "`type=\"password\"` — hides what is typed",
+          "`type=\"number\"` — numeric keypad and number validation",
+          "`type=\"checkbox\"` — a yes/no choice",
         ],
       },
       {
-        body: "This pattern — *listen for event, then react* — is how ALL interactive software works, from Minecraft to Netflix.",
+        body: "Choosing the right type is free accessibility: phones show a useful keyboard and the browser can catch simple mistakes before anything is sent.",
       },
     ],
     quiz: [
       {
-        q: "\"When the player touches a coin\" is an example of…",
-        options: ["A style", "An event", "A color"],
+        q: "Which element should navigate to another page?",
+        options: ["<button>", "<a href=\"…\">", "<input>"],
         answer: 1,
+        explain: "Links navigate. Buttons act on the current page.",
       },
       {
-        q: "In the rule «When Space is pressed → Jump», which part is the action?",
-        options: ["When Space is pressed", "Jump", "The player sprite"],
-        answer: 1,
-        explain: "\"Jump\" is the action (the Do). \"When Space is pressed\" is the event (the When).",
-      },
-      {
-        q: "What's the correct order inside a rule?",
-        options: [
-          "Action first, event second",
-          "Event first, then one or more actions",
-          "They can be in any order",
-        ],
-        answer: 1,
-        explain: "Every rule is WHEN something happens, THEN do these actions. Event always comes first.",
-      },
-    ],
-  },
-
-  // ── INTERMEDIATE ─────────────────────────────────────────────
-  {
-    id: "movement-physics",
-    level: "intermediate",
-    title: "Movement & Physics",
-    minutes: 10,
-    summary: "Gravity, velocity and jumping — the math that makes platformers feel right.",
-    note: "Remember: your engine runs about 60 tiny steps per second — that's the *game loop*. Each step (a *frame*) it applies **gravity** (adds to `vy`, the up/down speed), then moves objects by speed × time. **Jumping** just sets `vy` to a big negative number (up = negative); gravity pulls you back down. Time is measured as `dt` — how long the last frame took — so movement feels the same on fast or slow computers.",
-    sections: [
-      {
-        body: "Your generated engine runs a **game loop** ~60 times per second. Each frame it applies gravity to speed up falling objects:",
-      },
-      {
-        code: {
-          lang: "js",
-          src: `o.vy += GRAVITY * dt;   // fall faster and faster\no.y  += o.vy * dt;      // move down by speed × time`,
-        },
-      },
-      {
-        body: "`dt` means *delta time* — how long the last frame took. Multiplying by `dt` makes movement smooth on any computer, fast or slow. That trick is used by every professional game engine.",
-      },
-      {
-        body: "Jumping simply sets `vy` to a big negative number (up = negative), then gravity pulls the player back down.",
-      },
-    ],
-    quiz: [
-      {
-        q: "Why does the loop multiply by `dt`?",
-        options: ["To make games harder", "So speed is the same on every device", "It looks cooler"],
-        answer: 1,
-      },
-      {
-        q: "What does `o.vy += GRAVITY * dt` do?",
-        options: [
-          "Makes gravity stronger as you jump",
-          "Adds gravity's pull to the vertical speed each frame",
-          "Stops the object from moving",
-        ],
-        answer: 1,
-        explain: "Every frame the object's vertical velocity `vy` grows by gravity's pull, so falling objects speed up — just like real life.",
-      },
-      {
-        q: "Why can you jump (set `vy` negative) and still land?",
-        options: [
-          "The loop only runs once",
-          "Gravity keeps pulling the object back down until it hits the ground",
-          "Sound covers the bug",
-        ],
-        answer: 1,
-        explain: "Jumping throws you up, but gravity pulls you down af every frame — which is what creates the arc of a real jump.",
+        q: "Which input type shows a numeric keypad on a phone?",
+        options: ["type=\"number\"", "type=\"password\"", "type=\"checkbox\""],
+        answer: 0,
       },
     ],
   },
   {
-    id: "variables-score",
-    level: "intermediate",
-    title: "Variables: Score & Health",
-    minutes: 8,
-    summary: "Variables are boxes that remember numbers — like score and health.",
-    note: "Remember: a **variable** is a labeled box that holds a value that can change. Your game's score and health live inside the `state` object and update with `+=` (add to) and `-=` (subtract). `state.score += 1` means \"take the current score and add 1 to it\". The HUD on screen re-reads these values to display them.",
+    id: "css-colours-fonts-spacing",
+    level: "beginner",
+    title: "CSS Colours, Fonts and Spacing",
+    minutes: 7,
+    summary: "Use colour, type and space to make a page comfortable to read.",
+    note: "Remember: CSS rules have a selector and a set of declarations. `color` changes text, `background` changes the box behind it, `font-size` sets text size and `padding` adds space **inside** a box while `margin` adds space **outside** it. Check contrast: dark-grey text on white is easy to read, pale grey on white is not.",
+    challenge:
+      "Choose a text colour and a background for your page. Check that the text is still easy to read, then add 24px of padding to the main section.",
+    hint: "The Style tab has colour pickers and a padding control for every selected block.",
+    preview: {
+      html: `<div class="card">
+  <h1>Readable by default</h1>
+  <p>Good spacing and strong contrast make a page feel calm.</p>
+  <a href="#">A clear link</a>
+</div>`,
+      css: `body{background:#f4f5fa;color:#222633;font-family:system-ui,sans-serif}.card{max-width:420px;margin:24px auto;padding:28px;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(20,24,40,.08)}h1{margin:0 0 10px;font-size:26px}p{margin:0 0 14px;line-height:1.6;color:#4a5063}a{color:#3b4fd8;font-weight:600}`,
+      note: "26px heading, 16px body text, generous spacing, strong contrast.",
+    },
     sections: [
       {
-        body: "A **variable** stores a value that can change. Your game has two built-in ones: `score` and `health`, living inside the `state` object.",
-      },
-      {
-        code: {
-          lang: "js",
-          src: `state.score += 1;   // collect a coin!\nstate.health -= 1;  // touched an enemy!`,
-        },
-      },
-      {
-        body: "`+=` means *add to*. So `state.score += 1` reads \"add 1 to score\". The HUD (heads-up display) redraws itself whenever these change.",
-      },
-    ],
-    quiz: [
-      {
-        q: "What does `state.score += 5` do?",
-        options: ["Sets score to 5", "Adds 5 to the current score", "Deletes 5 points"],
-        answer: 1,
-      },
-      {
-        q: "Where do your game's score and health live?",
-        options: [
-          "Inside the `state` object",
-          "In separate HTML files",
-          "Only in the browser's CSS",
-        ],
-        answer: 0,
-        explain: "Both live in one object called `state`, so the engine can redraw the HUD whenever they change.",
-      },
-      {
-        q: "If health is 3 and an enemy hits you with `state.health -= 1`, what's health now?",
-        options: ["2", "4", "3"],
-        answer: 0,
-        explain: "`-=` subtracts: 3 − 1 = 2. The health value is stored and updated in the variable.",
-      },
-    ],
-  },
-  {
-    id: "conditions",
-    level: "intermediate",
-    title: "If / Else Decisions",
-    minutes: 9,
-    summary: "The If block is a fork in the road: choose different actions based on a question.",
-    note: "Remember: `if` asks a yes/no question. If the answer is true, the indented code inside the braces runs. `>=` means \"greater than or equal to\", `<=` means \"less than or equal to\", and `===` means \"exactly equal to\". The condition is the \"question\", the actions inside the `{ }` are the \"then\".",
-    sections: [
-      {
-        body: "An **if statement** asks a yes/no question. If the answer is true, the indented code runs:",
-      },
-      {
-        code: {
-          lang: "js",
-          src: `if (state.score >= 3) {\n  endGame(true, "You win!");\n}`,
-        },
-      },
-      {
-        list: [
-          "`>=` means *greater than or equal to*",
-          "`<=` means *less than or equal to*",
-          "`===` means *exactly equal to*",
-        ],
-      },
-      {
-        body: "Try it: add «If Score ≥ 3 → Win» to any rule and watch the generated code gain this exact block.",
-      },
-    ],
-    quiz: [
-      {
-        q: "When does the if-branch run?",
-        options: ["Always", "Only when the condition is true", "Never"],
-        answer: 1,
-      },
-      {
-        q: "Which symbol means \"greater than or equal to\"?",
-        options: ["=>", ">=", "≈"],
-        answer: 1,
-        explain: "`>=` means greater-than-or-equal-to. `=>` is an arrow (used in functions), not a comparison.",
-      },
-      {
-        q: "You want a win when score is exactly 10. Which trickles out the action?",
-        options: [
-          "if (state.score >= 10)",
-          "if (state.score === 10)",
-          "if (state.score <= 10)",
-        ],
-        answer: 1,
-        explain: "`===` means exactly equal. `score >= 10` would also fire at 11, and `<= 10` fires at 9 too.",
-      },
-    ],
-  },
-  {
-    id: "collision",
-    level: "intermediate",
-    title: "Collision Detection",
-    minutes: 9,
-    summary: "How does the game know two objects are touching? Rectangles overlapping!",
-    note: "Remember: every object is treated as a rectangle (an AABB — Axis-Aligned Bounding Box). Two boxes collide when their edges overlap on both the X axis and the Y axis. The engine checks the pairs each frame, but keeps track of which pairs were already touching so a collision event fires **once per touch**, not 60 times a second.",
-    sections: [
-      {
-        body: "Every object is a rectangle. Two rectangles **overlap** when one's edges cross into the other's. That's an AABB collision (Axis-Aligned Bounding Box):",
-      },
-      {
-        code: {
-          lang: "js",
-          src: `function hits(a, b) {\n  return a.x < b.x + b.w && a.x + a.w > b.x &&\n         a.y < b.y + b.h && a.y + a.h > b.y;\n}`,
-        },
-      },
-      {
-        body: "The engine checks every pair of objects each frame and remembers which pairs were already touching, so a «Collision» event fires **once per touch** instead of 60 times per second.",
-      },
-    ],
-    quiz: [
-      {
-        q: "Why does the engine track touching pairs?",
-        options: ["To fire the event only once per touch", "To make collisions stronger", "For fun"],
-        answer: 0,
-      },
-      {
-        q: "What two things must overlap for two objects to collide?",
-        options: [
-          "Their edges on both the X and Y axes",
-          "Their colors",
-          "Their sounds",
-        ],
-        answer: 0,
-        explain: "A collision needs a horizontal (X) AND vertical (Y) overlap of the boxes' edges.",
-      },
-      {
-        q: "What does AABB stand for?",
-        options: [
-          "Axis-Aligned Bounding Box",
-          "Always-Aligned Big Box",
-          "All-Axes Broken Box",
-        ],
-        answer: 0,
-        explain: "AABB = Axis-Aligned Bounding Box — the math trick that treats each sprite as an upright rectangle for fast overlap checks.",
-      },
-    ],
-  },
-
-  // ── ADVANCED ─────────────────────────────────────────────────
-  {
-    id: "loops-functions",
-    level: "advanced",
-    title: "Loops & Functions",
-    minutes: 12,
-    summary: "Repeat blocks become for-loops. Rules become functions. Read real code you wrote visually.",
-    note: "Remember: a **loop** repeats a block of work a set number of times. Your Repeat block compiles into `for (var rep = 0; rep < N; rep++) { … }` — start at 0, keep going while rep < N, add 1 each pass. A **function** is a named, reusable recipe; `spawn()`, `jump()` and `destroy()` are functions you've been calling through blocks this whole time.",
-    sections: [
-      {
-        body: "A **loop** repeats work. Your Repeat block compiles into a classic `for` loop:",
-      },
-      {
-        code: {
-          lang: "js",
-          src: `for (var rep = 0; rep < 10; rep++) {\n  spawn("enemy");\n}`,
-        },
-      },
-      {
-        body: "Read it as: *start counting at 0; keep going while count < 10; add 1 each time.* Every pass runs the body once.",
-      },
-      {
-        body: "Functions let you reuse recipes. The engine's `spawn()`, `jump()` and `destroy()` are functions YOU have been calling through blocks all along.",
-      },
-    ],
-    quiz: [
-      {
-        q: "How many times does `for (var i = 0; i < 4; i++)` run?",
-        options: ["3", "4", "5"],
-        answer: 1,
-      },
-      {
-        q: "In `for (var rep = 0; rep < 10; rep++)`, what does `rep++` do?",
-        options: [
-          "Adds 1 to rep after each pass",
-          "Stops the loop",
-          "Multiplies rep by 10",
-        ],
-        answer: 0,
-        explain: "`rep++` is short for `rep = rep + 1`. It advances the counter to the next pass.",
-      },
-      {
-        q: "Why are `spawn`, `jump` and `destroy` functions?",
-        options: [
-          "So you can reuse the same recipe without rewriting it",
-          "Because they're CSS classes",
-          "They force the game to restart",
-        ],
-        answer: 0,
-        explain: "Functions package a recipe once so you can call it by name many times — that's what reuse means.",
-      },
-    ],
-  },
-  {
-    id: "game-loop",
-    level: "advanced",
-    title: "Game Architecture: The Loop",
-    minutes: 12,
-    summary: "Input → Update → Draw, sixty times a second. The heartbeat of every game ever made.",
-    note: "Remember the triangle of every game: **Input** (what did the player press?), **Update** (move objects, apply gravity, fire events), **Draw** (paint new positions). Your engine repeats this cycle about 60 times per second along with `requestAnimationFrame`, which books the next frame. Every professional engine — Unity, Godot, Unreal — is this same loop with fancier graphics.",
-    sections: [
-      {
-        body: "Professional engines share one shape, and so does yours:",
-      },
-      {
-        code: {
-          lang: "js",
-          src: `function tick(now) {\n  requestAnimationFrame(tick);   // book next frame\n  var dt = (now - last) / 1000;  // time since last frame\n  applyHeldKeys(dt);             // INPUT\n  applyPhysics(dt);              // UPDATE\n  checkOverlaps();               // UPDATE\n  drawAll();                     // DRAW\n}`,
-        },
-      },
-      {
-        list: [
-          "**Input** — which keys are held?",
-          "**Update** — move objects, resolve gravity, fire events",
-          "**Draw** — paint new positions to the screen",
-        ],
-      },
-      {
-        body: "Understanding this loop means you understand Unity, Godot and Unreal too — they just add fancier graphics on top.",
-      },
-    ],
-    quiz: [
-      {
-        q: "What are the three classic phases of a game loop?",
-        options: ["Open, Save, Close", "Input, Update, Draw", "HTML, CSS, JS"],
-        answer: 1,
-      },
-      {
-        q: "How many times per second does a typical game loop run?",
-        options: ["About 6", "About 60", "About 600"],
-        answer: 1,
-        explain: "Roughly 60 frames per second (often capped by the display refresh rate) — fast enough to look like smooth motion.",
-      },
-      {
-        q: "What does `requestAnimationFrame(tick)` do?",
-        options: [
-          "Tells the browser to call `tick` again on the next frame",
-          "Stops the game forever",
-          "Loads a new level",
-        ],
-        answer: 0,
-        explain: "It schedules the next frame's `tick` call, keeping the loop alive 60 times a second.",
-      },
-    ],
-  },
-  {
-    id: "next-steps",
-    level: "advanced",
-    title: "Real-World Projects & APIs",
-    minutes: 10,
-    summary: "Where to go after BlissPlay: real editors, frameworks, and talking to servers.",
-    note: "Remember: your exported game is a **standard .html file** — it runs in any browser, on any static host, with a double-click. The web has a next gear called an **API**: a way for your code to ask a server questions (like loading quiz questions or leaderboard scores) using `fetch()`. Your BlissPlay export already speaks the same language as those tools.",
-    sections: [
-      {
-        body: "Everything you build here is **real web technology**. Export your game as a `.html` file and it runs anywhere — double-click it, email it, host it on any static server.",
-      },
-      {
-        list: [
-          "Level up to **VS Code** — the code you read here works there unchanged",
-          "Learn **Canvas API** for thousands of objects instead of hundreds",
-          "Explore **fetch()** to load questions or levels from a server (that's an API!)",
-          "Study **requestAnimationFrame** deeper — you've already used it",
-        ],
-      },
-      {
-        body: "You started with «I don't know how to code». Now open your Code View and prove otherwise. 💜",
-      },
-    ],
-    quiz: [
-      {
-        q: "Exporting from BlissPlay gives you…",
-        options: [
-          "A file that only BlissPlay can open",
-          "A standard .html file that runs in any browser",
-          "A Unity project",
-        ],
-        answer: 1,
-      },
-      {
-        q: "What is an API?",
-        options: [
-          "A way for your code to ask a server for data",
-          "A type of HTML tag",
-          "A color in CSS",
-        ],
-        answer: 0,
-        explain: "An API (Application Programming Interface) is how programs talk to each other — your game can `fetch()` questions or levels from a server.",
-      },
-      {
-        q: "Where can your exported .html game run?",
-        options: [
-          "Only inside BlissPlay",
-          "Anywhere there's a browser — double-click it, email it, host it",
-          "Only on phones",
-        ],
-        answer: 1,
-        explain: "It's plain web tech: HTML/CSS/JS in one file. Any browser, any device, any static host can run it.",
-      },
-    ],
-  },
-
-  // ── MORE INTERMEDIATE ────────────────────────────────────────
-  {
-    id: "css-animations",
-    level: "intermediate",
-    title: "CSS Animations",
-    minutes: 8,
-    summary: "Pulse, spin, float, blink — CSS keyframes bring static objects to life.",
-    note: "Remember: `@keyframes` maps out what happens over time — `0%` is the start state, `100%` is the end. The `animation` property then plugs that keyframe in with a duration (like `1s`), an easing (`ease-in-out` = smooth start/stop) and `infinite` to loop forever. Setting an object's animation in the inspector writes exactly this CSS for you.",
-    sections: [
-      {
-        body: "When you set an object's animation to \"Pulse\" in the inspector, BlissPlay generates a CSS `@keyframes` rule and attaches it with the `animation` property.",
+        body: "CSS controls how a page looks. A rule picks elements with a selector, then changes properties inside curly braces.",
       },
       {
         code: {
           lang: "css",
-          src: `@keyframes bp-pulse {\n  0%, 100% { transform: scale(1); }\n  50% { transform: scale(1.18); }\n}\n\n#coin {\n  animation: bp-pulse 1s ease-in-out infinite;\n}`,
+          src: `.card {
+  background: #ffffff;
+  color: #222633;
+  font-family: system-ui, sans-serif;
+  font-size: 16px;
+  padding: 28px;
+  margin: 24px auto;
+  border-radius: 14px;
+}`,
         },
       },
       {
-        body: "`@keyframes` defines what happens at 0% (start) and 100% (end) of the cycle. The `animation` property names the keyframe, sets duration (1s), easing (ease-in-out), and repeats forever (`infinite`).",
+        heading: "Spacing has two directions",
+        list: [
+          "`padding` — space **inside** the box, between the edge and the content",
+          "`margin` — space **outside** the box, between it and its neighbours",
+          "`gap` — space between items in a flex or grid layout",
+        ],
+      },
+      {
+        heading: "Contrast is not optional",
+        body: "Aim for body text at 16px or larger and a contrast ratio of at least 4.5:1 against the background. Pale purple on near-black often fails; lighter text or a darker background usually fixes it.",
+      },
+    ],
+    quiz: [
+      {
+        q: "Which property adds space inside a box?",
+        options: ["margin", "padding", "gap"],
+        answer: 1,
+        explain: "Padding is inside the border. Margin is outside it.",
+      },
+      {
+        q: "Why should body text normally be at least 16px?",
+        options: [
+          "It is easier to read, especially on phones",
+          "Browsers reject smaller text",
+          "It makes the page load faster",
+        ],
+        answer: 0,
+      },
+    ],
+  },
+  {
+    id: "flexbox",
+    level: "beginner",
+    title: "Flexbox Layouts",
+    minutes: 7,
+    summary: "Line things up in a row or a column without fighting margins.",
+    note: "Remember: set `display: flex` on the **container**, then choose a direction. `row` lays children left-to-right; `column` stacks them top-to-bottom. `justify-content` spaces items along that direction and `align-items` lines them up across it. `gap` adds even space between children.",
+    challenge:
+      "Build a navigation bar with a brand on the left and three links on the right. Use gap so the links are evenly spaced.",
+    hint: "The Navbar block already uses flexbox. Select it and try changing the gap and padding.",
+    preview: {
+      html: `<nav class="bar">
+  <strong>My Studio</strong>
+  <div class="links">
+    <a href="#">Work</a>
+    <a href="#">About</a>
+    <a href="#">Contact</a>
+  </div>
+</nav>`,
+      css: `body{font-family:system-ui,sans-serif}.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;background:#100d1e;color:#fff;border-radius:12px}.links{display:flex;gap:18px;flex-wrap:wrap}.links a{color:#cfc9ec;text-decoration:none;font-size:14px}`,
+      note: "One flex container pushes the brand left and the links right.",
+    },
+    sections: [
+      {
+        body: "Flexbox is for arranging items along one line. It is perfect for navigation bars, button rows and small groups of cards.",
+      },
+      {
+        code: {
+          lang: "css",
+          src: `.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.links {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}`,
+        },
       },
       {
         list: [
-          "`0%, 100%` — start and end state",
-          "`50%` — middle of the animation",
-          "`infinite` — loops forever",
-          "`ease-in-out` — smooth acceleration and deceleration",
+          "`display: flex` — turns the element into a flex container",
+          "`flex-direction: row` — left to right (the default)",
+          "`flex-direction: column` — top to bottom",
+          "`justify-content` — spacing along the main direction",
+          "`align-items` — alignment across the other direction",
+          "`flex-wrap: wrap` — move to a new line instead of squeezing",
         ],
       },
     ],
     quiz: [
       {
-        q: "What does `animation: bp-pulse 1s ease-in-out infinite` mean?",
-        options: [
-          "Run the pulse animation once for 1 second",
-          "Loop the pulse animation every 1 second forever",
-          "Stop the animation after 1 second",
-        ],
-        answer: 1,
+        q: "Which element gets display: flex?",
+        options: ["The container holding the items", "Every child item", "The <body> only"],
+        answer: 0,
+        explain: "The container becomes the flex context; its direct children become flex items.",
       },
       {
-        q: "In `@keyframes`, what do `0%` and `100%` represent?",
+        q: "Which property adds even space between flex items?",
+        options: ["gap", "padding", "border"],
+        answer: 0,
+      },
+    ],
+  },
+  {
+    id: "css-grid",
+    level: "intermediate",
+    title: "CSS Grid",
+    minutes: 8,
+    summary: "Build tidy rows and columns for galleries, cards and dashboards.",
+    note: "Remember: `display: grid` plus `grid-template-columns` creates columns. `repeat(3, minmax(0, 1fr))` means three equal columns that are allowed to shrink. `repeat(auto-fit, minmax(220px, 1fr))` automatically changes the number of columns to fit the screen — a very handy responsive pattern.",
+    challenge:
+      "Create a section with six image blocks. Use a 3-column grid with a 12px gap, then preview it.",
+    hint: "In the Style tab, set the section's Columns value to 3 and its gap to 12.",
+    preview: {
+      html: `<section class="grid">
+  <div class="tile">01</div><div class="tile">02</div><div class="tile">03</div>
+  <div class="tile">04</div><div class="tile">05</div><div class="tile">06</div>
+</section>`,
+      css: `body{font-family:system-ui,sans-serif;background:#f4f5fa}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px;max-width:460px;margin:0 auto}.tile{display:grid;place-items:center;height:90px;border-radius:12px;background:#3b4fd8;color:#fff;font-weight:700;font-size:20px}`,
+      note: "Three equal columns, even gaps, no floats or clearfixes.",
+    },
+    sections: [
+      {
+        body: "Grid is for two-dimensional layouts — rows **and** columns. It is the natural choice for galleries, pricing cards and dashboards.",
+      },
+      {
+        code: {
+          lang: "css",
+          src: `.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* A responsive version: as many columns as fit. */
+.responsive-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}`,
+        },
+      },
+      {
+        list: [
+          "`repeat(3, minmax(0, 1fr))` — three equal columns",
+          "`gap: 12px` — even space between rows and columns",
+          "`auto-fit` — fit as many columns as the width allows",
+          "`minmax(220px, 1fr)` — never narrower than 220px",
+        ],
+      },
+    ],
+    quiz: [
+      {
+        q: "What does repeat(3, minmax(0, 1fr)) create?",
+        options: ["Three equal columns", "Three rows of text", "Three colours"],
+        answer: 0,
+      },
+      {
+        q: "Which pattern adapts the number of columns to the screen?",
         options: [
-          "The animation's start and end states",
-          "The object's score and health",
-          "The number of colors",
+          "repeat(auto-fit, minmax(220px, 1fr))",
+          "repeat(3, 1fr)",
+          "display: block",
         ],
         answer: 0,
-        explain: "`0%` is the beginning of the cycle and `100%` is the end. `50%` is the middle.",
+        explain: "auto-fit lets the browser choose how many columns fit at the current width.",
+      },
+    ],
+  },
+  {
+    id: "responsive-design",
+    level: "intermediate",
+    title: "Responsive Web Design",
+    minutes: 8,
+    summary: "Make one page work on a phone, a tablet and a desktop.",
+    note: "Remember: without `<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">` phones pretend to be wide screens and shrink everything. Prefer flexible units (`%`, `rem`, `fr`, `min()`, `max()`) over fixed pixel widths. Media queries such as `@media (max-width: 640px) { … }` let you change layout only on small screens.",
+    challenge:
+      "Preview your page narrow. If anything overflows sideways, replace fixed widths with min(…, 100%) and let grids wrap.",
+    hint: "The Builder preview can be resized by narrowing your browser window.",
+    preview: {
+      html: `<div class="wrap">
+  <h1>Fits every screen</h1>
+  <div class="cards">
+    <article>Fast</article>
+    <article>Flexible</article>
+    <article>Friendly</article>
+  </div>
+</div>`,
+      css: `body{margin:0;font-family:system-ui,sans-serif;background:#f4f5fa}.wrap{max-width:640px;margin:0 auto;padding:20px}h1{font-size:clamp(24px,6vw,34px);margin:0 0 14px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}article{padding:16px;border-radius:12px;background:#fff;font-weight:700}@media(max-width:420px){.wrap{padding:14px}}`,
+      note: "Resize the preview: the cards re-flow instead of overflowing.",
+    },
+    sections: [
+      {
+        body: "Responsive design means the same HTML works on every screen. CSS adapts the layout instead of building a separate mobile site.",
       },
       {
-        q: "What does `ease-in-out` control?",
-        options: [
-          "Whether the animation loops",
-          "How smoothly the motion accelerates and decelerates",
-          "The animation's color",
+        code: {
+          lang: "html",
+          src: `<meta name="viewport" content="width=device-width, initial-scale=1" />`,
+        },
+      },
+      {
+        code: {
+          lang: "css",
+          src: `.wrap {
+  width: min(640px, 100%);
+  margin: 0 auto;
+  padding: 20px;
+}
+
+@media (max-width: 640px) {
+  .wrap { padding: 14px; }
+}`,
+        },
+      },
+      {
+        list: [
+          "Start with the narrow layout, then enhance it",
+          "Use `width: min(640px, 100%)` instead of a hard 640px",
+          "Let grids use `auto-fit` so columns wrap",
+          "Use `clamp()` for headings that grow with the screen",
+          "Test by narrowing the window — no horizontal scrolling allowed",
         ],
-        answer: 1,
-        explain: "Easing is about *timing* — `ease-in-out` gently speeds up and then slows down instead of moving at a constant speed.",
+      },
+    ],
+    quiz: [
+      {
+        q: "What does the viewport meta tag do?",
+        options: [
+          "Tells phones to use the real device width",
+          "Loads a mobile stylesheet",
+          "Blocks small screens",
+        ],
+        answer: 0,
+      },
+      {
+        q: "A layout overflows sideways on a phone. What is a likely cause?",
+        options: ["A fixed width wider than the screen", "Too much alt text", "Using H2 headings"],
+        answer: 0,
+      },
+    ],
+  },
+
+  // ── INTERMEDIATE / ADVANCED ──────────────────────────────────
+  {
+    id: "javascript-events",
+    level: "intermediate",
+    title: "JavaScript Events",
+    minutes: 8,
+    summary: "React to clicks, typing and key presses with addEventListener.",
+    note: "Remember: `addEventListener(\"click\", handler)` says “when this element is clicked, run this function”. The handler receives an **event object** with details such as `event.target` (what was clicked). Use `event.preventDefault()` to stop a browser default, like a form reloading the page. Keep JavaScript in one script and select elements by id.",
+    challenge:
+      "Add a button that changes a paragraph's text when clicked. Test it in Code Lab, then read the generated JavaScript.",
+    hint: "Code Lab's “When clicked” block already writes addEventListener for you.",
+    preview: {
+      html: `<h1 id="title">Hello</h1>
+<button id="change" type="button">Change the title</button>`,
+      css: `body{font-family:system-ui,sans-serif;padding:20px}h1{margin:0 0 12px}button{padding:10px 16px;border:0;border-radius:9px;background:#3b4fd8;color:#fff;font:inherit;font-weight:600}`,
+      js: `document.getElementById("change").addEventListener("click", function () {
+  document.getElementById("title").textContent = "You clicked the button!";
+});`,
+      note: "Click the button. The JavaScript changes the heading text.",
+    },
+    sections: [
+      {
+        body: "JavaScript makes a page react. An **event** is something that happens: a click, a key press, a form submit or a page finishing loading.",
+      },
+      {
+        code: {
+          lang: "js",
+          src: `const button = document.getElementById("change");
+const title = document.getElementById("title");
+
+button.addEventListener("click", function () {
+  title.textContent = "You clicked the button!";
+});`,
+        },
+      },
+      {
+        list: [
+          "`addEventListener(\"click\", fn)` — run `fn` when clicked",
+          "`\"keydown\"` / `\"keyup\"` — physical key presses",
+          "`\"submit\"` — a form was submitted",
+          "`event.preventDefault()` — stop the browser's default action",
+          "`event.target` — the element that received the event",
+        ],
+      },
+    ],
+    quiz: [
+      {
+        q: "Which method listens for a click?",
+        options: ["addEventListener(\"click\", fn)", "onClick(fn)", "clickEvent(fn)"],
+        answer: 0,
+      },
+      {
+        q: "What does event.preventDefault() do on a form submit?",
+        options: [
+          "Stops the page from reloading so your code can run",
+          "Deletes the form",
+          "Disables every input",
+        ],
+        answer: 0,
       },
     ],
   },
@@ -656,463 +720,401 @@ export const LESSONS: Lesson[] = [
     id: "dom-manipulation",
     level: "intermediate",
     title: "DOM Manipulation",
-    minutes: 10,
-    summary: "The DOM is a tree of boxes that JavaScript can read, create and destroy — just like your game objects.",
-    note: "Remember: the **DOM** is the live tree of all the elements on the page. With JavaScript you can **read** an element by id (`document.getElementById(\"player\")`), **write** to it (`el.style.left = \"200px\"`), or **delete** it (`el.parentNode.removeChild(el)`). Your engine's `destroy()` action is exactly that last line.",
+    minutes: 8,
+    summary: "Read and change the page after it has loaded.",
+    note: "Remember: the **DOM** is the live tree of elements. `document.getElementById(\"x\")` finds one; `querySelector` finds the first match for a CSS selector. Change text with `textContent` (not `innerHTML` when the text comes from a person) and classes with `classList.add/remove/toggle`. Changes happen instantly without reloading.",
+    challenge:
+      "Create a light/dark toggle. One click adds a class to the body; the next click removes it.",
+    hint: "Use classList.toggle(\"dark\") and define the .dark styles in CSS.",
+    preview: {
+      html: `<div class="panel">
+  <p id="status">The light is on.</p>
+  <button id="toggle" type="button">Toggle the light</button>
+</div>`,
+      css: `body{font-family:system-ui,sans-serif;padding:20px;background:#f4f5fa;transition:background .2s}.panel{padding:20px;border-radius:12px;background:#fff}.panel.dark{background:#171722;color:#f5f3ff}button{margin-top:10px;padding:9px 15px;border:0;border-radius:9px;background:#3b4fd8;color:#fff;font:inherit;font-weight:600}`,
+      js: `const panel = document.querySelector(".panel");
+const status = document.getElementById("status");
+document.getElementById("toggle").addEventListener("click", function () {
+  const dark = panel.classList.toggle("dark");
+  status.textContent = dark ? "The light is off." : "The light is on.";
+});`,
+      note: "classList.toggle changes the class and the CSS does the rest.",
+    },
     sections: [
       {
-        body: "Every `<div>` on your page is a node in the Document Object Model (DOM). JavaScript can find nodes by id, change their content, or remove them entirely.",
+        body: "The browser turns your HTML into a tree of nodes called the DOM. JavaScript can find any node and change it while the page is open.",
       },
       {
         code: {
           lang: "js",
-          src: `var el = document.getElementById("player");\nel.style.left = "200px";    // move right\nel.textContent = "Hero!";    // change text\nel.parentNode.removeChild(el); // remove from page`,
+          src: `const panel = document.querySelector(".panel");
+const status = document.getElementById("status");
+
+document.getElementById("toggle").addEventListener("click", () => {
+  const dark = panel.classList.toggle("dark");
+  status.textContent = dark ? "The light is off." : "The light is on.";
+});`,
         },
-      },
-      {
-        body: "The `destroy()` action in your blocks does exactly the last line — it removes the element from the DOM so it disappears from the screen.",
-      },
-    ],
-    quiz: [
-      {
-        q: "What does `document.getElementById(\"player\")` return?",
-        options: [
-          "The CSS of the player",
-          "The HTML element with id \"player\"",
-          "A new empty element",
-        ],
-        answer: 1,
-      },
-      {
-        q: "Which line removes an element from the page?",
-        options: [
-          "el.style.left = \"200px\"",
-          "el.parentNode.removeChild(el)",
-          "el.textContent = \"Hero!\"",
-        ],
-        answer: 1,
-        explain: "Removing an element's child removes it from the DOM tree — the object disappears from the screen.",
-      },
-      {
-        q: "In your game, which action is the same as removing an element from the DOM?",
-        options: ["Destroy", "Jump", "Play sound"],
-        answer: 0,
-        explain: "The `destroy()` action deletes the object's element from the DOM, so it vanishes from the game.",
-      },
-    ],
-  },
-  {
-    id: "arrays-loops",
-    level: "intermediate",
-    title: "Arrays & For-Loops",
-    minutes: 10,
-    summary: "Arrays store lists of things. For-loops walk through them one by one — the backbone of game logic.",
-    note: "Remember: an **array** is an ordered list, and it's **zero-indexed** — the first item is at position 0. `fruits[0]` is \"apple\", `fruits[1]` is \"banana\". A `for` loop walks the whole list: start at 0, keep going while `i < arr.length`, add 1 each pass. Your engine's collision loop does exactly that across all objects.",
-    sections: [
-      {
-        body: "Your engine stores all game objects in an array called `objs`. A for-loop visits every element:",
-      },
-      {
-        code: {
-          lang: "js",
-          src: `var fruits = ["apple", "banana", "cherry"];\nfor (var i = 0; i < fruits.length; i++) {\n  console.log(fruits[i]);\n}\n// prints: apple, banana, cherry`,
-        },
-      },
-      {
-        body: "`fruits[i]` accesses the item at position `i`. Arrays start counting at 0, so the first item is `fruits[0]`.",
-      },
-      {
-        body: "The engine's collision loop does the same thing — it walks through `objs` and checks each pair with the `hits()` function.",
-      },
-    ],
-    quiz: [
-      {
-        q: "If `var arr = [10, 20, 30]`, what is `arr[1]`?",
-        options: ["10", "20", "30"],
-        answer: 1,
-        explain: "Arrays are zero-indexed: arr[0]=10, arr[1]=20, arr[2]=30.",
-      },
-      {
-        q: "How do you get the number of items in an array?",
-        options: ["arr.size", "arr.length", "arr.count"],
-        answer: 1,
-        explain: "`.length` gives the number of elements, which for-loops compare against in their stop condition.",
-      },
-      {
-        q: "What does this loop do: `for (var i = 0; i < fruits.length; i++)`?",
-        options: [
-          "Visits every element in the array, one at a time",
-          "Deletes the whole array",
-          "Sorts the array",
-        ],
-        answer: 0,
-        explain: "It walks the array from index 0 to the last one, running the body once per item — the standard way to process a list.",
-      },
-    ],
-  },
-  {
-    id: "functions-deep-dive",
-    level: "advanced",
-    title: "Functions In Depth",
-    minutes: 12,
-    summary: "Parameters, return values, scope — the building blocks every real program uses.",
-    note: "Remember: a **function** takes inputs (**parameters**), does work, and can **return** a result. `hits(a, b)` takes two objects and *returns* a yes/no answer. Variables made inside a function are **local** (they vanish when it ends); variables made outside are **global** (they live for the whole game).",
-    sections: [
-      {
-        body: "A function is a reusable recipe. It takes **parameters** (inputs), does work, and optionally **returns** a value:",
-      },
-      {
-        code: {
-          lang: "js",
-          src: `function add(a, b) {\n  return a + b;\n}\nvar result = add(3, 7);  // result is 10`,
-        },
-      },
-      {
-        body: "The engine's helper functions follow this pattern. `hits(a, b)` takes two objects and **returns** `true` or `false` — a yes/no answer.",
-      },
-      {
-        code: {
-          lang: "js",
-          src: `function hits(a, b) {\n  return !a.dead && !b.dead &&\n    a.x < b.x + b.w &&\n    a.x + a.w > b.x &&\n    a.y < b.y + b.h &&\n    a.y + a.h > b.y;\n}`,
-        },
-      },
-      {
-        body: "Variables created inside a function are **local** — they vanish when the function ends. Variables outside any function are **global** and live forever.",
-      },
-    ],
-    quiz: [
-      {
-        q: "What does `return` do in a function?",
-        options: [
-          "Restarts the function",
-          "Sends a value back to whoever called it",
-          "Ends the entire program",
-        ],
-        answer: 1,
-      },
-      {
-        q: "In `function add(a, b) { return a + b; }`, what are `a` and `b`?",
-        options: [
-          "The function's parameters (its inputs)",
-          "Its return values",
-          "Global variables",
-        ],
-        answer: 0,
-        explain: "`a` and `b` are parameters — placeholders for the inputs the caller passes in.",
-      },
-      {
-        q: "A variable declared inside a function is…",
-        options: [
-          "Local — it disappears when the function ends",
-          "Global — it lives forever",
-          "Permanent — it can never change",
-        ],
-        answer: 0,
-        explain: "That's **scope**. Local variables are private to the function and are cleaned up when it's done.",
-      },
-    ],
-  },
-  {
-    id: "events-deep-dive",
-    level: "intermediate",
-    title: "Events In Depth",
-    minutes: 9,
-    summary: "keydown, keyup, pointerdown, click — how browsers tell your code what just happened.",
-    note: "Remember: pressing a key fires **keydown**, releasing it fires **keyup**. Your engine listens for both. The secret is `e.code` — it names the *physical* key (\"ArrowRight\", \"Space\") and stays the same on every keyboard layout, unlike `e.key`, which can change with the language. `e.preventDefault()` tells the browser \"don't do your default thing\" (like scrolling).",
-    sections: [
-      {
-        body: "When you press a key, the browser fires a `keydown` event. When you release it, it fires `keyup`. Your engine listens for both:",
-      },
-      {
-        code: {
-          lang: "js",
-          src: `window.addEventListener("keydown", function (e) {\n  if (e.code === "ArrowRight") {\n    player.vx = 220;\n  }\n});\n\nwindow.addEventListener("keyup", function (e) {\n  if (e.code === "ArrowRight") {\n    player.vx = 0;\n  }\n});`,
-        },
-      },
-      {
-        body: "The `e.code` property tells you exactly which key was pressed. `\"ArrowRight\"` is the right arrow. `\"Space\"` is the spacebar. This is more reliable than `e.key` because it doesn't change with keyboard layouts.",
       },
       {
         list: [
-          "`e.code` — physical key identity (layout-independent)",
-          "`e.key` — the character produced (layout-dependent)",
-          "`e.preventDefault()` — tell the browser \"don't do your default thing\"",
+          "`getElementById(\"id\")` — one element by id",
+          "`querySelector(\".panel\")` — the first match for a CSS selector",
+          "`textContent` — safe way to change text",
+          "`classList.add`, `remove`, `toggle` — change styling hooks",
+          "`element.hidden = true` — hide without deleting",
         ],
+      },
+      {
+        body: "Prefer `textContent` over `innerHTML` when the value comes from a person. `innerHTML` can run injected markup; `textContent` always treats it as plain text.",
       },
     ],
     quiz: [
       {
-        q: "Why does the engine use `e.code` instead of `e.key`?",
-        options: [
-          "It's shorter to type",
-          "It works the same on every keyboard layout",
-          "It's the only one browsers support",
-        ],
+        q: "Which is the safe way to insert user-written text?",
+        options: ["innerHTML", "textContent", "document.write"],
         answer: 1,
+        explain: "textContent never interprets the value as HTML.",
       },
       {
-        q: "When you press and release a key, which events fire?",
+        q: "What does classList.toggle(\"dark\") do?",
         options: [
-          "keyup then keydown",
-          "keydown then keyup",
-          "Only click",
-        ],
-        answer: 1,
-        explain: "Press fires `keydown`; release fires `keyup`. Both together let the engine know a key is held versus tapped.",
-      },
-      {
-        q: "What does `e.preventDefault()` do?",
-        options: [
-          "Stops the browser's default reaction (like scrolling)",
-          "Makes the event fire twice",
+          "Adds the class if missing, removes it if present",
           "Deletes the element",
+          "Reloads the page",
         ],
         answer: 0,
-        explain: "It says \"browser, don't do your built-in thing\" — for example, so Space doesn't scroll the page while your player jumps.",
       },
     ],
   },
   {
-    id: "build-platformer",
-    level: "advanced",
-    title: "Build a Platformer Step by Step",
-    minutes: 20,
-    summary: "Everything you've learned, applied: build a complete platformer from scratch.",
-    note: "Remember the checklist: (1) a Player with gravity, (2) **Solid** platforms to stand on, (3) move blocks for Left/Right and a `jump` block for Space, (4) a collision rule to collect Coins (+score, play collect sound, destroy the coin), (5) a collision rule for Enemies (−health, hurt sound), and (6) a win condition like «If Score ≥ 3 → Win». If the player falls through things, the platforms aren't solid.",
-    sections: [
-      {
-        heading: "Step 1: The stage",
-        body: "Create a new blank project. Set the stage background to a dark blue (`#0f172a`). Add a Player at the bottom-left and 3 platforms spread across the stage.",
-      },
-      {
-        heading: "Step 2: Movement",
-        body: "Select the Player. Add two JS rules: «When Left Arrow → Move Left 220px» and «When Right Arrow → Move Right 220px». Then add «When Space → Jump 520».",
-      },
-      {
-        heading: "Step 3: Coins",
-        body: "Add 3 Coins above the platforms. Give the Player a collision rule: «When Player touches Coin → Increase Score + Destroy type Coin». Add «When Player touches Coin → Play Sound: Collect».",
-      },
-      {
-        heading: "Step 4: Enemies",
-        body: "Add an Enemy on one platform. Give the Player a collision rule: «When Player touches Enemy → Decrease Health -1». Add «When Player touches Enemy → Play Sound: Hurt».",
-      },
-      {
-        heading: "Step 5: Win condition",
-        body: "Add a final rule: «When Game Starts → If Score ≥ 3 → Level Complete: You collected all coins! 🏆» with a «Play Sound: Win» action.",
-      },
-      {
-        heading: "Step 6: Test & export",
-        body: "Press Preview to test. If the player falls through platforms, make sure platforms have Physics → Solid enabled. When it works, hit ⬇ Export to download a standalone .html file.",
-      },
-    ],
-    quiz: [
-      {
-        q: "In a platformer, what does 'Solid' on a platform do?",
-        options: [
-          "Makes it invisible",
-          "Other objects collide with and stand on it",
-          "Makes it indestructible",
-        ],
-        answer: 1,
-      },
-      {
-        q: "Which block makes your player move left?",
-        options: [
-          "When ← pressed → Move left",
-          "When game starts → Destroy self",
-          "When clicked → Play beep",
-        ],
-        answer: 0,
-        explain: "A key event (When ← pressed) paired with a move-left action is what drives leftward movement.",
-      },
-      {
-        q: "Your player falls through the floor. What's most likely wrong?",
-        options: [
-          "The platforms have Physics → Solid off",
-          "The player is too colorful",
-          "The stage background is wrong",
-        ],
-        answer: 0,
-        explain: "Without Solid physics, objects pass straight through — turn Solid on for the platforms.",
-      },
-    ],
-  },
-  {
-    id: "debugging",
+    id: "form-validation",
     level: "intermediate",
-    title: "Debugging: Finding & Fixing Bugs",
+    title: "Form Validation",
     minutes: 8,
-    summary: "Your game doesn't work? Here's how to figure out why — the same process real developers use.",
-    note: "Remember the debugging toolkit: (1) **read the Console** for line-numbered errors, (2) **simplify** — remove rules until the problem disappears, (3) **check the basics** (Solid on platforms, the right event, gravity enabled). The most common bugs are forgetting Gravity on the player, making coins Solid, picking the wrong event, or having no platform under the player.",
+    summary: "Use the browser's built-in checks, then add friendly messages.",
+    note: "Remember: `required`, `type=\"email\"`, `minlength` and `pattern` give you validation for free. The form only submits when the checks pass. In JavaScript, call `form.checkValidity()` to ask “is everything valid?” and `event.preventDefault()` to stop a real submission while you show your own message. Always validate again on the server — browser checks can be bypassed.",
+    challenge:
+      "Make an email field required. Try submitting it empty and with a broken address, then add a helpful message below the field.",
+    hint: "The Contact Form template includes a starter validation script you can edit in the Code tab.",
+    preview: {
+      html: `<form id="demo-form" novalidate>
+  <label for="v-email">Email address</label>
+  <input id="v-email" name="email" type="email" required placeholder="you@example.com" />
+  <p id="msg" role="status"></p>
+  <button type="submit">Join the list</button>
+</form>`,
+      css: `form{font-family:system-ui,sans-serif;display:flex;flex-direction:column;gap:8px;max-width:340px;padding:20px}label{font-weight:600;font-size:14px}input{padding:9px 11px;border:1px solid #b9bed2;border-radius:8px;font:inherit}#msg{min-height:20px;margin:0;font-size:13px;color:#b42318}button{padding:9px 15px;border:0;border-radius:9px;background:#3b4fd8;color:#fff;font:inherit;font-weight:600}`,
+      js: `const form = document.getElementById("demo-form");
+const email = document.getElementById("v-email");
+const msg = document.getElementById("msg");
+form.addEventListener("submit", function (event) {
+  event.preventDefault();
+  if (!email.value.trim()) {
+    msg.textContent = "Please enter your email address.";
+  } else if (!email.validity.valid) {
+    msg.textContent = "That email address does not look right.";
+  } else {
+    msg.textContent = "Looks good! A real form would send this to a server.";
+  }
+});`,
+      note: "Try an empty value and a broken address — the messages change.",
+    },
     sections: [
       {
-        body: "A **bug** is when your program doesn't do what you expected. Debugging is the detective work of finding out why.",
+        body: "Validation stops bad data before it reaches a server. Start with HTML attributes; they work even when JavaScript fails to load.",
       },
       {
-        list: [
-          "**Check the Console tab** — error messages tell you the line number and what went wrong",
-          "**Add a Show Message block** — print variable values to the screen to see what's happening",
-          "**Simplify** — remove rules one by one until the problem disappears, then add them back",
-          "**Check the basics** — is the object on screen? Is the event spelled right?",
-        ],
-      },
-      {
-        body: "The most common beginner bugs in BlissPlay are:",
-      },
-      {
-        list: [
-          "Forgetting to enable Physics → Gravity on a player that should fall",
-          "Setting a coin's Physics → Solid to on (coins should NOT be solid)",
-          "Using the wrong event — \"When clicked\" instead of \"When key pressed\"",
-          "Not having a platform under the player (they fall forever)",
-        ],
-      },
-    ],
-    quiz: [
-      {
-        q: "Your player falls through all platforms. What's the first thing to check?",
-        options: [
-          "The player's color",
-          "Whether the platforms have Physics → Solid enabled",
-          "The stage background color",
-        ],
-        answer: 1,
-      },
-      {
-        q: "Which is the BEST way to find a confusing bug?",
-        options: [
-          "Remove rules one by one until the problem disappears",
-          "Keep adding more rules",
-          "Change the game's colors",
-        ],
-        answer: 0,
-        explain: "Simplifying isolates the culprit — classic 'divide and conquer'. Then add the block back to see what it breaks.",
-      },
-      {
-        q: "Where do error messages appear?",
-        options: [
-          "In the Console tab of the editor",
-          "Only on the landing page",
-          "They never appear",
-        ],
-        answer: 0,
-        explain: "The Console tab shows runtime errors with line numbers — your first stop when something's broken.",
-      },
-    ],
-  },
-  {
-    id: "performance",
-    level: "advanced",
-    title: "Game Performance",
-    minutes: 10,
-    summary: "Why is my game slow? Frame rates, object limits, and optimization tricks.",
-    note: "Remember: the engine checks every pair of objects each frame, so more objects means much more work (with 10 objects that's 100 checks; with 50 it's 2,500). Easy wins: keep objects under ~50, `destroy()` objects that leave the screen, spawn enemies gradually with `everySeconds()`, and avoid spawning every frame.",
-    sections: [
-      {
-        body: "Games run at ~60 frames per second. Each frame, the engine checks every object. More objects = more work = slower game.",
+        code: {
+          lang: "html",
+          src: `<form>
+  <label for="email">Email address</label>
+  <input
+    id="email"
+    name="email"
+    type="email"
+    autocomplete="email"
+    required
+    minlength="5"
+  />
+  <button type="submit">Join</button>
+</form>`,
+        },
       },
       {
         code: {
           lang: "js",
-          src: `// This checks ALL pairs — O(n²) complexity\nfor (var i = 0; i < objs.length; i++)\n  for (var j = 0; j < objs.length; j++)\n    if (hits(objs[i], objs[j])) ...`,
+          src: `form.addEventListener("submit", (event) => {
+  if (!form.checkValidity()) {
+    event.preventDefault();
+    message.textContent = "Please fix the highlighted fields.";
+  }
+});`,
         },
       },
       {
-        body: "With 10 objects, that's 100 checks per frame. With 50 objects, it's 2,500. That's why simple games with fewer, well-placed objects feel smoother.",
-      },
-      {
         list: [
-          "Keep total object count under 50 for smooth play",
-          "Use `destroy()` to remove objects that leave the screen",
-          "Spawn enemies gradually, not all at once",
-          "Avoid spawning every frame — use `everySeconds()` with a reasonable interval",
+          "`required` — the field may not be empty",
+          "`type=\"email\"` — checks the shape of an address",
+          "`minlength` / `maxlength` — text length limits",
+          "`pattern` — a regular expression for custom formats",
+          "Server-side validation — always required for real data",
         ],
       },
     ],
     quiz: [
       {
-        q: "Why does the engine use `destroy()` when objects fall off screen?",
-        options: [
-          "To save memory and keep collision checks fast",
-          "To make the game harder",
-          "Because it looks nicer",
-        ],
+        q: "Which attribute makes a field mandatory?",
+        options: ["required", "important", "must"],
         answer: 0,
       },
       {
-        q: "With 5 objects, about how many pair-checks happen per frame?",
-        options: ["25", "5", "500"],
-        answer: 0,
-        explain: "Every object is checked against every other → 5 × 5 = 25 pair checks. That's why keeping fewer objects keeps things fast.",
-      },
-      {
-        q: "Which is a good way to spawn enemies without slowing the game?",
+        q: "Why is server-side validation still needed?",
         options: [
-          "Spawn one every frame",
-          "Use `everySeconds()` with a reasonable interval",
-          "Spawn them all at once",
+          "Browser checks can be bypassed",
+          "HTML does not support validation",
+          "It makes the page prettier",
         ],
-        answer: 1,
-        explain: "Spawning a few at timed intervals keeps the object count (and the work per frame) low and steady.",
+        answer: 0,
       },
     ],
   },
   {
-    id: "real-world-next",
+    id: "accessibility",
     level: "advanced",
-    title: "What to Learn Next",
-    minutes: 8,
-    summary: "You've mastered the basics. Here's your roadmap for the skills that unlock everything else.",
-    note: "Remember your roadmap: **Level 1** move to VS Code and hand-edit exported files → **Level 2** learn the Canvas API for thousands of shapes → **Level 3** try React, Phaser or Three.js → **Level 4** build real projects (portfolio site, to-do app, multiplayer game). Every next step builds directly on the HTML/CSS/JS you already know.",
+    title: "Accessibility Fundamentals",
+    minutes: 9,
+    summary: "Build pages that work with a keyboard, a screen reader or a small screen.",
+    note: "Remember the basics: real headings, labels tied to inputs, alt text, strong contrast, visible focus rings and enough time to read. Use buttons for actions and links for navigation. Test with Tab and Shift+Tab only — if you cannot reach or see a control, neither can many other people. `aria-label` is a fallback for controls with no visible text, not a replacement for visible labels.",
+    challenge:
+      "Tab through your whole page. Every interactive element should show a clear focus ring, and the order should follow the page.",
+    hint: "The Builder keeps native focus outlines. Test the preview, not just the editor.",
+    preview: {
+      html: `<h1>Accessible by design</h1>
+<p>Try pressing Tab to move through these controls.</p>
+<label for="a-name">Your name</label>
+<input id="a-name" type="text" />
+<button type="button">Save</button>
+<a href="https://developer.mozilla.org">Read the MDN accessibility guide</a>`,
+      css: `body{font-family:system-ui,sans-serif;padding:20px;max-width:420px}h1{margin:0 0 8px;font-size:24px}label{display:block;margin-top:12px;font-weight:600;font-size:14px}input,button{font:inherit;margin-top:6px;padding:9px 12px;border-radius:8px;border:1px solid #b9bed2}button{background:#3b4fd8;color:#fff;border:0;font-weight:600}a{display:block;margin-top:12px;color:#3b4fd8}:focus-visible{outline:3px solid #b45309;outline-offset:2px}`,
+      note: "Tab through the preview. The focus ring is always visible.",
+    },
     sections: [
       {
-        body: "Everything you've built in BlissPlay is **real web technology**. Here's where to go from here:",
+        body: "Accessibility means more people can use your page: people using keyboards, screen readers, zoom, dark mode, or a phone in bright sunlight.",
       },
       {
-        heading: "Level 1: Text editors",
-        body: "Move from BlissPlay's Code View to **VS Code** — a professional code editor. Your exported HTML/CSS/JS files work there unchanged. Start editing them by hand to build confidence.",
+        heading: "The high-value checklist",
+        list: [
+          "One clear H1, then headings in order",
+          "A visible label for every input",
+          "Alt text for meaningful images",
+          "Text contrast of at least 4.5:1",
+          "Visible focus rings — never `outline: none` without a replacement",
+          "Enough target size — about 44 × 44px for touch",
+          "No information conveyed by colour alone",
+          "Language set with `<html lang=\"en\">`",
+        ],
       },
       {
-        heading: "Level 2: Canvas API",
-        body: "The HTML `<canvas>` element lets you draw thousands of shapes, sprites and particles. It's how 2D games like Agar.io and Slither.io work. Search for \"MDN Canvas Tutorial\" to start.",
+        heading: "Keyboard first",
+        body: "Native `<button>`, `<a>` and `<input>` are keyboard accessible for free. Custom clickable `<div>`s are not. If you must build a custom control, add `tabindex=\"0\"`, handle Enter and Space, and give it a role and a name.",
       },
       {
-        heading: "Level 3: Frameworks",
-        body: "After you're comfortable with vanilla JS, explore **React** (UI), **Phaser** (2D games) or **Three.js** (3D). Each one builds on the fundamentals you've learned here.",
-      },
-      {
-        heading: "Level 4: Full projects",
-        body: "Build a personal portfolio site. Make a to-do app. Create a multiplayer game with **WebSocket**. Every project teaches you something new.",
-      },
-      {
-        body: "The gap between \"I don't know how to code\" and \"I'm a developer\" is smaller than you think. You just closed it. 💜",
+        code: {
+          lang: "css",
+          src: `:focus-visible {
+  outline: 3px solid #b45309;
+  outline-offset: 2px;
+}`,
+        },
       },
     ],
     quiz: [
       {
-        q: "What's the recommended first step after BlissPlay?",
-        options: [
-          "Learn a completely different language like Python",
-          "Open exported .html files in VS Code and edit them by hand",
-          "Delete everything and start over",
-        ],
+        q: "Which element is keyboard accessible without extra work?",
+        options: ["<div onclick=\"…\">", "<button>", "<span>"],
         answer: 1,
+        explain: "Native controls already support Tab, Enter and Space.",
       },
       {
-        q: "Which technology lets you draw thousands of shapes smoothly?",
-        options: ["CSS backgrounds", "The HTML Canvas API", "Emoji"],
-        answer: 1,
-        explain: "Canvas draws directly to a pixel grid — ideal when you outgrow hundreds of DOM boxes.",
-      },
-      {
-        q: "What's the best next project after finishing BlissPlay?",
+        q: "What is a good reason to keep focus outlines?",
         options: [
-          "A personal portfolio site or a to-do app",
-          "Nothing — you're done",
-          "Only multiplayer MMOs",
+          "They show keyboard users where they are",
+          "They make the page load faster",
+          "They are required by CSS",
         ],
         answer: 0,
-        explain: "Small, real, completable projects teach the most. Every one builds confidence and skill.",
+      },
+    ],
+  },
+  {
+    id: "dev-tools",
+    level: "intermediate",
+    title: "Browser Developer Tools",
+    minutes: 8,
+    summary: "Inspect elements, test CSS and read errors without guessing.",
+    note: "Remember: press F12 (or right-click → Inspect) to open DevTools. The **Elements** panel shows the live DOM; the **Styles** panel shows which CSS rules apply. The **Console** shows errors and `console.log` output. The **Network** panel shows what loaded. Code Lab now shows console output in its own Console tab so you can start without DevTools.",
+    challenge:
+      "Open Code Lab, add a “Log a message” block and watch the message appear in the Console tab. Then change it and run again.",
+    hint: "The Console tab sits beside Preview, HTML, CSS and JS in Code Lab.",
+    sections: [
+      {
+        body: "Developer tools are built into every browser. They turn “it doesn't work” into “this exact element has this exact problem”.",
+      },
+      {
+        list: [
+          "**Elements** — inspect the live DOM and edit CSS temporarily",
+          "**Console** — read errors and `console.log` messages",
+          "**Sources** — set breakpoints and step through JavaScript",
+          "**Network** — see which files loaded and how long they took",
+          "**Application** — inspect local storage and cookies",
+        ],
+      },
+      {
+        code: {
+          lang: "js",
+          src: `console.log("Page loaded");
+console.warn("This is a warning");
+console.error("This is an error message");`,
+        },
+      },
+      {
+        body: "DevTools changes are temporary. When you reload, the page returns to your real files — so copy any CSS you want to keep back into your project.",
+      },
+    ],
+    quiz: [
+      {
+        q: "Which panel shows console.log output?",
+        options: ["Elements", "Console", "Network"],
+        answer: 1,
+      },
+      {
+        q: "Are CSS edits in DevTools saved permanently?",
+        options: [
+          "No — they disappear on reload",
+          "Yes — they edit your file",
+          "Only on weekdays",
+        ],
+        answer: 0,
+      },
+    ],
+  },
+  {
+    id: "exporting-sharing",
+    level: "advanced",
+    title: "Exporting and Sharing Websites",
+    minutes: 8,
+    summary: "Turn your project into files that run anywhere.",
+    note: "Remember: a website is just files. Exporting produces an `index.html` plus any CSS and JavaScript it needs. Keep the folder structure together, open `index.html` in a browser to test, and zip the folder before sharing. A `.blissweb` project file is for editing later; an exported HTML file is for viewing and hosting. They are not the same thing.",
+    challenge:
+      "Export your project, unzip it, and open index.html by double-clicking it. Confirm the page looks the same without the Builder.",
+    hint: "Use the File menu in the Builder to export the page. Save a .blissweb copy too if you want to keep editing.",
+    sections: [
+      {
+        body: "Your project lives in two forms: an editable project file and an exported website. Keep both.",
+      },
+      {
+        list: [
+          "**Export HTML** — one ready-to-open page for sharing or hosting",
+          "**Save project file (.blissweb)** — editable backup you can reopen",
+          "Keep `index.html`, CSS and JavaScript in the same folder",
+          "Test by opening `index.html` directly in a browser",
+        ],
+      },
+      {
+        body: "To share, zip the whole folder rather than sending a single HTML file if it references separate assets. Anyone can unzip it and open the page — no account and no special software.",
+      },
+      {
+        heading: "What “done” looks like",
+        list: [
+          "The page opens without a server",
+          "Images load from relative paths or trusted URLs",
+          "Links go to real destinations",
+          "There are no console errors",
+        ],
+      },
+    ],
+    quiz: [
+      {
+        q: "What is a .blissweb file for?",
+        options: [
+          "Reopening and editing the project later",
+          "Hosting a live website",
+          "Storing passwords",
+        ],
+        answer: 0,
+      },
+      {
+        q: "How should you test an exported site?",
+        options: [
+          "Open index.html in a browser",
+          "Only inside the Builder",
+          "Email it to yourself",
+        ],
+        answer: 0,
+      },
+    ],
+  },
+  {
+    id: "free-publishing",
+    level: "advanced",
+    title: "Publishing a Website for Free",
+    minutes: 9,
+    summary: "Put a real page on the internet without paying for hosting.",
+    note: "Remember: static hosting serves HTML, CSS and JavaScript files. Free options include GitHub Pages, Cloudflare Pages and Netlify's free tier — each has limits and may show a subdomain. Publishing means uploading files and choosing the folder that contains `index.html`. Never put secrets, API keys or real passwords in a static site: anyone can read the files.",
+    challenge:
+      "Create a free GitHub account, make a repository, upload your exported files and turn on GitHub Pages. Open the public link on your phone.",
+    hint: "The exact menu names change over time. Search “GitHub Pages quickstart” for the current steps.",
+    sections: [
+      {
+        body: "Publishing puts your files on a computer that stays online. For a static site, free hosting is genuinely enough.",
+      },
+      {
+        heading: "A simple free route: GitHub Pages",
+        list: [
+          "Create a free GitHub account",
+          "Make a repository and upload `index.html` and its assets",
+          "Open **Settings → Pages** and choose the branch to publish",
+          "Wait for the link, then open it on another device",
+        ],
+      },
+      {
+        heading: "Other free static hosts",
+        list: [
+          "**Cloudflare Pages** — generous free tier, fast global network",
+          "**Netlify** — drag-and-drop deploys and a free subdomain",
+          "**Vercel** — free hobby projects, good for frameworks too",
+        ],
+      },
+      {
+        body: "Free tiers can change. Always read the current limits, and remember that anything in a static site is public. Use a backend or a serverless function for private data and real authentication.",
+      },
+      {
+        heading: "Before you publish",
+        list: [
+          "Replace demo text and placeholder images",
+          "Check the page on a phone",
+          "Fix broken links and console errors",
+          "Add a real page title and description",
+          "Get permission before publishing someone else's photos",
+        ],
+      },
+    ],
+    quiz: [
+      {
+        q: "What does static hosting serve?",
+        options: [
+          "HTML, CSS and JavaScript files",
+          "Only database queries",
+          "Private passwords",
+        ],
+        answer: 0,
+      },
+      {
+        q: "Which file should sit at the root of a published site?",
+        options: ["index.html", "project.blissweb", "notes.txt"],
+        answer: 0,
       },
     ],
   },
@@ -1125,5 +1127,5 @@ export const LEVEL_META: Record<LessonLevel, { label: string; color: string }> =
 };
 
 export function getLesson(id: string): Lesson | undefined {
-  return LESSONS.find((l) => l.id === id);
+  return LESSONS.find((lesson) => lesson.id === id);
 }

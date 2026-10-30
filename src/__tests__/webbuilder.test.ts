@@ -11,6 +11,7 @@ import {
   writeProjectFile,
 } from "@/lib/webbuilder/projectFile";
 import { WEB_TEMPLATES, emptyWebDoc, getWebTemplate } from "@/lib/webbuilder/templates";
+import { HtmlParseError, htmlToBlocks } from "@/lib/webbuilder/parseHtml";
 import {
   cloneWithNewIds,
   findNode,
@@ -406,5 +407,108 @@ describe("website builder project files", () => {
     stashProjectNotice("web_a", "First");
     stashProjectNotice("web_a", "Second");
     expect(takeProjectNotice("web_a")).toBe("Second");
+  });
+});
+
+describe("HTML to blocks conversion", () => {
+  it("converts common structural, text and media elements", () => {
+    const { nodes } = htmlToBlocks(
+      '<h1>Hello</h1><p>A paragraph.</p><a href="https://example.com">Read more</a><img src="https://example.com/a.png" alt="A cat" />'
+    );
+    expect(nodes).toHaveLength(4);
+    expect(nodes[0]).toMatchObject({ type: "heading", text: "Hello", level: 1 });
+    expect(nodes[1]).toMatchObject({ type: "paragraph", text: "A paragraph." });
+    expect(nodes[2]).toMatchObject({
+      type: "link",
+      text: "Read more",
+      href: "https://example.com",
+    });
+    expect(nodes[3]).toMatchObject({ type: "image", alt: "A cat" });
+  });
+
+  it("keeps real labels connected to their inputs", () => {
+    const { nodes } = htmlToBlocks(
+      '<form><label for="email">Email address</label><input id="email" type="email" name="email" autocomplete="email" required /></form>'
+    );
+    const form = nodes[0];
+    expect(form.type).toBe("form");
+    const [label, input] = form.children;
+    expect(label.type).toBe("label");
+    expect(label.htmlFor).toBe(input.id);
+    expect(input).toMatchObject({
+      type: "input",
+      inputType: "email",
+      name: "email",
+      autocomplete: "email",
+      required: true,
+    });
+  });
+
+  it("refuses event-handler attributes instead of dropping them", () => {
+    expect(() => htmlToBlocks('<button onclick="steal()">Go</button>')).toThrow(
+      HtmlParseError
+    );
+  });
+
+  it("refuses unsafe addresses and unsupported elements", () => {
+    expect(() => htmlToBlocks('<a href="javascript:alert(1)">Bad</a>')).toThrow(
+      HtmlParseError
+    );
+    expect(() => htmlToBlocks("<video src=\"https://example.com/a.mp4\"></video>")).toThrow(
+      HtmlParseError
+    );
+  });
+
+  it("rejects empty input with a readable message", () => {
+    expect(() => htmlToBlocks("   ")).toThrow(HtmlParseError);
+  });
+});
+
+describe("labels and textareas in generated code", () => {
+  it("writes a for/id pair and input metadata", () => {
+    const input: WebNode = {
+      id: "email",
+      type: "input",
+      inputType: "email",
+      placeholder: "you@example.com",
+      name: "email",
+      autocomplete: "email",
+      required: true,
+      style: {},
+      children: [],
+    };
+    const label: WebNode = {
+      id: "email-label",
+      type: "label",
+      text: "Email address",
+      htmlFor: "email",
+      style: {},
+      children: [],
+    };
+    const built = buildCode(doc([{ id: "form", type: "form", style: { gap: 8 }, children: [label, input] }]));
+    expect(built.html).toContain('for="wb-field-email"');
+    expect(built.html).toContain('id="wb-field-email"');
+    expect(built.html).toContain('name="email"');
+    expect(built.html).toContain('autocomplete="email"');
+    expect(built.html).toContain("required");
+    expect(built.html).not.toContain('aria-label="email"');
+  });
+
+  it("writes a labelled textarea with a safe row count", () => {
+    const built = buildCode(
+      doc([
+        {
+          id: "f",
+          type: "form",
+          style: {},
+          children: [
+            { id: "message", type: "textarea", placeholder: "How can I help?", name: "message", rows: 99, required: true, style: {}, children: [] },
+          ],
+        },
+      ])
+    );
+    expect(built.html).toContain("<textarea");
+    expect(built.html).toContain('rows="12"');
+    expect(built.html).toContain('aria-label="message"');
   });
 });

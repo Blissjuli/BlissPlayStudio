@@ -9,7 +9,7 @@ export interface WebTemplate {
   name: string;
   description: string;
   category: "page" | "part";
-  level: "Beginner" | "Easy" | "Medium";
+  level: "Beginner" | "Intermediate" | "Advanced";
   minutes: number;
   accent: string;
   build: () => WebDoc;
@@ -36,6 +36,32 @@ const text = (
     ...(href ? { href } : {}),
   });
 };
+
+/**
+ * A real label + field pair. The label points at the input's id, so
+ * clicking the words focuses the field and screen readers announce it.
+ */
+function field(
+  labelText: string,
+  input: Partial<WebNode> & { inputType?: WebNode["inputType"] },
+  style: NodeStyle = {}
+): WebNode[] {
+  const control = node("input", input);
+  const label = text("label", labelText, { fontSize: 14, fontWeight: 600, ...style });
+  label.htmlFor = control.id;
+  return [label, control];
+}
+
+function messageField(
+  labelText: string,
+  input: Partial<WebNode>,
+  style: NodeStyle = {}
+): WebNode[] {
+  const control = node("textarea", input);
+  const label = text("label", labelText, { fontSize: 14, fontWeight: 600, ...style });
+  label.htmlFor = control.id;
+  return [label, control];
+}
 
 function swatch(from: string, to: string, label: string): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="600" height="400" fill="url(#g)"/><text x="40" y="360" fill="#ffffff" font-family="sans-serif" font-size="42" font-weight="700">${label}</text></svg>`;
@@ -79,7 +105,7 @@ export const WEB_TEMPLATES: WebTemplate[] = [
   {
     id: "login-page",
     name: "Login Page",
-    description: "A centred sign-in card with an email field, password field and real validation.",
+    description: "A centred sign-in card with real labels, correct input types and browser validation.",
     category: "page",
     level: "Beginner",
     minutes: 15,
@@ -101,9 +127,21 @@ export const WEB_TEMPLATES: WebTemplate[] = [
           [
             text("heading", "Welcome back", { level: 1, fontSize: 32, fontWeight: 800 }),
             text("paragraph", "Sign in to keep building.", { color: "#a6a0c3" }),
-            node("form", { style: { gap: 12 } }, [
-              node("input", { placeholder: "Email address", inputType: "email" }),
-              node("input", { placeholder: "Password", inputType: "password" }),
+            node("form", { style: { gap: 10, margin: "8px 0 0" } }, [
+              ...field("Email address", {
+                placeholder: "you@example.com",
+                inputType: "email",
+                name: "email",
+                autocomplete: "username",
+                required: true,
+              }),
+              ...field("Password", {
+                placeholder: "Your password",
+                inputType: "password",
+                name: "password",
+                autocomplete: "current-password",
+                required: true,
+              }),
               text("button", "Sign in", {
                 background: "#6246f5",
                 color: "#f7f5ff",
@@ -111,11 +149,16 @@ export const WEB_TEMPLATES: WebTemplate[] = [
                 radius: 10,
                 fontWeight: 700,
               }),
-              text("paragraph", "No account yet? Create one →", {
-                color: "#a6a0c3",
-                fontSize: 13,
-              }),
             ]),
+            text(
+              "paragraph",
+              "Demo only: this page checks the fields in your browser. Real sign-in needs a server you control — never store real passwords in the browser.",
+              { color: "#8f89ad", fontSize: 12, margin: "8px 0 0" }
+            ),
+            text("paragraph", "No account yet? Create one →", {
+              color: "#a6a0c3",
+              fontSize: 13,
+            }),
           ]
         ),
       ]),
@@ -155,7 +198,7 @@ export const WEB_TEMPLATES: WebTemplate[] = [
             }),
           ]),
         ]),
-        footer("© 2026 Alex Chen · Built with BlissPlay Studio"),
+        footer("© 2026 Alex Chen · Built with BlissPlayStudio"),
       ]),
   },
   {
@@ -163,7 +206,7 @@ export const WEB_TEMPLATES: WebTemplate[] = [
     name: "Landing Page",
     description: "A headline, three feature cards and a clear call to action.",
     category: "page",
-    level: "Easy",
+    level: "Intermediate",
     minutes: 20,
     accent: "#65a5ff",
     build: () =>
@@ -220,9 +263,9 @@ export const WEB_TEMPLATES: WebTemplate[] = [
   {
     id: "signup-form",
     name: "Sign-up Form",
-    description: "Email, password and a consent checkbox — with a friendly success message.",
+    description: "Name, email, password and a consent checkbox — all with real labels and validation.",
     category: "page",
-    level: "Easy",
+    level: "Intermediate",
     minutes: 15,
     accent: "#34d399",
     build: () =>
@@ -242,11 +285,32 @@ export const WEB_TEMPLATES: WebTemplate[] = [
           [
             text("heading", "Create your account", { level: 1, fontSize: 30, fontWeight: 800 }),
             text("paragraph", "It takes about a minute.", { color: "#a6a0c3" }),
-            node("form", { style: { gap: 12 } }, [
-              node("input", { placeholder: "Your name", inputType: "text" }),
-              node("input", { placeholder: "Email address", inputType: "email" }),
-              node("input", { placeholder: "Choose a password", inputType: "password" }),
-              node("checkbox", { text: "I agree to be kind and safe online." }),
+            node("form", { style: { gap: 10, margin: "8px 0 0" } }, [
+              ...field("Your name", {
+                placeholder: "Alex Chen",
+                inputType: "text",
+                name: "name",
+                autocomplete: "name",
+                required: true,
+              }),
+              ...field("Email address", {
+                placeholder: "you@example.com",
+                inputType: "email",
+                name: "email",
+                autocomplete: "email",
+                required: true,
+              }),
+              ...field("Choose a password", {
+                placeholder: "At least 8 characters",
+                inputType: "password",
+                name: "new-password",
+                autocomplete: "new-password",
+                required: true,
+              }),
+              node("checkbox", {
+                text: "I agree to be kind and safe online.",
+                required: true,
+              }),
               text("button", "Create account", {
                 background: "#34d399",
                 color: "#080710",
@@ -255,6 +319,11 @@ export const WEB_TEMPLATES: WebTemplate[] = [
                 fontWeight: 800,
               }),
             ]),
+            text(
+              "paragraph",
+              "Demo only: this form does not create a real account. A real sign-up needs a secure backend and server-side validation.",
+              { color: "#8f89ad", fontSize: 12, margin: "8px 0 0" }
+            ),
           ]
         ),
       ]),
@@ -264,7 +333,7 @@ export const WEB_TEMPLATES: WebTemplate[] = [
     name: "Photo Gallery",
     description: "A responsive image grid that you can point at your own pictures.",
     category: "page",
-    level: "Easy",
+    level: "Intermediate",
     minutes: 15,
     accent: "#ffac45",
     build: () =>
@@ -283,7 +352,7 @@ export const WEB_TEMPLATES: WebTemplate[] = [
           node("image", { src: swatch("#6246f5", "#9d7bff", "05"), alt: "Night city", style: { radius: 12 } }),
           node("image", { src: swatch("#f7f5ff", "#65a5ff", "06"), alt: "Winter light", style: { radius: 12 } }),
         ]),
-        footer("Made in BlissPlay Studio"),
+        footer("Made in BlissPlayStudio"),
       ]),
   },
   {
@@ -291,7 +360,7 @@ export const WEB_TEMPLATES: WebTemplate[] = [
     name: "Resume Page",
     description: "A clean one-page CV with experience, skills and a contact link.",
     category: "page",
-    level: "Easy",
+    level: "Intermediate",
     minutes: 20,
     accent: "#9d7bff",
     build: () =>
@@ -314,7 +383,7 @@ export const WEB_TEMPLATES: WebTemplate[] = [
           text("paragraph", "2025 — now · Junior developer at a small studio. I build and test marketing pages.", {
             color: "#a6a0c3",
           }),
-          text("paragraph", "2024 · Built a photo gallery and a login page while learning with BlissPlay Studio.", {
+          text("paragraph", "2024 · Built a photo gallery and a login page while learning with BlissPlayStudio.", {
             color: "#a6a0c3",
           }),
         ]),
@@ -342,7 +411,7 @@ export const WEB_TEMPLATES: WebTemplate[] = [
     name: "Pricing Cards",
     description: "Three feature cards you can rename and reuse.",
     category: "part",
-    level: "Easy",
+    level: "Intermediate",
     minutes: 10,
     accent: "#9d7bff",
     build: () =>
@@ -390,10 +459,27 @@ export const WEB_TEMPLATES: WebTemplate[] = [
           },
           [
             text("heading", "Say hello", { level: 2, fontSize: 24, fontWeight: 800 }),
-            node("form", { style: { gap: 12 } }, [
-              node("input", { placeholder: "Your name", inputType: "text" }),
-              node("input", { placeholder: "Email address", inputType: "email" }),
-              node("input", { placeholder: "How can I help?", inputType: "text" }),
+            node("form", { style: { gap: 10, margin: "8px 0 0" } }, [
+              ...field("Your name", {
+                placeholder: "Alex Chen",
+                inputType: "text",
+                name: "name",
+                autocomplete: "name",
+                required: true,
+              }),
+              ...field("Email address", {
+                placeholder: "you@example.com",
+                inputType: "email",
+                name: "email",
+                autocomplete: "email",
+                required: true,
+              }),
+              ...messageField("Message", {
+                placeholder: "How can I help?",
+                name: "message",
+                rows: 5,
+                required: true,
+              }),
               text("button", "Send message", {
                 background: "#6246f5",
                 color: "#f7f5ff",
@@ -402,6 +488,11 @@ export const WEB_TEMPLATES: WebTemplate[] = [
                 fontWeight: 700,
               }),
             ]),
+            text(
+              "paragraph",
+              "This is a front-end demo. To receive messages, connect the form to your own server or form service.",
+              { color: "#8f89ad", fontSize: 12, margin: "8px 0 0" }
+            ),
           ]
         ),
       ]),
@@ -416,7 +507,7 @@ export const WEB_TEMPLATES: WebTemplate[] = [
     accent: "#ffac45",
     build: () =>
       doc("Button Row", [
-        node("section", { style: { padding: 16, gap: 12, align: "center" } }, [
+        node("section", { style: { padding: 24, gap: 12, direction: "row", align: "center", width: "100%" } }, [
           text("button", "Get started", {
             background: "#6246f5",
             color: "#f7f5ff",

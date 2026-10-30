@@ -23,6 +23,41 @@ function renderBody(text: string) {
   });
 }
 
+function LessonPreview({ preview }: { preview: NonNullable<import("@/lib/courses").Lesson["preview"]> }) {
+  const srcDoc = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; background: #ffffff; color: #222633; line-height: 1.55; }
+  body { padding: 18px; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+${preview.css ?? ""}
+</style>
+</head>
+<body>
+${preview.html}
+${preview.js ? `<script>${preview.js}</script>` : ""}
+</body>
+</html>`;
+
+  return (
+    <figure className="rounded-2xl border border-line overflow-hidden mt-6 bg-white">
+      <iframe
+        title="Live example for this lesson"
+        srcDoc={srcDoc}
+        sandbox="allow-scripts"
+        className="w-full block"
+        style={{ height: 230, border: 0, background: "#fff" }}
+      />
+      <figcaption className="px-4 py-2.5 text-xs text-fog border-t border-line bg-panel">
+        {preview.note ?? "This example runs in a small sandbox. Edit the code in Code Lab to make it yours."}
+      </figcaption>
+    </figure>
+  );
+}
+
 function CodeBlock({ lang, src }: { lang: string; src: string }) {
   return (
     <div className="rounded-xl border border-line bg-[#0a0a14] overflow-hidden my-4">
@@ -125,6 +160,39 @@ export default function LessonPage({ params }: { params: Promise<{ lessonId: str
             </div>
           ))}
         </div>
+
+        {lesson.preview && (
+          <section className="mt-8" aria-labelledby="lesson-preview-heading">
+            <h2 id="lesson-preview-heading" className="text-xl font-bold mb-1">
+              See it running
+            </h2>
+            <p className="text-sm text-fog">
+              A real page, not an animation. This is the kind of output your blocks produce.
+            </p>
+            <LessonPreview preview={lesson.preview} />
+          </section>
+        )}
+
+        <section className="card p-5 mt-8 border-amber/30" aria-labelledby="lesson-challenge-heading">
+          <p className="label text-amber mb-2">Try it yourself</p>
+          <h2 id="lesson-challenge-heading" className="font-extrabold mb-2">
+            Your challenge
+          </h2>
+          <p className="text-[15px] leading-relaxed text-fog">{renderBody(lesson.challenge)}</p>
+          {lesson.hint && (
+            <p className="text-sm leading-relaxed text-fog mt-3 rounded-xl border border-line bg-white/4 px-4 py-3">
+              💡 {renderBody(lesson.hint)}
+            </p>
+          )}
+          <div className="flex flex-wrap gap-2 mt-4">
+            <Link href="/dashboard/new" className="btn btn-primary btn-sm">
+              Build this page
+            </Link>
+            <Link href="/lab" className="btn btn-ghost btn-sm">
+              Try it in Code Lab
+            </Link>
+          </div>
+        </section>
 
         {/* quiz */}
         <div className="card grad-border p-6 mt-8">
