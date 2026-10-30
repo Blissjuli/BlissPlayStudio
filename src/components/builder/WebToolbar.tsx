@@ -1,9 +1,10 @@
 "use client";
 
 // Top toolbar: project name, autosave state, device sizes, history,
-// preview, export and publish.
+// preview, project files, HTML download and publish.
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { useWebBuilder } from "@/lib/webbuilder/store";
 
 interface Props {
@@ -11,6 +12,9 @@ interface Props {
   onTogglePreview: () => void;
   onPublish: () => void;
   onExport: () => void;
+  onSaveProject: () => void;
+  onOpenProject: (file: File) => void;
+  fileBusy?: boolean;
 }
 
 const DEVICES = [
@@ -19,7 +23,15 @@ const DEVICES = [
   { id: "phone", label: "Phone", width: "390px", hint: "390 px" },
 ] as const;
 
-export default function WebToolbar({ previewing, onTogglePreview, onPublish, onExport }: Props) {
+export default function WebToolbar({
+  previewing,
+  onTogglePreview,
+  onPublish,
+  onExport,
+  onSaveProject,
+  onOpenProject,
+  fileBusy,
+}: Props) {
   const doc = useWebBuilder((state) => state.doc);
   const device = useWebBuilder((state) => state.device);
   const setDevice = useWebBuilder((state) => state.setDevice);
@@ -29,6 +41,30 @@ export default function WebToolbar({ previewing, onTogglePreview, onPublish, onE
   const redo = useWebBuilder((state) => state.redo);
   const canUndo = useWebBuilder((state) => state.past.length > 0);
   const canRedo = useWebBuilder((state) => state.future.length > 0);
+
+  const menuRef = useRef<HTMLDetailsElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const closeMenu = () => {
+    if (menuRef.current) menuRef.current.open = false;
+  };
+
+  // Close the menu when clicking elsewhere or pressing Escape.
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (target instanceof Node && !menuRef.current?.contains(target)) closeMenu();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeMenu();
+    };
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
 
   if (!doc) return null;
 
@@ -105,9 +141,66 @@ export default function WebToolbar({ previewing, onTogglePreview, onPublish, onE
         >
           {previewing ? "Edit" : "Preview"}
         </button>
-        <button type="button" className="btn btn-ghost btn-sm wb-optional" onClick={onExport}>
-          Export HTML
-        </button>
+
+        <details className="wb-menu" ref={menuRef}>
+          <summary className="btn btn-ghost btn-sm" aria-label="File menu">
+            File <span aria-hidden="true">▾</span>
+          </summary>
+          <div className="wb-menu-panel" role="menu" aria-label="Project file">
+            <button
+              type="button"
+              role="menuitem"
+              className="wb-menu-item"
+              disabled={fileBusy}
+              onClick={() => {
+                closeMenu();
+                onSaveProject();
+              }}
+            >
+              <span className="wb-menu-title">Save project file</span>
+              <span className="wb-menu-hint">.blissweb — open it later to keep editing</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="wb-menu-item"
+              disabled={fileBusy}
+              onClick={() => {
+                closeMenu();
+                fileRef.current?.click();
+              }}
+            >
+              <span className="wb-menu-title">{fileBusy ? "Opening…" : "Open project file…"}</span>
+              <span className="wb-menu-hint">.blissweb or .json from your computer</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="wb-menu-item"
+              onClick={() => {
+                closeMenu();
+                onExport();
+              }}
+            >
+              <span className="wb-menu-title">Download HTML</span>
+              <span className="wb-menu-hint">.html — a finished page you can host</span>
+            </button>
+          </div>
+        </details>
+
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".blissweb,.json,application/json"
+          className="sr-only"
+          tabIndex={-1}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (file) onOpenProject(file);
+          }}
+        />
+
         <button type="button" className="btn btn-primary btn-sm" onClick={onPublish}>
           Publish
         </button>

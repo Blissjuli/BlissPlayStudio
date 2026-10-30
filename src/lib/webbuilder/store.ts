@@ -25,6 +25,9 @@ import {
 
 const INDEX_KEY = "blissweb:index";
 const DOC_PREFIX = "blissweb:doc:";
+/** Shown when the browser refuses to store an imported page. */
+export const STORAGE_FULL_MESSAGE =
+  "This browser is out of space for saved pages. Delete a page in My Projects, then try again.";
 const PLACEHOLDER =
   "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjMzAyNjRmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNjI0NmY1Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSI0MCIgeT0iMzYwIiBmaWxsPSIjZjdmNWZmIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSI0MCI+WW91ciBwaWN0dXJlPC90ZXh0Pjwvc3ZnPg==";
 
@@ -97,6 +100,26 @@ export function createWebDoc(templateId?: string): WebDoc {
   doc.updatedAt = doc.createdAt = Date.now();
   saveWebDoc(doc);
   return doc;
+}
+
+/**
+ * Stores a document that came from a project file. If this browser already
+ * has a page with the same id, the import becomes a separate copy so the
+ * existing work is never overwritten. `stored` is false when the browser
+ * refuses to save (for example, storage is full).
+ */
+export function importWebDoc(doc: WebDoc): { doc: WebDoc; stored: boolean } {
+  const collision = loadWebDoc(doc.id) !== null;
+  const next: WebDoc = collision
+    ? {
+        ...doc,
+        id: uid("web"),
+        name: `${doc.name} (imported)`.slice(0, 80),
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      }
+    : doc;
+  return { doc: next, stored: saveWebDoc(next) };
 }
 
 function nodeFor(type: WebNodeType): WebNode {

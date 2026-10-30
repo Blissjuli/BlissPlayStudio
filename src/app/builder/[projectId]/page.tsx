@@ -9,7 +9,22 @@ import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Modal from "@/components/ui/Modal";
 import { buildCode } from "@/lib/webbuilder/code";
-import { useWebBuilder, createWebDoc, saveWebDoc } from "@/lib/webbuilder/store";
+import {
+  MAX_PROJECT_FILE_BYTES,
+  WEBSITE_FILE_EXT,
+  ProjectFileError,
+  readProjectFile,
+  stashProjectNotice,
+  takeProjectNotice,
+  writeProjectFile,
+} from "@/lib/webbuilder/projectFile";
+import {
+  STORAGE_FULL_MESSAGE,
+  createWebDoc,
+  importWebDoc,
+  saveWebDoc,
+  useWebBuilder,
+} from "@/lib/webbuilder/store";
 import { countNodes, type WebNodeType } from "@/lib/webbuilder/types";
 import WebCanvas from "@/components/builder/WebCanvas";
 import WebInspector from "@/components/builder/WebInspector";
@@ -36,6 +51,21 @@ function slug(value: string): string {
   );
 }
 
+/** Downloads text as a file without needing a server round-trip. */
+function download(content: string, filename: string, type: string): void {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
+
+const MAX_PROJECT_FILE = MAX_PROJECT_FILE_BYTES;
+
 export default function BuilderPage() {
   const params = useParams<{ projectId: string }>();
   const projectId = Array.isArray(params.projectId) ? params.projectId[0] : params.projectId;
@@ -57,6 +87,14 @@ export default function BuilderPage() {
   const [publishOpen, setPublishOpen] = useState(false);
   const [mobileTab, setMobileTab] = useState<MobileTab>("canvas");
   const [notice, setNotice] = useState("");
+  const [fileBusy, setFileBusy] = useState(false);
+
+  // Toast notices disappear on their own.
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(""), 3600);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
   useEffect(() => {
     if (!projectId) {
@@ -65,6 +103,11 @@ export default function BuilderPage() {
     }
     const ok = load(projectId);
     setStatus(ok ? "ready" : "missing");
+    if (ok) {
+      // A project file opened elsewhere hands us a confirmation message.
+      const pending = takeProjectNotice(projectId);
+      if (pending) setNotice(pending);
+    }
   }, [projectId, load]);
 
   // Flush the latest edits if the tab closes or the route changes quickly.
@@ -149,17 +192,58 @@ export default function BuilderPage() {
 
   const handleExport = useCallback(() => {
     if (!doc || !code) return;
-    const blob = new Blob([code.full], { type: "text/html;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = `${slug(doc.name)}.html`;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
+    download(code.full, `${slug(doc.name)}.html`, "text/html;charset=utf-8");
     setNotice("HTML file downloaded.");
   }, [doc, code]);
+
+  const handleSaveProject = useCallback(() => {
+    if (!doc) return;
+    saveWebDoc(doc);
+    download(
+      writeProjectFile(doc),
+      `${slug(doc.name)}.${WEBSITE_FILE_EXT}`,
+      "application/json;charset=utf-8"
+    );
+    setNotice("Project file saved to your computer. Open it later with File → Open project file.");
+  }, [doc]);
+
+  const handleOpenProject = useCallback(
+    async (file: File) => {
+      setFileBusy(true);
+      try {
+        if (file.size > MAX_PROJECT_FILE) {
+          throw new ProjectFileError("That file is too large to be a page project.");
+        }
+        const text = await file.text();
+        const imported = readProjectFile(text);
+        const { doc: saved, stored } = importWebDoc(imported);
+        if (!stored) throw new ProjectFileError(STORAGE_FULL_MESSAGE);
+        const message =
+          saved.name === imported.name
+            ? `Opened “${saved.name}”.`
+            : `Opened “${saved.name}” — kept your existing page too.`;
+
+        if (saved.id === projectId) {
+          // Re-opening the page that is already on screen: replace it in place.
+          load(saved.id);
+          router.replace(`/builder/${saved.id}`);
+          setNotice(message);
+        } else {
+          stashProjectNotice(saved.id, message);
+          router.push(`/builder/${saved.id}`);
+        }
+      } catch (error) {
+        setNotice(
+          error instanceof ProjectFileError
+            ? error.message
+            : "That file could not be opened. Choose a .blissweb project file."
+        );
+      } finally {
+        setFileBusy(false);
+      }
+    },
+    [load, projectId, router]
+  );
 
   const startBlank = () => {
     const created = createWebDoc();
@@ -183,12 +267,26 @@ export default function BuilderPage() {
           <h1 className="text-2xl font-extrabold">This page isn’t in this browser</h1>
           <p className="text-sm text-fog mt-2">
             Pages are saved in the browser you built them in. Pick a template to
-            start a new one, or open one of your saved projects.
+            start a new one, or open a <strong>.blissweb</strong> project file
+            you saved to this computer.
           </p>
           <div className="flex flex-wrap justify-center gap-3 mt-6">
             <Link href="/dashboard/new" className="btn btn-primary">
               Pick a template
             </Link>
+            <label className="btn btn-ghost">
+              {fileBusy ? "Opening…" : "Open a project file"}
+              <input
+                type="file"
+                accept=".blissweb,.json,application/json"
+                className="sr-only"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  if (file) void handleOpenProject(file);
+                }}
+              />
+            </label>
             <button type="button" className="btn btn-ghost" onClick={startBlank}>
               Start a blank page
             </button>
@@ -207,6 +305,9 @@ export default function BuilderPage() {
         onTogglePreview={() => setPreviewing((value) => !value)}
         onPublish={() => setPublishOpen(true)}
         onExport={handleExport}
+        onSaveProject={handleSaveProject}
+        onOpenProject={handleOpenProject}
+        fileBusy={fileBusy}
       />
 
       <div className={`wb-work wb-tab-${mobileTab}`}>
@@ -262,9 +363,9 @@ export default function BuilderPage() {
         ))}
       </div>
 
-      <p className="sr-only" role="status" aria-live="polite">
+      <div className={`wb-toast${notice ? " is-on" : ""}`} role="status" aria-live="polite">
         {notice}
-      </p>
+      </div>
 
       <Modal open={publishOpen} onClose={() => setPublishOpen(false)} title="Publish this page">
         <div className="space-y-4 text-sm">
@@ -290,6 +391,11 @@ export default function BuilderPage() {
             Your page is saved in this browser. Download the complete HTML file
             and upload it to any host — Netlify Drop, GitHub Pages or your
             school server.
+          </p>
+          <p className="text-fog">
+            To keep editing later — even on another computer — use{" "}
+            <strong>File → Save project file</strong> to download the editable{" "}
+            <code>.blissweb</code> file.
           </p>
           <div className="flex flex-wrap gap-2 justify-end">
             <button type="button" className="btn btn-ghost" onClick={() => setPublishOpen(false)}>

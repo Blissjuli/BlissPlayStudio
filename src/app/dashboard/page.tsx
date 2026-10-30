@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import Modal from "@/components/ui/Modal";
@@ -21,7 +21,15 @@ import { createProjectDoc } from "@/lib/defaults";
 import type { ProjectDoc } from "@/lib/types";
 import { buildCode } from "@/lib/webbuilder/code";
 import {
+  MAX_PROJECT_FILE_BYTES,
+  ProjectFileError,
+  readProjectFile,
+  stashProjectNotice,
+} from "@/lib/webbuilder/projectFile";
+import {
+  STORAGE_FULL_MESSAGE,
   deleteWebDoc,
+  importWebDoc,
   listWebDocs,
   loadWebDoc,
   type ProjectSummary,
@@ -45,6 +53,9 @@ export default function DashboardPage() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [renaming, setRenaming] = useState<ProjectIndexEntry | null>(null);
   const [renameVal, setRenameVal] = useState("");
+  const [fileBusy, setFileBusy] = useState(false);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     init();
@@ -52,6 +63,36 @@ export default function DashboardPage() {
     setProjects(listLocalProjects());
     setWebProjects(listWebDocs());
   }, [init]);
+
+  const doOpenProjectFile = async (file: File) => {
+    setFileBusy(true);
+    setFileError(null);
+    try {
+      if (file.size > MAX_PROJECT_FILE_BYTES) {
+        throw new ProjectFileError("That file is too large to be a page project.");
+      }
+      const text = await file.text();
+      const imported = readProjectFile(text);
+      const { doc: saved, stored } = importWebDoc(imported);
+      if (!stored) throw new ProjectFileError(STORAGE_FULL_MESSAGE);
+      setWebProjects(listWebDocs());
+      stashProjectNotice(
+        saved.id,
+        saved.name === imported.name
+          ? `Opened “${saved.name}”.`
+          : `Opened “${saved.name}” — kept your existing page too.`
+      );
+      router.push(`/builder/${saved.id}`);
+    } catch (error) {
+      setFileError(
+        error instanceof ProjectFileError
+          ? error.message
+          : "That file could not be opened. Choose a .blissweb project file."
+      );
+    } finally {
+      setFileBusy(false);
+    }
+  };
 
   const doDeleteWeb = (entry: ProjectSummary) => {
     if (!confirm(`Delete "${entry.name}"? The page cannot be recovered.`)) return;
@@ -128,6 +169,26 @@ export default function DashboardPage() {
             <button className="btn btn-ghost px-4 py-3 text-base" onClick={() => setPickerOpen(true)}>
               + New game
             </button>
+            <button
+              className="btn btn-ghost px-4 py-3 text-base"
+              onClick={() => fileRef.current?.click()}
+              disabled={fileBusy}
+              title="Open a .blissweb project file saved on this computer"
+            >
+              {fileBusy ? "Opening…" : "Open file"}
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".blissweb,.json,application/json"
+              className="sr-only"
+              tabIndex={-1}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (file) void doOpenProjectFile(file);
+              }}
+            />
             {isAdmin && (
               <a href="/bliss" className="btn btn-ghost px-4 py-3 text-base">
                 🔑 Admin Panel
@@ -135,6 +196,16 @@ export default function DashboardPage() {
             )}
           </div>
         </div>
+
+        {fileError && (
+          <p
+            className="card p-3 mb-4 text-sm"
+            role="alert"
+            style={{ color: "#fda4af", borderColor: "rgba(251,113,133,.35)" }}
+          >
+            {fileError}
+          </p>
+        )}
 
         <div className="grid lg:grid-cols-3 gap-5">
           {/* projects */}

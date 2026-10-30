@@ -1,6 +1,15 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildCode, escapeHtml, safeCssValue, safeUrl } from "@/lib/webbuilder/code";
+import {
+  MAX_PROJECT_FILE_BYTES,
+  WEBSITE_FILE_FORMAT,
+  ProjectFileError,
+  readProjectFile,
+  stashProjectNotice,
+  takeProjectNotice,
+  writeProjectFile,
+} from "@/lib/webbuilder/projectFile";
 import { WEB_TEMPLATES, emptyWebDoc, getWebTemplate } from "@/lib/webbuilder/templates";
 import {
   cloneWithNewIds,
@@ -15,6 +24,7 @@ import {
 import {
   createWebDoc,
   deleteWebDoc,
+  importWebDoc,
   listWebDocs,
   loadWebDoc,
   saveWebDoc,
@@ -211,5 +221,190 @@ describe("website builder storage", () => {
     const docToSave = emptyWebDoc("Round trip");
     expect(saveWebDoc(docToSave)).toBe(true);
     expect(loadWebDoc(docToSave.id)?.name).toBe("Round trip");
+  });
+
+  it("imports a project file without overwriting an existing page", () => {
+    const original = createWebDoc("portfolio");
+    const { doc: imported, stored } = importWebDoc({ ...original, name: "Portfolio" });
+
+    expect(stored).toBe(true);
+    expect(imported.id).not.toBe(original.id);
+    expect(imported.name).toBe("Portfolio (imported)");
+    expect(loadWebDoc(original.id)?.name).toBe("Portfolio");
+    expect(loadWebDoc(imported.id)?.name).toBe("Portfolio (imported)");
+  });
+
+  it("reports a failed save instead of pretending the import worked", () => {
+    const original = emptyWebDoc("No room");
+    const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("Quota exceeded", "QuotaExceededError");
+    });
+    try {
+      const result = importWebDoc(original);
+      expect(result.stored).toBe(false);
+      expect(result.doc.id).toBe(original.id);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+});
+
+describe("website builder project files", () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+  });
+
+  it("round-trips a saved page code-for-code", () => {
+    for (const template of WEB_TEMPLATES) {
+      const original = template.build();
+      const text = writeProjectFile(original, new Date("2026-01-02T03:04:05Z"));
+      const parsed = JSON.parse(text) as { format: string; doc: WebDoc };
+      expect(parsed.format).toBe(WEBSITE_FILE_FORMAT);
+      expect(text).toContain('"exportedAt": "2026-01-02T03:04:05.000Z"');
+
+      const restored = readProjectFile(text);
+      expect(restored.name).toBe(original.name);
+      expect(restored.id).toBe(original.id);
+      expect(buildCode(restored).full).toBe(buildCode(original).full);
+    }
+  });
+
+  it("rejects files that are not page projects", () => {
+    expect(() => readProjectFile("")).toThrow(ProjectFileError);
+    expect(() => readProjectFile("not json")).toThrow(ProjectFileError);
+    expect(() => readProjectFile("[]")).toThrow(ProjectFileError);
+    expect(() => readProjectFile(JSON.stringify({ format: WEBSITE_FILE_FORMAT, version: 9, doc: {} }))).toThrow(
+      /newer version/
+    );
+    expect(() => readProjectFile(JSON.stringify({ version: 1 }))).toThrow(/no page blocks/);
+  });
+
+  it("rejects unknown block types instead of silently dropping them", () => {
+    const text = JSON.stringify({
+      format: WEBSITE_FILE_FORMAT,
+      version: 1,
+      doc: {
+        version: 1,
+        id: "web_x",
+        name: "Bad",
+        createdAt: 1,
+        updatedAt: 1,
+        nodes: [{ id: "a", type: "script", style: {}, children: [] }],
+      },
+    });
+    expect(() => readProjectFile(text)).toThrow(/block type/);
+  });
+
+  it("rejects pages that exceed the block limit", () => {
+    const nodes = Array.from({ length: 201 }, (_, index) => ({
+      id: `n${index}`,
+      type: "paragraph",
+      text: "Hi",
+      style: {},
+      children: [],
+    }));
+    const text = JSON.stringify({
+      format: WEBSITE_FILE_FORMAT,
+      version: 1,
+      doc: { version: 1, id: "web_big", name: "Big", nodes },
+    });
+    expect(() => readProjectFile(text)).toThrow(/limit/);
+  });
+
+  it("strips unsafe styles, links and images from a hand-edited file", () => {
+    const text = JSON.stringify({
+      format: WEBSITE_FILE_FORMAT,
+      version: 1,
+      doc: {
+        version: 1,
+        id: "web_dirty",
+        name: "<b>My page</b>",
+        nodes: [
+          {
+            id: "s",
+            type: "section",
+            style: { background: "red;}</style><script>alert(1)</script>", width: "url(x)" },
+            children: [
+              {
+                id: "a",
+                type: "link",
+                text: "Bad",
+                href: "javascript:alert(1)",
+                style: {},
+                children: [],
+              },
+              {
+                id: "img",
+                type: "image",
+                src: "javascript:alert(1)",
+                alt: "x",
+                style: {},
+                children: [],
+              },
+            ],
+          },
+        ],
+      },
+    });
+
+    const restored = readProjectFile(text);
+    const sectionNode = restored.nodes[0];
+    expect(sectionNode.style.background).toBeUndefined();
+    expect(sectionNode.style.width).toBeUndefined();
+    expect(sectionNode.children[0].href).toBeUndefined();
+    expect(sectionNode.children[1].src).toBeUndefined();
+
+    const built = buildCode(restored).full;
+    expect(built).not.toContain("</style><script>");
+    expect(built).not.toContain("javascript:");
+  });
+
+  it("repairs invalid and duplicate block ids", () => {
+    const text = JSON.stringify({
+      format: WEBSITE_FILE_FORMAT,
+      version: 1,
+      doc: {
+        version: 1,
+        id: "not a valid id!",
+        name: "Ids",
+        nodes: [
+          { id: "same", type: "paragraph", text: "One", style: {}, children: [] },
+          { id: "same", type: "paragraph", text: "Two", style: {}, children: [] },
+          { id: "spaces here", type: "paragraph", text: "Three", style: {}, children: [] },
+        ],
+      },
+    });
+
+    const restored = readProjectFile(text);
+    expect(restored.id).toMatch(/^web_/);
+    const ids = restored.nodes.map((item) => item.id);
+    expect(new Set(ids).size).toBe(3);
+    expect(ids[0]).toBe("same");
+    expect(ids[1]).not.toBe("same");
+  });
+
+  it("keeps the file-size guard small enough for a normal page", () => {
+    expect(MAX_PROJECT_FILE_BYTES).toBeGreaterThan(100_000);
+  });
+
+  it("hands a one-shot notice to the page that opened the file", () => {
+    expect(takeProjectNotice("web_a")).toBeNull();
+    stashProjectNotice("web_a", "Opened “Portfolio”.");
+    expect(takeProjectNotice("web_a")).toBe("Opened “Portfolio”.");
+    // The message is consumed, so a later reload does not repeat it.
+    expect(takeProjectNotice("web_a")).toBeNull();
+  });
+
+  it("never shows a notice on a different page", () => {
+    stashProjectNotice("web_a", "Opened “Portfolio”.");
+    expect(takeProjectNotice("web_b")).toBeNull();
+    // The mismatch is dropped rather than saved for later.
+    expect(takeProjectNotice("web_a")).toBeNull();
+  });
+
+  it("replaces an older notice instead of queueing stale messages", () => {
+    stashProjectNotice("web_a", "First");
+    stashProjectNotice("web_a", "Second");
+    expect(takeProjectNotice("web_a")).toBe("Second");
   });
 });
