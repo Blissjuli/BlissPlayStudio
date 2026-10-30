@@ -44,12 +44,12 @@ export default function LoginPage() {
         )}
         <form onSubmit={submit} className="space-y-4">
           <div>
-            <label className="label block mb-1.5">Email</label>
-            <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+            <label className="label block mb-1.5" htmlFor="login-email">Email</label>
+            <input id="login-email" name="email" autoComplete="username" className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
           </div>
           <div>
-            <label className="label block mb-1.5">Password</label>
-            <input className="input" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
+            <label className="label block mb-1.5" htmlFor="login-password">Password</label>
+            <input id="login-password" name="password" autoComplete="current-password" className="input" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
           </div>
           {err && (
             <div className="text-sm text-rose bg-rose/10 border border-rose/30 rounded-lg px-3 py-2">

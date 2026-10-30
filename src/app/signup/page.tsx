@@ -67,20 +67,23 @@ export default function SignupPage() {
         <p className="text-sm text-fog mb-6">Free forever. Build your first page today.</p>
         <form onSubmit={submit} className="space-y-4">
           <div>
-            <label className="label block mb-1.5">Display name</label>
-            <input className="input" required value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="PixelWizard" />
+            <label className="label block mb-1.5" htmlFor="signup-name">Display name</label>
+            <input id="signup-name" name="displayName" autoComplete="nickname" className="input" required value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="PixelWizard" />
           </div>
           <div>
-            <label className="label block mb-1.5">Email</label>
-            <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
+            <label className="label block mb-1.5" htmlFor="signup-email">Email</label>
+            <input id="signup-email" name="email" autoComplete="username" className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
           </div>
           <div>
-            <label className="label block mb-1.5">Password</label>
-            <input className="input" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" />
+            <label className="label block mb-1.5" htmlFor="signup-password">Password</label>
+            <input id="signup-password" name="new-password" autoComplete="new-password" className="input" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" />
           </div>
           <div>
-            <label className="label block mb-1.5">Birth year (for safety settings)</label>
+            <label className="label block mb-1.5" htmlFor="signup-birth-year">Birth year (for safety settings)</label>
             <input
+              id="signup-birth-year"
+              name="birthYear"
+              autoComplete="bday-year"
               className="input"
               inputMode="numeric"
               value={birthYear}
@@ -90,11 +93,12 @@ export default function SignupPage() {
             {isChild && (
               <>
                 <div className="mt-3">
-                  <label className="label block mb-1.5">Parent / guardian email</label>
-                  <input className="input" type="email" value={guardianEmail} onChange={(e) => setGuardianEmail(e.target.value)} placeholder="parent@example.com" />
+                  <label className="label block mb-1.5" htmlFor="signup-guardian-email">Parent / guardian email</label>
+                  <input id="signup-guardian-email" name="guardianEmail" autoComplete="email" className="input" type="email" value={guardianEmail} onChange={(e) => setGuardianEmail(e.target.value)} placeholder="parent@example.com" />
                 </div>
                 <p className="text-xs text-fog mt-2">
-                  🛡️ Kids mode: sharing stays private and purchases require a guardian.
+                  🛡️ Kids mode marks this account as under 13. Projects stay in
+                  this browser and there is nothing to buy.
                 </p>
               </>
             )}
@@ -103,8 +107,11 @@ export default function SignupPage() {
           {/* Admin code — only shown if NEXT_PUBLIC_ADMIN_CODE is configured */}
           {showAdminField && (
             <div className="rounded-xl border border-accent/20 bg-accent/5 p-4">
-              <label className="label block mb-1.5 text-accent">🔑 Admin Code (optional)</label>
+              <label className="label block mb-1.5 text-accent" htmlFor="signup-admin-code">🔑 Admin Code (optional)</label>
               <input
+                id="signup-admin-code"
+                name="adminCode"
+                autoComplete="one-time-code"
                 className="input"
                 type="password"
                 value={adminCode}

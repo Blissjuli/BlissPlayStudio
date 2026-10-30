@@ -73,11 +73,12 @@ export default function SettingsPage() {
         {/* profile */}
         <section className="card p-6">
           <h2 className="font-extrabold mb-4">Profile</h2>
-          <label className="label block mb-1.5">Display name</label>
-          <input className="input max-w-sm" value={user ? name : "Playing offline"} disabled={!user} />
+          <label className="label block mb-1.5" htmlFor="settings-display-name">Display name</label>
+          <input id="settings-display-name" name="displayName" autoComplete="nickname" className="input max-w-sm" value={user ? name : "Browsing offline"} disabled={!user} />
           {!user && (
             <p className="text-xs text-fog mt-2">
-              You're not signed in — create a free account to sync across devices.
+              You're not signed in — create a free account to keep your profile
+              and learning progress when cloud saves are available.
             </p>
           )}
           <div className="mt-3 text-xs text-fog">
@@ -94,8 +95,11 @@ export default function SettingsPage() {
             </p>
             <form onSubmit={handleClaimAdmin} className="flex gap-3 items-end">
               <div className="flex-1">
-                <label className="label block mb-1.5">Admin code</label>
+                <label className="label block mb-1.5" htmlFor="settings-admin-code">Admin code</label>
                 <input
+                  id="settings-admin-code"
+                  name="adminCode"
+                  autoComplete="one-time-code"
                   className="input"
                   type="password"
                   value={adminCode}
@@ -128,36 +132,32 @@ export default function SettingsPage() {
 
         {/* parent / guardian */}
         <section className="card p-6">
-          <h2 className="font-extrabold mb-1">👨‍👩‍👧 Parent & guardian controls</h2>
+          <h2 className="font-extrabold mb-1">👨‍👩‍👧 Parent & guardian notes</h2>
           <p className="text-xs text-fog mb-4">
-            Accounts created with an age under 13 get Kids Mode automatically.
+            BlissPlayStudio has no ads, purchases, public profiles or chat in the
+            website builder. Projects stay in this browser.
           </p>
           <div className="space-y-3 text-sm">
             <div className="flex items-center justify-between rounded-xl border border-line px-4 py-3">
               <div>
-                <div className="font-bold">Kids Mode</div>
-                <div className="text-xs text-fog">{user?.isChild ? "Active — sharing stays private" : "Not active"}</div>
+                <div className="font-bold">Kids Mode flag</div>
+                <div className="text-xs text-fog">
+                  Set when an account is created with a guardian email.
+                </div>
               </div>
               <span className="chip">{user?.isChild ? "ON" : "OFF"}</span>
             </div>
             <div className="flex items-center justify-between rounded-xl border border-line px-4 py-3">
               <div>
-                <div className="font-bold">Community access</div>
-                <div className="text-xs text-fog">Requires guardian permission for under-13s</div>
-              </div>
-              <span className="chip">{user?.isChild ? "Locked" : "Default"}</span>
-            </div>
-            <div className="flex items-center justify-between rounded-xl border border-line px-4 py-3">
-              <div>
                 <div className="font-bold">Purchases</div>
-                <div className="text-xs text-fog">Always require guardian approval</div>
+                <div className="text-xs text-fog">There is nothing to buy in this studio.</div>
               </div>
-              <span className="chip">Guardian only</span>
+              <span className="chip">None</span>
             </div>
           </div>
           <p className="text-[11px] text-fog/70 mt-4">
-            🛡️ BlissPlay never encourages children to purchase. Full family plans and
-            guardian dashboards arrive with Phase 4.
+            🛡️ The Kids Mode flag does not add extra content filtering. Ask a
+            guardian before publishing a page on the public web.
           </p>
         </section>
 
@@ -187,9 +187,9 @@ export default function SettingsPage() {
             </button>
           </div>
           <p className="text-xs text-fog mt-3 leading-relaxed">
-            Privacy-first: in offline mode everything lives only in this browser.
-            In cloud mode we store your account email, projects and learning
-            progress — nothing else. No trackers, no ads, no profiling.
+            Privacy-first: everything you build is stored in this browser. If the
+            cloud backend is available, a signed-in account also mirrors its
+            email and learning progress — no ads, trackers or profiling.
           </p>
         </section>
 
@@ -198,7 +198,7 @@ export default function SettingsPage() {
           <h2 className="font-extrabold mb-3">What this studio does today</h2>
           <ul className="grid sm:grid-cols-2 gap-2 text-sm text-fog">
             <li>✅ Visual website builder with real HTML, CSS and JavaScript</li>
-            <li>✅ 16 beginner lessons and an in-page Code Lab</li>
+            <li>✅ 16 short lessons and an in-page Code Lab</li>
             <li>✅ Export a page as files or save a portable .blissweb project</li>
             <li>✅ Projects stay in your browser — no paid plan required</li>
           </ul>
