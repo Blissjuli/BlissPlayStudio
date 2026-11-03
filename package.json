@@ -2,7 +2,7 @@
   "name": "blissplay-studio",
   "version": "0.1.0",
   "private": true,
-  "description": "BlissPlay Studio — Build. Play. Learn. Create. A visual game builder that teaches real HTML, CSS and JavaScript.",
+  "description": "BlissPlayStudio — Learn. Build. Code. Create. A beginner-friendly website builder that teaches real HTML, CSS and JavaScript.",
   "engines": {
     "node": ">=18.18"
   },

@@ -666,7 +666,7 @@ input[type="color"] {
    STEP 1 — SEMANTIC EDITOR DESIGN TOKENS (single source of truth)
    .editor-scratch is applied EXACTLY ONCE at the editor root
    (EditorShell). Every editor component reads ONLY these tokens
-   via bg-[var(--editor-*)] / text-[var(--editor-*)] / border-*.
+   through semantic background, text and border utilities.
    Swap the values here to re-theme the whole editor. The rest of
    the site stays on the global dark (:root --color-*) theme.
    ═══════════════════════════════════════════════════════════ */

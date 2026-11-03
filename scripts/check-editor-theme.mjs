@@ -4,7 +4,7 @@
  * Enforcement guard for editor theming.
  *
  * Editor components must use ONLY semantic tokens
- *   bg-[var(--editor-*)] / text-[var(--editor-*)] / border-*[...]
+ *   (background, text and border utilities backed by --editor-*)
  * defined once in .editor-scratch (see globals.css).
  *
  * This script fails if any raw Tailwind theme color utility
@@ -238,8 +238,8 @@ if (totalHits > 0) {
   );
   for (const [file, n] of perFile) console.error(`  - ${file} (${n})`);
   console.error(
-    "\nReplace them with semantic tokens: bg-[var(--editor-*)] / text-[var(--editor-*)] / border-*.\n" +
-      "See editor-theme.css § .editor-scratch for the full token list.\n" +
+    "\nReplace them with semantic tokens backed by --editor-* (background, text and border utilities).\n" +
+      "See globals.css § .editor-scratch for the full token list.\n" +
       `To opt a file out, add "${IGNORE_DIRECTIVE}" to its header comment.`
   );
   process.exit(1);
