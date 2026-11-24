@@ -162,7 +162,10 @@ export default function LandingPage() {
               className="mt-9 flex flex-wrap items-center justify-center gap-3 slide-up"
               style={{ animationDelay: "180ms" }}
             >
-              <Link href="/dashboard/new" className="btn btn-primary text-base px-7 py-3.5">
+              <Link href="/demo" className="btn btn-primary text-base px-7 py-3.5" data-testid="try-demo">
+                Try it now — no sign-up
+              </Link>
+              <Link href="/dashboard/new" className="btn btn-ghost text-base px-7 py-3.5">
                 Start Building
               </Link>
               <Link href="#how-it-works" className="btn btn-ghost text-base px-7 py-3.5">

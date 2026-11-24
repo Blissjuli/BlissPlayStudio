@@ -57,6 +57,19 @@ export interface WebNode {
   children: WebNode[];
 }
 
+export interface WebTheme {
+  background: string;
+  surface: string;
+  panel: string;
+  text: string;
+  muted: string;
+  primary: string;
+  accent: string;
+  border: string;
+  font: "sans" | "serif" | "mono";
+  radius: number;
+}
+
 export interface WebDoc {
   version: 1;
   id: string;
@@ -67,6 +80,10 @@ export interface WebDoc {
   createdAt: number;
   updatedAt: number;
   nodes: WebNode[];
+  /** Page-wide design tokens. Missing on old files; defaults are applied. */
+  theme?: WebTheme;
+  /** Title of the shared page this project was remixed from. */
+  remixOf?: string;
 }
 
 export const CONTAINERS: WebNodeType[] = [

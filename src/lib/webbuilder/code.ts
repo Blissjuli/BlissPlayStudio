@@ -1,6 +1,7 @@
 // Real HTML/CSS/JS generation for the website builder.
 
 import type { NodeStyle, WebDoc, WebNode } from "./types";
+import { themeColour, themeCss, themeFor } from "./theme";
 
 export function escapeHtml(value: string): string {
   return value
@@ -48,8 +49,8 @@ function fieldId(nodeOrId: WebNode | string): string {
 
 function declarations(style: NodeStyle): string[] {
   const out: string[] = [];
-  const background = safeCssValue(style.background);
-  const color = safeCssValue(style.color);
+  const background = themeColour(safeCssValue(style.background));
+  const color = themeColour(safeCssValue(style.color));
   const width = safeCssValue(style.width);
   const margin = safeCssValue(style.margin);
   if (background) out.push(`background:${background}`);
@@ -66,7 +67,7 @@ function declarations(style: NodeStyle): string[] {
   }
   if (margin) out.push(`margin:${margin}`);
   if (style.grid) out.push(`display:grid`, `grid-template-columns:repeat(${style.grid}, minmax(0, 1fr))`);
-  if (style.border) out.push("border:1px solid #30264f");
+  if (style.border) out.push("border:1px solid var(--wb-border)");
   return out;
 }
 
@@ -84,27 +85,27 @@ function renderNode(node: WebNode, depth: number, labelled: Set<string>): string
     .join("\n");
 
   const wrap = (tag: string, inner: string, attrs = "") =>
-    `${pad}<${tag}${attrs} class="${klass}">${inner}${
+    `${pad}<${tag}${attrs} class="${klass}" data-wb-id="${node.id}">${inner}${
       inner.includes("\n") ? `\n${pad}` : ""
     }</${tag}>`;
 
   switch (node.type) {
     case "heading": {
       const tag = `h${node.level ?? 2}`;
-      return `${pad}<${tag} class="${klass}">${text}</${tag}>`;
+      return `${pad}<${tag} class="${klass}" data-wb-id="${node.id}">${text}</${tag}>`;
     }
     case "paragraph":
-      return `${pad}<p class="${klass}">${text}</p>`;
+      return `${pad}<p class="${klass}" data-wb-id="${node.id}">${text}</p>`;
     case "button":
-      return `${pad}<button type="button" class="${klass}">${text}</button>`;
+      return `${pad}<button type="button" class="${klass}" data-wb-id="${node.id}">${text}</button>`;
     case "link":
-      return `${pad}<a class="${klass}" href="${escapeHtml(safeUrl(node.href) || "#")}">${text}</a>`;
+      return `${pad}<a class="${klass}" data-wb-id="${node.id}" href="${escapeHtml(safeUrl(node.href) || "#")}">${text}</a>`;
     case "image":
-      return `${pad}<img class="${klass}" src="${escapeHtml(safeUrl(node.src))}" alt="${escapeHtml(
+      return `${pad}<img class="${klass}" data-wb-id="${node.id}" src="${escapeHtml(safeUrl(node.src))}" alt="${escapeHtml(
         node.alt ?? ""
       )}" />`;
     case "label":
-      return `${pad}<label class="${klass}" for="${
+      return `${pad}<label class="${klass}" data-wb-id="${node.id}" for="${
         node.htmlFor ? fieldId(node.htmlFor) : ""
       }">${text}</label>`;
     case "input": {
@@ -116,7 +117,7 @@ function renderNode(node: WebNode, depth: number, labelled: Set<string>): string
       const aria = labelled.has(node.id)
         ? ""
         : ` aria-label="${escapeHtml(node.name || node.placeholder || "Form field")}"`;
-      return `${pad}<input class="${klass}" id="${fieldId(node)}" type="${
+      return `${pad}<input class="${klass}" data-wb-id="${node.id}" id="${fieldId(node)}" type="${
         node.inputType ?? "text"
       }"${name}${autocomplete} placeholder="${escapeHtml(
         node.placeholder ?? ""
@@ -128,22 +129,22 @@ function renderNode(node: WebNode, depth: number, labelled: Set<string>): string
       const aria = labelled.has(node.id)
         ? ""
         : ` aria-label="${escapeHtml(node.name || node.placeholder || "Message")}"`;
-      return `${pad}<textarea class="${klass}" id="${fieldId(node)}"${
+      return `${pad}<textarea class="${klass}" data-wb-id="${node.id}" id="${fieldId(node)}"${
         node.placeholder ? ` placeholder="${escapeHtml(node.placeholder)}"` : ""
       } rows="${Math.max(2, Math.min(12, node.rows ?? 4))}"${name}${required}${aria}></textarea>`;
     }
     case "checkbox":
-      return `${pad}<label class="${klass}"><input type="checkbox"${
+      return `${pad}<label class="${klass}" data-wb-id="${node.id}"><input type="checkbox"${
         node.required ? " required" : ""
       } /> ${text}</label>`;
     case "divider":
-      return `${pad}<hr class="${klass}" />`;
+      return `${pad}<hr class="${klass}" data-wb-id="${node.id}" />`;
     case "navbar":
-      return `${pad}<nav class="${klass}">\n${pad}  <span class="wb-brand">${text}</span>\n${pad}  <div class="wb-links">\n${kids}\n${pad}  </div>\n${pad}</nav>`;
+      return `${pad}<nav class="${klass}" data-wb-id="${node.id}">\n${pad}  <span class="wb-brand">${text}</span>\n${pad}  <div class="wb-links">\n${kids}\n${pad}  </div>\n${pad}</nav>`;
     case "footer":
-      return `${pad}<footer class="${klass}">\n${pad}  <p>${text}</p>\n${kids}\n${pad}</footer>`;
+      return `${pad}<footer class="${klass}" data-wb-id="${node.id}">\n${pad}  <p>${text}</p>\n${kids}\n${pad}</footer>`;
     case "form":
-      return `${pad}<form class="${klass}">\n${kids}\n${pad}</form>`;
+      return `${pad}<form class="${klass}" data-wb-id="${node.id}">\n${kids}\n${pad}</form>`;
     case "card":
       return wrap("div", `\n${kids}\n${pad}`);
     case "section":
@@ -152,22 +153,23 @@ function renderNode(node: WebNode, depth: number, labelled: Set<string>): string
   }
 }
 
-function renderCss(nodes: WebNode[]): string {
+function renderCss(nodes: WebNode[], doc: WebDoc): string {
+  const theme = themeFor(doc);
   const rules: string[] = [
+    themeCss(theme),
     "*, *::before, *::after { box-sizing: border-box; }",
-    "body { margin: 0; font-family: Inter, ui-sans-serif, system-ui, sans-serif; background: #080710; color: #f7f5ff; line-height: 1.6; }",
+    "body { margin: 0; line-height: 1.6; }",
     ".wb-page { max-width: 960px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; }",
     "h1, h2, h3, p { margin: 0; }",
     "img { max-width: 100%; display: block; }",
-    "a { color: #9d7bff; }",
-    "input[type='text'], input[type='email'], input[type='password'], input[type='tel'], input[type='number'], input[type='search'], textarea { display: block; width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #30264f; background: #19152d; color: #f7f5ff; font: inherit; }",
+    "input[type='text'], input[type='email'], input[type='password'], input[type='tel'], input[type='number'], input[type='search'], textarea { display: block; width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--wb-border); background: var(--wb-panel); color: var(--wb-text); font: inherit; }",
     "textarea { min-height: 96px; resize: vertical; }",
-    "label { display: block; font-size: 14px; font-weight: 600; color: #e7e2f8; }",
-    "input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid #9d7bff; outline-offset: 2px; }",
+    "label { display: block; font-size: 14px; font-weight: 600; color: var(--wb-text); }",
+    "input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--wb-accent); outline-offset: 2px; }",
     "button { cursor: pointer; font: inherit; }",
     ".wb-brand { font-weight: 800; }",
     ".wb-links { display: flex; flex-wrap: wrap; gap: 18px; }",
-    ".wb-form-msg { font-size: 13px; color: #34d399; }",
+    ".wb-form-msg { font-size: 13px; color: var(--wb-accent); }",
   ];
 
   const add = (node: WebNode) => {
@@ -188,12 +190,12 @@ function renderCss(nodes: WebNode[]): string {
     }
     if (node.type === "card") {
       const fallback: string[] = [];
-      if (!node.style.background) fallback.push("background:#19152d");
-      if (!node.style.border) fallback.push("border:1px solid #30264f");
+      if (!node.style.background) fallback.push("background:var(--wb-surface)");
+      if (!node.style.border) fallback.push("border:1px solid var(--wb-border)");
       if (fallback.length > 0) rules.push(`.${cls(node)} { ${fallback.join("; ")}; }`);
     }
     if (node.type === "divider") {
-      rules.push(`.${cls(node)} { border: 0; border-top: 1px solid #30264f; width: 100%; }`);
+      rules.push(`.${cls(node)} { border: 0; border-top: 1px solid var(--wb-border); width: 100%; }`);
     }
     if (node.type === "button") {
       rules.push(
@@ -257,7 +259,7 @@ export function buildCode(doc: WebDoc): BuiltCode {
   collect(doc.nodes);
   const body = doc.nodes.map((node) => renderNode(node, 2, labelled)).join("\n");
   const html = `<main class="wb-page">\n${body}\n</main>`;
-  const css = renderCss(doc.nodes);
+  const css = renderCss(doc.nodes, doc);
   const js = renderJs(doc.nodes);
 
   const full = `<!doctype html>

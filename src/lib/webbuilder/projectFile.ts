@@ -7,6 +7,7 @@
 // codegen. A hand-edited or hostile file cannot inject markup.
 
 import { safeCssValue, safeUrl } from "./code";
+import { sanitizeTheme } from "./theme";
 import {
   CONTAINERS,
   MAX_NODES,
@@ -266,6 +267,10 @@ export function readProjectFile(text: string, now = Date.now()): WebDoc {
     createdAt,
     updatedAt,
     nodes,
+    ...(isRecord(payload.theme) ? { theme: sanitizeTheme(payload.theme) } : {}),
+    ...(typeof payload.remixOf === "string" && payload.remixOf.trim()
+      ? { remixOf: cleanText(payload.remixOf, MAX_NAME)?.trim() }
+      : {}),
   };
 }
 

@@ -15,16 +15,20 @@
     "test": "vitest run --no-file-parallelism",
     "test:watch": "vitest --no-file-parallelism",
     "test:browser": "node scripts/browser-smoke.mjs",
+    "test:e2e": "playwright test",
+    "test:golden": "node scripts/golden-path.mjs",
     "check:codegen": "tsc src/lib/codegen.ts src/lib/templates.ts src/lib/types.ts src/lib/defaults.ts src/lib/id.ts --outDir .tmpbuild --module commonjs --target es2020 --skipLibCheck && node scripts/check-codegen.js && rm -rf .tmpbuild .tmpgames"
   },
   "dependencies": {
     "firebase": "^11.0.0",
     "next": "^15.3.0",
+    "qrcode-generator": "^1.4.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "zustand": "^5.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.0",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22.10.0",
     "@types/react": "^19.1.0",

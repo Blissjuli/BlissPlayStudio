@@ -3,9 +3,11 @@
 // The visual canvas. Renders the same tree that codegen turns into
 // HTML, with selection, hover and drag-and-drop target outlines.
 
-import { useMemo, useState, type DragEvent, type MouseEvent } from "react";
+import { useMemo, useState, type CSSProperties, type DragEvent, type MouseEvent } from "react";
 import type { WebNode, WebNodeType } from "@/lib/webbuilder/types";
 import { isContainer } from "@/lib/webbuilder/types";
+import { useWebBuilder } from "@/lib/webbuilder/store";
+import { FONT_STACKS, themeFor } from "@/lib/webbuilder/theme";
 import { nodeLabel, styleToCss } from "./styles";
 
 export const BLOCK_MIME = "application/x-bliss-block";
@@ -244,10 +246,28 @@ function WebNodeView({
 }
 
 export default function WebCanvas({ nodes, selectedId, onSelect, onInsert }: CanvasProps) {
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const hoveredId = useWebBuilder((state) => state.hoveredId);
+  const hover = useWebBuilder((state) => state.hover);
+  const doc = useWebBuilder((state) => state.doc);
+  const theme = useMemo(() => themeFor(doc ?? {}), [doc]);
+
+  const pageStyle = {
+    background: theme.background,
+    color: theme.text,
+    fontFamily: FONT_STACKS[theme.font],
+    "--wb-bg": theme.background,
+    "--wb-surface": theme.surface,
+    "--wb-panel": theme.panel,
+    "--wb-text": theme.text,
+    "--wb-muted": theme.muted,
+    "--wb-primary": theme.primary,
+    "--wb-accent": theme.accent,
+    "--wb-border": theme.border,
+    "--wb-radius": `${theme.radius}px`,
+  } as CSSProperties & Record<`--wb-${string}`, string>;
 
   const handleSelect = (id: string) => {
-    setHoveredId(null);
+    hover(null);
     onSelect(id);
   };
 
@@ -260,8 +280,9 @@ export default function WebCanvas({ nodes, selectedId, onSelect, onInsert }: Can
   return (
     <div
       className="wb-canvas-page"
+      style={pageStyle}
       onClick={() => onSelect(null)}
-      onMouseLeave={() => setHoveredId(null)}
+      onMouseLeave={() => hover(null)}
       onDragOver={(event) => {
         event.preventDefault();
         event.dataTransfer.dropEffect = "copy";
@@ -281,7 +302,7 @@ export default function WebCanvas({ nodes, selectedId, onSelect, onInsert }: Can
             selectedId={selectedId}
             hoveredId={hoveredId}
             onSelect={handleSelect}
-            onHover={setHoveredId}
+            onHover={hover}
             onInsert={onInsert}
           />
         ))

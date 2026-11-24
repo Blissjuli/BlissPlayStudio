@@ -3,11 +3,13 @@
 // Right-hand inspector: edit content and style, read the generated
 // code for the page, or learn what the selected block actually is.
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { buildCode } from "@/lib/webbuilder/code";
-import { getWebBlock } from "@/lib/webbuilder/library";
+import { blockAtLine, mapHtmlRanges, rangeForBlock } from "@/lib/webbuilder/codeMap";
+import { coachTips, explainNode } from "@/lib/webbuilder/coach";
 import { HtmlParseError, htmlToBlocks } from "@/lib/webbuilder/parseHtml";
-import { useWebBuilder } from "@/lib/webbuilder/store";
+import { useWebBuilder, type InspectorTab } from "@/lib/webbuilder/store";
+import { THEME_PRESETS, themeFor } from "@/lib/webbuilder/theme";
 import {
   countNodes,
   findParent,
@@ -15,10 +17,11 @@ import {
   pathToNode,
   type NodeStyle,
   type WebNode,
+  type WebTheme,
 } from "@/lib/webbuilder/types";
+import { speak, speechAvailable } from "@/lib/a11y";
 import { nodeLabel } from "./styles";
 
-type Tab = "style" | "code" | "lesson";
 type CodeTab = "html" | "css" | "js";
 
 const SUGGESTED_COLOURS = [
@@ -129,15 +132,23 @@ function Outline({
   selectedId: string | null;
   onSelect: (id: string) => void;
 }) {
+  const hoveredId = useWebBuilder((state) => state.hoveredId);
+  const hover = useWebBuilder((state) => state.hover);
   return (
     <ul className="wb-outline">
       {nodes.map((node) => (
         <li key={node.id}>
           <button
             type="button"
-            className={`wb-outline-item${node.id === selectedId ? " is-active" : ""}`}
+            className={`wb-outline-item${node.id === selectedId ? " is-active" : ""}${
+              node.id === hoveredId ? " is-hovered" : ""
+            }`}
             style={{ paddingLeft: 8 + depth * 14 }}
             onClick={() => onSelect(node.id)}
+            onMouseEnter={() => hover(node.id)}
+            onMouseLeave={() => hover(null)}
+            onFocus={() => hover(node.id)}
+            onBlur={() => hover(null)}
           >
             <span className="wb-outline-type">{nodeLabel(node.type)}</span>
             <span className="wb-outline-text">
@@ -160,6 +171,288 @@ function Outline({
   );
 }
 
+function CodeViewer({ html }: { html: string }) {
+  const selectedId = useWebBuilder((state) => state.selectedId);
+  const hover = useWebBuilder((state) => state.hover);
+  const select = useWebBuilder((state) => state.select);
+  const ranges = useMemo(() => mapHtmlRanges(html), [html]);
+  const selectedRange = rangeForBlock(ranges, selectedId);
+  const preRef = useRef<HTMLPreElement>(null);
+
+  useEffect(() => {
+    if (!selectedRange) return;
+    const line = preRef.current?.querySelector<HTMLElement>(`[data-line="${selectedRange.start}"]`);
+    line?.scrollIntoView({ block: "nearest" });
+  }, [selectedRange]);
+
+  return (
+    <pre className="codeblock wb-codeblock" ref={preRef} onMouseLeave={() => hover(null)}>
+      <code>
+        {html.split("\n").map((line, index) => {
+          const owner = blockAtLine(ranges, index);
+          const selected =
+            !!selectedRange && index >= selectedRange.start && index <= selectedRange.end;
+          return (
+            <span
+              key={index}
+              data-line={index}
+              data-owner={owner ?? undefined}
+              className={`wb-code-line${selected ? " is-selected" : ""}${
+                owner ? " is-linked" : ""
+              }`}
+              onMouseEnter={() => hover(owner)}
+              onClick={() => {
+                if (owner) select(owner);
+              }}
+            >
+              {line || " "}
+              {"\n"}
+            </span>
+          );
+        })}
+      </code>
+    </pre>
+  );
+}
+
+function ThemePanel() {
+  const doc = useWebBuilder((state) => state.doc);
+  const setTheme = useWebBuilder((state) => state.setTheme);
+  if (!doc) return null;
+  const theme = themeFor(doc);
+  const update = (patch: Partial<WebTheme>) => setTheme({ ...theme, ...patch });
+
+  const fields: { key: keyof WebTheme; label: string }[] = [
+    { key: "background", label: "Page background" },
+    { key: "surface", label: "Cards" },
+    { key: "text", label: "Main text" },
+    { key: "muted", label: "Muted text" },
+    { key: "primary", label: "Primary action" },
+    { key: "accent", label: "Accent and links" },
+    { key: "border", label: "Borders" },
+  ];
+
+  return (
+    <div className="wb-theme" data-testid="theme-panel">
+      <p className="wb-hint">
+        Pick a palette once and every block that uses theme colours updates together. Good design
+        is consistent.
+      </p>
+      <div className="wb-theme-presets">
+        {THEME_PRESETS.map((preset) => {
+          const active = preset.theme.background === theme.background && preset.theme.primary === theme.primary;
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              className={`wb-theme-preset${active ? " is-active" : ""}`}
+              aria-pressed={active}
+              onClick={() => setTheme({ ...preset.theme })}
+              data-testid={`theme-${preset.id}`}
+            >
+              <span className="wb-theme-dots" aria-hidden="true">
+                <span style={{ background: preset.theme.background }} />
+                <span style={{ background: preset.theme.surface }} />
+                <span style={{ background: preset.theme.primary }} />
+                <span style={{ background: preset.theme.accent }} />
+              </span>
+              {preset.name}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="wb-theme-fields">
+        {fields.map((field) => (
+          <label key={field.key} className="wb-theme-field">
+            <span>{field.label}</span>
+            <span className="wb-colour">
+              <input
+                type="color"
+                className="wb-swatch"
+                aria-label={field.label}
+                value={/^#[0-9a-f]{6}$/i.test(String(theme[field.key])) ? String(theme[field.key]) : "#000000"}
+                onChange={(event) => update({ [field.key]: event.target.value } as Partial<WebTheme>)}
+              />
+              <code>{String(theme[field.key])}</code>
+            </span>
+          </label>
+        ))}
+      </div>
+
+      <div className="wb-two">
+        <Row label="Font style">
+          <select
+            className="input"
+            value={theme.font}
+            onChange={(event) => update({ font: event.target.value as WebTheme["font"] })}
+          >
+            <option value="sans">Clean sans-serif</option>
+            <option value="serif">Warm serif</option>
+            <option value="mono">Coding monospace</option>
+          </select>
+        </Row>
+        <Row label="Corner style">
+          <NumberInput
+            value={theme.radius}
+            min={0}
+            max={40}
+            suffix="px"
+            onChange={(radius) => update({ radius: radius ?? 0 })}
+          />
+        </Row>
+      </div>
+      <button type="button" className="btn btn-ghost btn-sm" onClick={() => setTheme({ ...THEME_PRESETS[0].theme })}>
+        Reset theme
+      </button>
+    </div>
+  );
+}
+
+function CoachPanel({ onShowCode }: { onShowCode: () => void }) {
+  const doc = useWebBuilder((state) => state.doc);
+  const selectedId = useWebBuilder((state) => state.selectedId);
+  const select = useWebBuilder((state) => state.select);
+  const insert = useWebBuilder((state) => state.insert);
+  const setDoctorOpen = useWebBuilder((state) => state.setDoctorOpen);
+  const [aiState, setAiState] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [aiText, setAiText] = useState("");
+  const [note, setNote] = useState("");
+
+  const selected = useMemo(
+    () => (doc && selectedId ? pathToNode(doc.nodes, selectedId).at(-1) ?? null : null),
+    [doc, selectedId]
+  );
+  const tips = useMemo(() => (doc ? coachTips(doc) : []), [doc]);
+  const explanation = selected ? explainNode(selected) : null;
+
+  const localAI =
+    typeof window !== "undefined" &&
+    ("LanguageModel" in window || "ai" in window);
+
+  const askAI = async () => {
+    if (!explanation) return;
+    setAiState("loading");
+    setAiText("");
+    try {
+      const factory = (window as unknown as {
+        LanguageModel?: { create: (options?: Record<string, unknown>) => Promise<{ prompt: (text: string) => Promise<string> }> };
+      }).LanguageModel;
+      if (!factory) throw new Error("No on-device model");
+      const session = await factory.create({ temperature: 0.4, topK: 3 });
+      const text = await session.prompt(
+        `Explain to a 10-year-old, in two short sentences, this HTML block: ${explanation.title}. ${explanation.body}`
+      );
+      setAiText(text);
+      setAiState("ready");
+    } catch {
+      setAiState("error");
+      setAiText("This browser does not offer an on-device model. Bliss Coach still works — no internet needed.");
+    }
+  };
+
+  if (!doc) return null;
+
+  return (
+    <div className="wb-coach" data-testid="bliss-coach">
+      {selected && explanation ? (
+        <section className="wb-section">
+          <div className="wb-coach-head">
+            <div>
+              <p className="label">Bliss Coach</p>
+              <h3 className="wb-coach-title">{explanation.title}</h3>
+            </div>
+            <span className="wb-coach-badge">On this device</span>
+          </div>
+          <p className="wb-coach-body">{explanation.body}</p>
+          <pre className="codeblock wb-snippet">
+            <code>{explanation.code}</code>
+          </pre>
+          <div className="wb-actions">
+            <button type="button" className="btn btn-primary btn-sm" onClick={onShowCode}>
+              Show me the code
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                const read = speak(`${explanation.title}. ${explanation.body}`);
+                if (!read) setNote("This browser has no speech engine.");
+              }}
+              disabled={!speechAvailable()}
+            >
+              🔊 Read aloud
+            </button>
+          </div>
+          {localAI && (
+            <div className="wb-coach-ai">
+              <p className="wb-field-hint">
+                Optional: this browser exposes an on-device model. It runs locally and is never
+                required.
+              </p>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => void askAI()} disabled={aiState === "loading"}>
+                {aiState === "loading" ? "Thinking on device…" : "Try a richer explanation"}
+              </button>
+              {aiText && <p className="wb-coach-ai-text">{aiText}</p>}
+              {aiState === "error" && <p className="wb-field-hint">{aiText}</p>}
+            </div>
+          )}
+        </section>
+      ) : (
+        <section className="wb-section">
+          <div className="wb-coach-head">
+            <div>
+              <p className="label">Bliss Coach</p>
+              <h3 className="wb-coach-title">What should I do next?</h3>
+            </div>
+            <span className="wb-coach-badge">On this device</span>
+          </div>
+          <p className="wb-coach-body">
+            Select a block to hear what it does in real HTML, or pick one of the next steps below.
+          </p>
+        </section>
+      )}
+
+      <section className="wb-section">
+        <h3 className="wb-section-title">Next best steps</h3>
+        <ul className="wb-coach-tips">
+          {tips.map((tip) => (
+            <li key={tip.id}>
+              <div>
+                <strong>{tip.title}</strong>
+                <p>{tip.body}</p>
+              </div>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  if (tip.action === "select" && tip.nodeId) select(tip.nodeId);
+                  else if (tip.action === "insert" && tip.insertType) insert(tip.insertType);
+                  else setDoctorOpen(true);
+                }}
+              >
+                {tip.action === "doctor" ? "Open Doctor" : tip.action === "insert" ? "Add block" : "Show block"}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDoctorOpen(true)}>
+        Run Page Doctor
+      </button>
+      {note && <p className="wb-field-hint">{note}</p>}
+    </div>
+  );
+}
+
+const TAB_LABEL: Record<InspectorTab, string> = {
+  style: "Style",
+  theme: "Theme",
+  code: "Code",
+  coach: "Coach",
+};
+
 export default function WebInspector() {
   const doc = useWebBuilder((state) => state.doc);
   const selectedId = useWebBuilder((state) => state.selectedId);
@@ -170,8 +463,9 @@ export default function WebInspector() {
   const duplicate = useWebBuilder((state) => state.duplicate);
   const move = useWebBuilder((state) => state.move);
   const replaceNodes = useWebBuilder((state) => state.replaceNodes);
+  const tab = useWebBuilder((state) => state.inspectorTab);
+  const setTab = useWebBuilder((state) => state.setInspectorTab);
 
-  const [tab, setTab] = useState<Tab>("style");
   const [codeTab, setCodeTab] = useState<CodeTab>("html");
   const [copied, setCopied] = useState(false);
   const [htmlDraft, setHtmlDraft] = useState("");
@@ -193,8 +487,6 @@ export default function WebInspector() {
     () => (doc && selected ? findParent(doc.nodes, selected.id) : null),
     [doc, selected]
   );
-
-  const lesson = selected ? getWebBlock(selected.type) : undefined;
 
   const formFields = useMemo(() => {
     const out: WebNode[] = [];
@@ -288,7 +580,7 @@ export default function WebInspector() {
       )}
 
       <div className="wb-tabs" role="tablist" aria-label="Inspector sections">
-        {(["style", "code", "lesson"] as Tab[]).map((value) => (
+        {(["style", "theme", "code", "coach"] as InspectorTab[]).map((value) => (
           <button
             key={value}
             type="button"
@@ -296,8 +588,9 @@ export default function WebInspector() {
             aria-selected={tab === value}
             className={`wb-tab${tab === value ? " is-active" : ""}`}
             onClick={() => setTab(value)}
+            data-testid={`inspector-tab-${value}`}
           >
-            {value === "style" ? "Style" : value === "code" ? "Code" : "Lesson"}
+            {TAB_LABEL[value]}
           </button>
         ))}
       </div>
@@ -679,6 +972,10 @@ export default function WebInspector() {
           </>
         )}
 
+        {tab === "theme" && <ThemePanel />}
+
+        {tab === "coach" && <CoachPanel onShowCode={() => setTab("code")} />}
+
         {tab === "code" && code && (
           <div className="wb-code">
             <div className="wb-code-tabs">
@@ -696,9 +993,13 @@ export default function WebInspector() {
                 {copied ? "Copied" : "Copy"}
               </button>
             </div>
-            <pre className="codeblock wb-codeblock">
-              <code>{code[codeTab]}</code>
-            </pre>
+            {codeTab === "html" ? (
+              <CodeViewer html={code.html} />
+            ) : (
+              <pre className="codeblock wb-codeblock">
+                <code>{code[codeTab]}</code>
+              </pre>
+            )}
             <p className="wb-field-hint">
               This is the real code for your page — the preview and the export
               use exactly this output.
@@ -770,25 +1071,6 @@ export default function WebInspector() {
           </div>
         )}
 
-        {tab === "lesson" && (
-          <div className="wb-lesson">
-            {selected && lesson ? (
-              <>
-                <h3 className="wb-lesson-title">{lesson.lesson.title}</h3>
-                <p className="wb-lesson-body">{lesson.lesson.body}</p>
-                <pre className="codeblock wb-snippet">
-                  <code>{lesson.lesson.snippet}</code>
-                </pre>
-                <p className="wb-field-hint">
-                  {lesson.description} This block writes{" "}
-                  <code>{lesson.codeName}</code> in the final HTML.
-                </p>
-              </>
-            ) : (
-              <p className="wb-hint">Select a block to read what it does in real HTML.</p>
-            )}
-          </div>
-        )}
       </div>
     </div>
   );

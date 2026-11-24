@@ -32,9 +32,17 @@ export const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID ?? "",
 };
 
-export const isFirebaseConfigured = Boolean(
-  firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId
-);
+// Cloud sync is opt-in. The hackathon demo and every local-first route must
+// work with zero setup and zero console noise, so merely having public
+// Firebase keys in the build does not turn cloud features on. Existing
+// projects, gallery items and local accounts are untouched by this flag.
+export const CLOUD_ENABLED = process.env.NEXT_PUBLIC_CLOUD_ENABLED === "1";
+
+export const isFirebaseConfigured =
+  CLOUD_ENABLED &&
+  Boolean(
+    firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId
+  );
 
 // ─── backend reachability ─────────────────────────────────────────────
 // Offline-first: when Firestore can't actually be reached (no network, or

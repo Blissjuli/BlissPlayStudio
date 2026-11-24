@@ -2,22 +2,32 @@
 
 // /builder/[projectId] — the website builder workspace.
 // Palette → canvas → inspector, with autosave, undo/redo, real code
-// generation, responsive preview, export and an honest publish flow.
+// generation, responsive preview, Page Doctor, sharing and export.
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Modal from "@/components/ui/Modal";
+import PageDoctor from "@/components/builder/PageDoctor";
+import QrCode from "@/components/ui/QrCode";
 import { buildCode } from "@/lib/webbuilder/code";
+import { auditDoc } from "@/lib/webbuilder/audit";
+import { DEMO_ID, resetDemoDoc } from "@/lib/webbuilder/demo";
+import {
+  downloadHtml,
+  downloadProjectFile,
+  downloadZip,
+  publishingGuide,
+  saveToFolder,
+} from "@/lib/webbuilder/download";
 import {
   MAX_PROJECT_FILE_BYTES,
-  WEBSITE_FILE_EXT,
   ProjectFileError,
   readProjectFile,
   stashProjectNotice,
   takeProjectNotice,
-  writeProjectFile,
 } from "@/lib/webbuilder/projectFile";
+import { shareUrl } from "@/lib/webbuilder/share";
 import {
   STORAGE_FULL_MESSAGE,
   createWebDoc,
@@ -41,29 +51,6 @@ const DEVICE_WIDTH: Record<string, string> = {
   phone: "390px",
 };
 
-function slug(value: string): string {
-  return (
-    value
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 60) || "my-page"
-  );
-}
-
-/** Downloads text as a file without needing a server round-trip. */
-function download(content: string, filename: string, type: string): void {
-  const blob = new Blob([content], { type });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  URL.revokeObjectURL(url);
-}
-
 const MAX_PROJECT_FILE = MAX_PROJECT_FILE_BYTES;
 
 export default function BuilderPage() {
@@ -74,20 +61,23 @@ export default function BuilderPage() {
   const doc = useWebBuilder((state) => state.doc);
   const load = useWebBuilder((state) => state.load);
   const select = useWebBuilder((state) => state.select);
-  const remove = useWebBuilder((state) => state.remove);
-  const move = useWebBuilder((state) => state.move);
   const insert = useWebBuilder((state) => state.insert);
-  const undo = useWebBuilder((state) => state.undo);
-  const redo = useWebBuilder((state) => state.redo);
   const device = useWebBuilder((state) => state.device);
   const selectedId = useWebBuilder((state) => state.selectedId);
+  const doctorOpen = useWebBuilder((state) => state.doctorOpen);
+  const setDoctorOpen = useWebBuilder((state) => state.setDoctorOpen);
 
   const [status, setStatus] = useState<"loading" | "ready" | "missing">("loading");
   const [previewing, setPreviewing] = useState(false);
-  const [publishOpen, setPublishOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [mobileTab, setMobileTab] = useState<MobileTab>("canvas");
   const [notice, setNotice] = useState("");
   const [fileBusy, setFileBusy] = useState(false);
+  const [isDemo, setIsDemo] = useState(false);
+  const [shareLink, setShareLink] = useState("");
+  const [shareBusy, setShareBusy] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
 
   // Toast notices disappear on their own.
   useEffect(() => {
@@ -95,6 +85,14 @@ export default function BuilderPage() {
     const timer = setTimeout(() => setNotice(""), 3600);
     return () => clearTimeout(timer);
   }, [notice]);
+
+  useEffect(() => {
+    setIsDemo(
+      projectId === DEMO_ID ||
+        (typeof window !== "undefined" &&
+          new URLSearchParams(window.location.search).get("demo") === "1")
+    );
+  }, [projectId]);
 
   useEffect(() => {
     if (!projectId) {
@@ -170,7 +168,8 @@ export default function BuilderPage() {
       }
       if (event.key === "Escape") {
         state.select(null);
-        setPublishOpen(false);
+        setExportOpen(false);
+        setShareOpen(false);
       }
     };
 
@@ -179,6 +178,7 @@ export default function BuilderPage() {
   }, []);
 
   const code = useMemo(() => (doc ? buildCode(doc) : null), [doc]);
+  const report = useMemo(() => (doc ? auditDoc(doc) : null), [doc]);
   const width = DEVICE_WIDTH[device] ?? "100%";
 
   const addBlock = useCallback(
@@ -190,21 +190,23 @@ export default function BuilderPage() {
     [insert]
   );
 
-  const handleExport = useCallback(() => {
+  const handleDownloadZip = useCallback(() => {
     if (!doc || !code) return;
-    download(code.full, `${slug(doc.name)}.html`, "text/html;charset=utf-8");
-    setNotice("HTML file downloaded.");
+    downloadZip(doc, code, window.location.origin);
+    setNotice("ZIP downloaded: HTML, editable project and a free hosting guide.");
+  }, [doc, code]);
+
+  const handleSaveToFolder = useCallback(async () => {
+    if (!doc || !code) return;
+    const result = await saveToFolder(doc, code, window.location.origin);
+    setNotice(result.ok ? "Saved into the folder you picked." : result.message);
   }, [doc, code]);
 
   const handleSaveProject = useCallback(() => {
     if (!doc) return;
     saveWebDoc(doc);
-    download(
-      writeProjectFile(doc),
-      `${slug(doc.name)}.${WEBSITE_FILE_EXT}`,
-      "application/json;charset=utf-8"
-    );
-    setNotice("Project file saved to your computer. Open it later with File → Open project file.");
+    downloadProjectFile(doc);
+    setNotice("Project file downloaded. Open it later with File → Open project file.");
   }, [doc]);
 
   const handleOpenProject = useCallback(
@@ -244,6 +246,37 @@ export default function BuilderPage() {
     },
     [load, projectId, router]
   );
+
+  const openShare = useCallback(async () => {
+    if (!doc) return;
+    setShareOpen(true);
+    setShareBusy(true);
+    setShareCopied(false);
+    try {
+      setShareLink(await shareUrl(doc, window.location.origin));
+    } catch {
+      setShareLink("");
+    } finally {
+      setShareBusy(false);
+    }
+  }, [doc]);
+
+  const copyShare = useCallback(async () => {
+    if (!shareLink) return;
+    try {
+      await navigator.clipboard.writeText(shareLink);
+      setShareCopied(true);
+      window.setTimeout(() => setShareCopied(false), 1800);
+    } catch {
+      setShareCopied(false);
+    }
+  }, [shareLink]);
+
+  const resetDemo = useCallback(() => {
+    resetDemoDoc();
+    load(DEMO_ID);
+    setNotice("Demo restored to its starting state.");
+  }, [load]);
 
   const startBlank = () => {
     const created = createWebDoc();
@@ -300,11 +333,26 @@ export default function BuilderPage() {
 
   return (
     <div className="wb-shell">
+      {isDemo && (
+        <div className="wb-demo-bar" role="region" aria-label="Demo mode">
+          <span className="wb-demo-tag">Live demo</span>
+          <p>
+            This is a real, editable page. Nothing is uploaded, and the demo is
+            safe to break.
+          </p>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={resetDemo} data-testid="reset-demo">
+            Reset demo
+          </button>
+        </div>
+      )}
+
       <WebToolbar
         previewing={previewing}
         onTogglePreview={() => setPreviewing((value) => !value)}
-        onPublish={() => setPublishOpen(true)}
-        onExport={handleExport}
+        onDoctor={() => setDoctorOpen(true)}
+        doctorScore={report?.score ?? null}
+        onShare={() => void openShare()}
+        onExport={() => setExportOpen(true)}
         onSaveProject={handleSaveProject}
         onOpenProject={handleOpenProject}
         fileBusy={fileBusy}
@@ -367,13 +415,11 @@ export default function BuilderPage() {
         {notice}
       </div>
 
-      <Modal open={publishOpen} onClose={() => setPublishOpen(false)} title="Publish this page">
-        <div className="space-y-4 text-sm">
-          <p className="text-fog">
-            Hosting is not connected in this build, so there is no public link
-            yet. Nothing is uploaded anywhere.
-          </p>
-          <div className="card p-4 space-y-2">
+      <PageDoctor open={doctorOpen} onClose={() => setDoctorOpen(false)} />
+
+      <Modal open={exportOpen} onClose={() => setExportOpen(false)} title="Take your page with you" wide>
+        <div className="wb-export" data-testid="export-modal">
+          <div className="card wb-export-summary">
             <div className="flex items-center justify-between gap-3">
               <span className="text-fog">Page</span>
               <strong className="truncate">{doc.name}</strong>
@@ -383,28 +429,103 @@ export default function BuilderPage() {
               <strong>{blockCount}</strong>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-fog">File size</span>
-              <strong>{Math.max(1, Math.round((code?.full.length ?? 0) / 1024))} KB</strong>
+              <span className="text-fog">Page Doctor</span>
+              <strong>{report?.score ?? 0} / 100</strong>
             </div>
           </div>
-          <p className="text-fog">
-            Your page is saved in this browser. Download the complete HTML file
-            and upload it to any host — Netlify Drop, GitHub Pages or your
-            school server.
-          </p>
-          <p className="text-fog">
-            To keep editing later — even on another computer — use{" "}
-            <strong>File → Save project file</strong> to download the editable{" "}
-            <code>.blissweb</code> file.
-          </p>
-          <div className="flex flex-wrap gap-2 justify-end">
-            <button type="button" className="btn btn-ghost" onClick={() => setPublishOpen(false)}>
-              Keep editing
+
+          <div className="wb-export-grid">
+            <button type="button" className="wb-export-card" onClick={handleDownloadZip} data-testid="export-zip">
+              <span className="wb-export-icon" aria-hidden="true">⬇</span>
+              <strong>Download ZIP</strong>
+              <span>HTML, editable project and this guide in one file. Works in every browser.</span>
             </button>
-            <button type="button" className="btn btn-primary" onClick={handleExport}>
-              Export HTML
+            <button type="button" className="wb-export-card" onClick={() => void handleSaveToFolder()} data-testid="export-folder">
+              <span className="wb-export-icon" aria-hidden="true">📁</span>
+              <strong>Save to Folder</strong>
+              <span>Write the same files straight into a folder you choose. Chrome and Edge.</span>
+            </button>
+            <button
+              type="button"
+              className="wb-export-card"
+              onClick={() => {
+                handleSaveProject();
+                setExportOpen(false);
+              }}
+              data-testid="export-blissweb"
+            >
+              <span className="wb-export-icon" aria-hidden="true">✎</span>
+              <strong>Editable .blissweb</strong>
+              <span>Keep editing later, even on another computer. Everything stays on your device.</span>
+            </button>
+            <button
+              type="button"
+              className="wb-export-card"
+              onClick={() => {
+                downloadHtml(doc, code!);
+                setNotice("HTML file downloaded.");
+                setExportOpen(false);
+              }}
+            >
+              <span className="wb-export-icon" aria-hidden="true">&lt;/&gt;</span>
+              <strong>Single HTML file</strong>
+              <span>One self-contained page for a quick upload or a school server.</span>
             </button>
           </div>
+
+          <details className="wb-publish-guide" open>
+            <summary>Free ways to publish this page</summary>
+            <pre>{publishingGuide(doc, typeof window === "undefined" ? "" : window.location.origin)}</pre>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                void navigator.clipboard.writeText(publishingGuide(doc, window.location.origin));
+                setNotice("Publishing guide copied.");
+              }}
+            >
+              Copy guide
+            </button>
+          </details>
+        </div>
+      </Modal>
+
+      <Modal open={shareOpen} onClose={() => setShareOpen(false)} title="Share a read-only copy">
+        <div className="wb-share" data-testid="share-modal">
+          <p className="text-fog text-sm">
+            The whole page is packed into the link itself. Nothing is uploaded, no account is
+            needed, and anyone with the link can view it — but not edit it.
+          </p>
+          {shareBusy ? (
+            <p className="wb-hint">Building your link…</p>
+          ) : shareLink ? (
+            <>
+              <label className="wb-field">
+                <span className="wb-field-label">Read-only link</span>
+                <input className="input" readOnly value={shareLink} onFocus={(event) => event.target.select()} />
+              </label>
+              <div className="wb-actions">
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => void copyShare()}>
+                  {shareCopied ? "Copied" : "Copy link"}
+                </button>
+                <a className="btn btn-ghost btn-sm" href={shareLink} target="_blank" rel="noreferrer">
+                  Open viewer
+                </a>
+              </div>
+              <div className="wb-share-qr">
+                <QrCode value={shareLink} label="QR code that opens this shared page" />
+                <p className="wb-field-hint">
+                  Point a phone camera at the code. The page opens on the phone with no app and no
+                  sign-in.
+                </p>
+              </div>
+            </>
+          ) : (
+            <p className="wb-field-hint">
+              This page is too big to fit in a link. Use Download ZIP → .blissweb and send the file
+              instead. Nothing was lost.
+            </p>
+          )}
         </div>
       </Modal>
     </div>

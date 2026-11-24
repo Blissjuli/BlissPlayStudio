@@ -3,13 +3,14 @@
 
 import type { CSSProperties } from "react";
 import { safeCssValue } from "@/lib/webbuilder/code";
+import { themeColour } from "@/lib/webbuilder/theme";
 import type { NodeStyle } from "@/lib/webbuilder/types";
 
 export function styleToCss(style: NodeStyle): CSSProperties {
   const css: CSSProperties = {};
 
-  const background = safeCssValue(style.background);
-  const color = safeCssValue(style.color);
+  const background = themeColour(safeCssValue(style.background));
+  const color = themeColour(safeCssValue(style.color));
   const width = safeCssValue(style.width);
   const margin = safeCssValue(style.margin);
 
@@ -22,7 +23,7 @@ export function styleToCss(style: NodeStyle): CSSProperties {
   if (style.align) css.textAlign = style.align;
   if (width) css.width = width;
   if (margin) css.margin = margin;
-  if (style.border) css.border = "1px solid #30264f";
+  if (style.border) css.border = "1px solid var(--wb-border, #30264f)";
 
   if (style.grid) {
     css.display = "grid";

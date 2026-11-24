@@ -1,7 +1,7 @@
 "use client";
 
 // Top toolbar: project name, autosave state, device sizes, history,
-// preview, project files, HTML download and publish.
+// preview, Page Doctor, sharing, export and project files.
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
@@ -10,7 +10,9 @@ import { useWebBuilder } from "@/lib/webbuilder/store";
 interface Props {
   previewing: boolean;
   onTogglePreview: () => void;
-  onPublish: () => void;
+  onDoctor: () => void;
+  doctorScore: number | null;
+  onShare: () => void;
   onExport: () => void;
   onSaveProject: () => void;
   onOpenProject: (file: File) => void;
@@ -26,7 +28,9 @@ const DEVICES = [
 export default function WebToolbar({
   previewing,
   onTogglePreview,
-  onPublish,
+  onDoctor,
+  doctorScore,
+  onShare,
   onExport,
   onSaveProject,
   onOpenProject,
@@ -142,6 +146,17 @@ export default function WebToolbar({
           {previewing ? "Edit" : "Preview"}
         </button>
 
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm wb-doctor-btn"
+          onClick={onDoctor}
+          data-testid="open-doctor"
+          title="Check labels, alt text, headings and buttons"
+        >
+          <span aria-hidden="true">🩺</span> Doctor
+          {doctorScore !== null && <span className="wb-doctor-pill">{doctorScore}</span>}
+        </button>
+
         <details className="wb-menu" ref={menuRef}>
           <summary className="btn btn-ghost btn-sm" aria-label="File menu">
             File <span aria-hidden="true">▾</span>
@@ -182,8 +197,8 @@ export default function WebToolbar({
                 onExport();
               }}
             >
-              <span className="wb-menu-title">Download HTML</span>
-              <span className="wb-menu-hint">.html — a finished page you can host</span>
+              <span className="wb-menu-title">Export…</span>
+              <span className="wb-menu-hint">ZIP, folder, .blissweb or one HTML file</span>
             </button>
           </div>
         </details>
@@ -201,8 +216,11 @@ export default function WebToolbar({
           }}
         />
 
-        <button type="button" className="btn btn-primary btn-sm" onClick={onPublish}>
-          Publish
+        <button type="button" className="btn btn-ghost btn-sm" onClick={onShare} data-testid="open-share">
+          Share
+        </button>
+        <button type="button" className="btn btn-primary btn-sm" onClick={onExport} data-testid="open-export">
+          Export
         </button>
       </div>
     </header>

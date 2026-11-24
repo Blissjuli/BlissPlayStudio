@@ -14,6 +14,8 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: [],
+    // Playwright owns tests/golden-path.spec.ts; Vitest only runs unit tests.
+    exclude: ["node_modules/**", "dist/**", ".next/**", "tests/e2e/**", "tests/**/*.spec.ts"],
     testTimeout: 30000,
     // The default `forks` pool hangs on Windows worker startup (timeout
     // waiting for fork). `threads` runs the suite reliably on every platform.

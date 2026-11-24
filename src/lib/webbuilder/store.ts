@@ -21,6 +21,7 @@ import {
   type WebDoc,
   type WebNode,
   type WebNodeType,
+  type WebTheme,
 } from "./types";
 
 const INDEX_KEY = "blissweb:index";
@@ -184,9 +185,14 @@ function nodeFor(type: WebNodeType): WebNode {
   }
 }
 
+export type InspectorTab = "style" | "theme" | "code" | "coach";
+
 interface WebState {
   doc: WebDoc | null;
   selectedId: string | null;
+  hoveredId: string | null;
+  inspectorTab: InspectorTab;
+  doctorOpen: boolean;
   past: WebDoc[];
   future: WebDoc[];
   saveState: "saved" | "saving" | "error";
@@ -194,6 +200,10 @@ interface WebState {
   init: (doc: WebDoc) => void;
   load: (id: string) => boolean;
   select: (id: string | null) => void;
+  hover: (id: string | null) => void;
+  setTheme: (theme: WebTheme) => void;
+  setInspectorTab: (tab: InspectorTab) => void;
+  setDoctorOpen: (open: boolean) => void;
   rename: (name: string) => void;
   update: (id: string, patch: Partial<WebNode>) => void;
   updateStyle: (id: string, style: NodeStyle) => void;
@@ -242,13 +252,25 @@ export const useWebBuilder = create<WebState>()((set, get) => {
   return {
     doc: null,
     selectedId: null,
+    hoveredId: null,
+    inspectorTab: "style",
+    doctorOpen: false,
     past: [],
     future: [],
     saveState: "saved",
     device: "desktop",
 
     init: (doc) =>
-      set({ doc, selectedId: null, past: [], future: [], saveState: "saved" }),
+      set({
+        doc,
+        selectedId: null,
+        hoveredId: null,
+        inspectorTab: "style",
+        doctorOpen: false,
+        past: [],
+        future: [],
+        saveState: "saved",
+      }),
 
     load: (id) => {
       const doc = loadWebDoc(id);
@@ -257,7 +279,19 @@ export const useWebBuilder = create<WebState>()((set, get) => {
       return true;
     },
 
-    select: (id) => set({ selectedId: id }),
+    select: (id) => set({ selectedId: id, hoveredId: null }),
+
+    hover: (id) => set({ hoveredId: id }),
+
+    setTheme: (theme) => {
+      const doc = get().doc;
+      if (!doc) return;
+      commit(doc.nodes, { theme }, "theme");
+    },
+
+    setInspectorTab: (tab) => set({ inspectorTab: tab }),
+
+    setDoctorOpen: (open) => set({ doctorOpen: open }),
 
     rename: (name) => {
       const clean = name.replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 80);
