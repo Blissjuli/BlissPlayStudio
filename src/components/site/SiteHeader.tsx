@@ -71,7 +71,7 @@ export default function SiteHeader() {
           <Logo />
         </Link>
 
-        <nav aria-label="Main" className="hidden md:flex items-center gap-1 text-sm font-semibold text-fog">
+        <nav aria-label="Main" className="hidden lg:flex items-center gap-1 text-sm font-semibold text-fog">
           {NAV.map((item) => (
             <Link
               key={item.href}
@@ -151,16 +151,18 @@ export default function SiteHeader() {
             </>
           ) : (
             <>
-              <Link href="/login" className="btn btn-ghost btn-sm">
+              <Link href="/login" className="btn btn-ghost btn-sm header-signin">
                 {t("nav.signin")}
               </Link>
-              <Link href="/dashboard/new" className="btn btn-primary btn-sm">
+              <Link href="/dashboard/new" className="btn btn-primary btn-sm hidden sm:inline-flex">
                 {t("nav.start")}
               </Link>
             </>
           )}
-          <LocaleSwitcher />
-          <A11yMenu />
+          <div className="header-tools">
+            <LocaleSwitcher />
+            <A11yMenu />
+          </div>
           <button
             className="btn btn-ghost btn-icon"
             onClick={toggle}
@@ -170,7 +172,7 @@ export default function SiteHeader() {
             {theme === "dark" ? "☀️" : "🌙"}
           </button>
           <button
-            className="btn btn-ghost btn-icon md:hidden"
+            className="btn btn-ghost btn-icon lg:hidden"
             onClick={() => setOpen((value) => !value)}
             aria-label="Menu"
             aria-expanded={open}
@@ -183,7 +185,7 @@ export default function SiteHeader() {
       {open && (
         <nav
           aria-label="Mobile"
-          className="md:hidden border-t border-line px-5 py-3 flex flex-col gap-1 text-sm font-semibold"
+          className="lg:hidden border-t border-line px-5 py-3 flex flex-col gap-1 text-sm font-semibold"
         >
           {NAV.map((item) => (
             <Link key={item.href} href={item.href} onClick={closeAll} className="py-1.5">
@@ -195,6 +197,10 @@ export default function SiteHeader() {
               Admin
             </Link>
           )}
+          <div className="mobile-tools">
+            <LocaleSwitcher />
+            <A11yMenu />
+          </div>
         </nav>
       )}
     </header>

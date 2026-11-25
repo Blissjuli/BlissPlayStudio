@@ -15,7 +15,7 @@ export default function SiteFooter() {
           </p>
         </div>
         <div>
-          <h4 className="label mb-3">Build</h4>
+          <h3 className="label mb-3">Build</h3>
           <ul className="space-y-2 text-fog">
             <li><Link href="/dashboard/new" className="hover:text-snow">New page</Link></li>
             <li><Link href="/dashboard" className="hover:text-snow">My projects</Link></li>
@@ -23,7 +23,7 @@ export default function SiteFooter() {
           </ul>
         </div>
         <div>
-          <h4 className="label mb-3">Learn</h4>
+          <h3 className="label mb-3">Learn</h3>
           <ul className="space-y-2 text-fog">
             <li><Link href="/learn" className="hover:text-snow">All lessons</Link></li>
             <li><Link href="/learn/html-structure" className="hover:text-snow">Start with HTML</Link></li>
@@ -31,7 +31,7 @@ export default function SiteFooter() {
           </ul>
         </div>
         <div>
-          <h4 className="label mb-3">Platform</h4>
+          <h3 className="label mb-3">Platform</h3>
           <ul className="space-y-2 text-fog">
             <li><Link href="/settings" className="hover:text-snow">Settings &amp; safety</Link></li>
             <li><span>Saved in your browser</span></li>

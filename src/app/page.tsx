@@ -300,7 +300,7 @@ export default function LandingPage() {
               Browse lessons
             </Link>
           </div>
-          <p className="text-xs text-fog/70 mt-4">
+          <p className="text-xs text-fog mt-4">
             Build in the browser · Your images stay on your device
           </p>
         </section>

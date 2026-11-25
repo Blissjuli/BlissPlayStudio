@@ -18,6 +18,7 @@
     "test:e2e": "playwright test",
     "test:golden": "node scripts/golden-path.mjs",
     "test:tier1": "node scripts/tier1-check.mjs",
+    "test:audit": "node scripts/judge-audit.mjs",
     "check:codegen": "tsc src/lib/codegen.ts src/lib/templates.ts src/lib/types.ts src/lib/defaults.ts src/lib/id.ts --outDir .tmpbuild --module commonjs --target es2020 --skipLibCheck && node scripts/check-codegen.js && rm -rf .tmpbuild .tmpgames"
   },
   "dependencies": {
@@ -37,6 +38,7 @@
     "@vitejs/plugin-react": "^6.1.0",
     "firebase-tools": "^15.28.2",
     "jsdom": "^30.0.1",
+    "lighthouse": "^13.6.0",
     "puppeteer-core": "^25.11.0",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.6.0",

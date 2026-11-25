@@ -3,8 +3,7 @@ import Script from "next/script";
 import "./globals.css";
 import "./blocks.css";
 import A11yBoot from "@/components/site/A11yBoot";
-import CommandPalette from "@/components/site/CommandPalette";
-import FirstRunTour from "@/components/site/FirstRunTour";
+import DeferredUI from "@/components/site/DeferredUI";
 import OfflineBadge from "@/components/site/OfflineBadge";
 import PwaBoot from "@/components/site/PwaBoot";
 
@@ -34,8 +33,7 @@ export default function RootLayout({
         <A11yBoot />
         <PwaBoot />
         <OfflineBadge />
-        <CommandPalette />
-        <FirstRunTour />
+        <DeferredUI />
         <Script id="theme-init" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: `
   (function() {
     var t = localStorage.getItem('bliss.theme');
