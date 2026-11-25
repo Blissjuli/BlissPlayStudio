@@ -3,6 +3,10 @@ import Script from "next/script";
 import "./globals.css";
 import "./blocks.css";
 import A11yBoot from "@/components/site/A11yBoot";
+import CommandPalette from "@/components/site/CommandPalette";
+import FirstRunTour from "@/components/site/FirstRunTour";
+import OfflineBadge from "@/components/site/OfflineBadge";
+import PwaBoot from "@/components/site/PwaBoot";
 
 export const metadata: Metadata = {
   title: {
@@ -28,6 +32,10 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body suppressHydrationWarning>
         <A11yBoot />
+        <PwaBoot />
+        <OfflineBadge />
+        <CommandPalette />
+        <FirstRunTour />
         <Script id="theme-init" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: `
   (function() {
     var t = localStorage.getItem('bliss.theme');

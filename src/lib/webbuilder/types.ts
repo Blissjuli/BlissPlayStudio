@@ -70,6 +70,15 @@ export interface WebTheme {
   radius: number;
 }
 
+export interface WebChallenge {
+  /** Short id from the challenge link, used to group proof and badges. */
+  id: string;
+  title: string;
+  goal: string;
+  /** Title of the page the challenge was created from. */
+  source: string;
+}
+
 export interface WebDoc {
   version: 1;
   id: string;
@@ -84,6 +93,8 @@ export interface WebDoc {
   theme?: WebTheme;
   /** Title of the shared page this project was remixed from. */
   remixOf?: string;
+  /** Set when a project was started from a classroom challenge link. */
+  challenge?: WebChallenge;
 }
 
 export const CONTAINERS: WebNodeType[] = [

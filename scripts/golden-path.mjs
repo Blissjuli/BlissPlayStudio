@@ -146,8 +146,12 @@ async function run(width, height) {
     }
     ok("export modal offers ZIP, folder and .blissweb");
     await page.click('[data-testid="export-zip"]');
-    await wait(1500);
-    const zips = readdirSync(DOWNLOADS).filter((name) => name.endsWith(".zip"));
+    let zips = [];
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      zips = readdirSync(DOWNLOADS).filter((name) => name.endsWith(".zip"));
+      if (zips.length > 0) break;
+      await wait(500);
+    }
     if (zips.length === 0) fail("Download ZIP produced no file");
     ok(`ZIP downloaded (${zips[0]})`);
     await page.keyboard.press("Escape");

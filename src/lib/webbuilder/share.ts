@@ -49,6 +49,7 @@ function compactDoc(doc: WebDoc) {
     name: doc.name,
     theme: doc.theme,
     remixOf: doc.remixOf,
+    challenge: doc.challenge,
     nodes: doc.nodes,
   };
 }

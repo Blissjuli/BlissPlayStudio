@@ -1235,6 +1235,34 @@
   text-transform: uppercase;
 }
 
+/* ── classroom challenge banner ─────────────────────────── */
+.wb-challenge-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 14px;
+  background: linear-gradient(90deg, #15342b, #101d1a);
+  border-bottom: 1px solid #2a5a48;
+  font-size: 12.5px;
+  color: #d4f5e6;
+  flex-shrink: 0;
+}
+
+.wb-challenge-tag {
+  font-size: 18px;
+}
+
+.wb-challenge-bar div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.wb-challenge-bar p {
+  margin: 0;
+  color: #a6c9b7;
+  font-size: 11.5px;
+}
+
 /* ── toolbar extras ──────────────────────────────────────── */
 .wb-doctor-btn {
   display: inline-flex;
@@ -1728,7 +1756,8 @@
 }
 
 /* ── share modal ─────────────────────────────────────────── */
-.wb-share {
+.wb-share,
+.wb-challenge {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1756,6 +1785,150 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* ── badges and certificate ─────────────────── */
+.wb-achievement-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.wb-achievement-count {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(98, 70, 245, 0.18);
+  color: #d9d0ff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.wb-badges {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+.wb-badge {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-height: 148px;
+  padding: 14px;
+  border: 1px solid #30264f;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.02);
+  opacity: 0.55;
+}
+
+.wb-badge.is-earned {
+  opacity: 1;
+  border-color: rgba(98, 70, 245, 0.7);
+  background: rgba(98, 70, 245, 0.1);
+}
+
+.wb-badge-icon {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.wb-badge strong {
+  font-size: 14px;
+}
+
+.wb-badge small {
+  color: #a6a0c3;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.wb-badge-state {
+  margin-top: auto;
+  color: #9d7bff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.wb-certificate-area,
+.wb-certificate-locked {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #30264f;
+}
+
+.wb-certificate-area h3,
+.wb-certificate-locked h3 {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.wb-certificate-locked {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  color: #a6a0c3;
+}
+
+.wb-certificate-locked span {
+  font-size: 24px;
+}
+
+.wb-certificate {
+  margin: 14px auto;
+  padding: 28px;
+  max-width: 640px;
+  border: 3px double #6246f5;
+  border-radius: 8px;
+  background: #fdfbf7;
+  color: #1c1826;
+  text-align: center;
+}
+
+.wb-certificate-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #4b2ed1;
+}
+
+.wb-certificate h4 {
+  margin: 12px 0 18px;
+  font-family: Georgia, serif;
+  font-size: 24px;
+}
+
+.wb-certificate-awarded,
+.wb-certificate-date {
+  color: #5c5568;
+  font-size: 12px;
+}
+
+.wb-certificate-name {
+  margin: 4px 0 12px;
+  font-family: Georgia, serif;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.wb-certificate-body {
+  max-width: 480px;
+  margin: 0 auto 18px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.wb-certificate-actions {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 @media (max-width: 620px) {

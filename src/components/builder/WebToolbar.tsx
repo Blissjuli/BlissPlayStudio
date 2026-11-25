@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { useWebBuilder } from "@/lib/webbuilder/store";
+import A11yMenu from "@/components/site/A11yMenu";
 
 interface Props {
   previewing: boolean;
@@ -17,6 +18,10 @@ interface Props {
   onSaveProject: () => void;
   onOpenProject: (file: File) => void;
   fileBusy?: boolean;
+  readText: string;
+  onAchievements: () => void;
+  onChallenge: () => void;
+  earnedCount: number;
 }
 
 const DEVICES = [
@@ -35,6 +40,10 @@ export default function WebToolbar({
   onSaveProject,
   onOpenProject,
   fileBusy,
+  readText,
+  onAchievements,
+  onChallenge,
+  earnedCount,
 }: Props) {
   const doc = useWebBuilder((state) => state.doc);
   const device = useWebBuilder((state) => state.device);
@@ -194,6 +203,30 @@ export default function WebToolbar({
               className="wb-menu-item"
               onClick={() => {
                 closeMenu();
+                onAchievements();
+              }}
+            >
+              <span className="wb-menu-title">Badges &amp; certificate</span>
+              <span className="wb-menu-hint">See earned badges and print your proof</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="wb-menu-item"
+              onClick={() => {
+                closeMenu();
+                onChallenge();
+              }}
+            >
+              <span className="wb-menu-title">Classroom challenge…</span>
+              <span className="wb-menu-hint">Link and QR for a no-sign-in task</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="wb-menu-item"
+              onClick={() => {
+                closeMenu();
                 onExport();
               }}
             >
@@ -216,6 +249,26 @@ export default function WebToolbar({
           }}
         />
 
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm wb-optional"
+          onClick={onAchievements}
+          data-testid="open-achievements"
+          title="Badges and printable certificate"
+        >
+          <span aria-hidden="true">🏅</span> Badges
+          <span className="wb-doctor-pill">{earnedCount}</span>
+        </button>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm wb-optional"
+          onClick={onChallenge}
+          data-testid="open-challenge"
+          title="Create a no-sign-in classroom task from this page"
+        >
+          <span aria-hidden="true">🎯</span> Challenge
+        </button>
+        <A11yMenu readText={readText} />
         <button type="button" className="btn btn-ghost btn-sm" onClick={onShare} data-testid="open-share">
           Share
         </button>

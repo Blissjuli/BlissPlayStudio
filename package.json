@@ -17,6 +17,7 @@
     "test:browser": "node scripts/browser-smoke.mjs",
     "test:e2e": "playwright test",
     "test:golden": "node scripts/golden-path.mjs",
+    "test:tier1": "node scripts/tier1-check.mjs",
     "check:codegen": "tsc src/lib/codegen.ts src/lib/templates.ts src/lib/types.ts src/lib/defaults.ts src/lib/id.ts --outDir .tmpbuild --module commonjs --target es2020 --skipLibCheck && node scripts/check-codegen.js && rm -rf .tmpbuild .tmpgames"
   },
   "dependencies": {

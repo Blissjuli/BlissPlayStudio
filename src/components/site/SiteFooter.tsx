@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./SiteHeader";
+import TourButton from "./TourButton";
 
 export default function SiteFooter() {
   return (
@@ -26,6 +27,7 @@ export default function SiteFooter() {
           <ul className="space-y-2 text-fog">
             <li><Link href="/learn" className="hover:text-snow">All lessons</Link></li>
             <li><Link href="/learn/html-structure" className="hover:text-snow">Start with HTML</Link></li>
+            <li><TourButton /></li>
           </ul>
         </div>
         <div>

@@ -271,6 +271,16 @@ export function readProjectFile(text: string, now = Date.now()): WebDoc {
     ...(typeof payload.remixOf === "string" && payload.remixOf.trim()
       ? { remixOf: cleanText(payload.remixOf, MAX_NAME)?.trim() }
       : {}),
+    ...(isRecord(payload.challenge)
+      ? (() => {
+          const challenge = payload.challenge as Record<string, unknown>;
+          const id = cleanText(challenge.id, 64)?.replace(/[^A-Za-z0-9_-]/g, "");
+          const title = cleanText(challenge.title, MAX_NAME)?.trim();
+          const goal = cleanText(challenge.goal, 300)?.trim();
+          const source = cleanText(challenge.source, MAX_NAME)?.trim();
+          return id && title && goal && source ? { challenge: { id, title, goal, source } } : {};
+        })()
+      : {}),
   };
 }
 

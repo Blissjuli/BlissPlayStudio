@@ -34,3 +34,8 @@ yarn-error.log*
 .tmpbuild
 .tmpgames
 *.log
+
+# browser verification artifacts
+.golden-downloads/
+test-results/
+playwright-report/

@@ -9,6 +9,8 @@ export interface A11yPrefs {
 }
 
 const KEY = "blissplay.a11y";
+export const A11Y_EVENT = "blissplay:a11y";
+export const OPEN_A11Y_EVENT = "blissplay:open-a11y";
 
 export const DEFAULT_A11Y: A11yPrefs = { dyslexic: false, contrast: false };
 
@@ -38,6 +40,7 @@ export function applyA11y(prefs: A11yPrefs): void {
 export function updateA11y(patch: Partial<A11yPrefs>): A11yPrefs {
   const next = { ...readA11y(), ...patch };
   applyA11y(next);
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(A11Y_EVENT));
   return next;
 }
 

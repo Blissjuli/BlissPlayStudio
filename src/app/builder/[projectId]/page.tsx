@@ -8,8 +8,12 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Modal from "@/components/ui/Modal";
+import AchievementsModal from "@/components/builder/AchievementsModal";
+import ChallengeModal from "@/components/builder/ChallengeModal";
 import PageDoctor from "@/components/builder/PageDoctor";
 import QrCode from "@/components/ui/QrCode";
+import { badgesFor } from "@/lib/achievements";
+import { challengeSteps } from "@/lib/webbuilder/challenge";
 import { buildCode } from "@/lib/webbuilder/code";
 import { auditDoc } from "@/lib/webbuilder/audit";
 import { DEMO_ID, resetDemoDoc } from "@/lib/webbuilder/demo";
@@ -35,7 +39,7 @@ import {
   saveWebDoc,
   useWebBuilder,
 } from "@/lib/webbuilder/store";
-import { countNodes, type WebNodeType } from "@/lib/webbuilder/types";
+import { countNodes, walk, type WebNodeType } from "@/lib/webbuilder/types";
 import WebCanvas from "@/components/builder/WebCanvas";
 import WebInspector from "@/components/builder/WebInspector";
 import WebPalette from "@/components/builder/WebPalette";
@@ -71,6 +75,8 @@ export default function BuilderPage() {
   const [previewing, setPreviewing] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [achievementsOpen, setAchievementsOpen] = useState(false);
+  const [challengeOpen, setChallengeOpen] = useState(false);
   const [mobileTab, setMobileTab] = useState<MobileTab>("canvas");
   const [notice, setNotice] = useState("");
   const [fileBusy, setFileBusy] = useState(false);
@@ -170,6 +176,8 @@ export default function BuilderPage() {
         state.select(null);
         setExportOpen(false);
         setShareOpen(false);
+        setAchievementsOpen(false);
+        setChallengeOpen(false);
       }
     };
 
@@ -180,6 +188,24 @@ export default function BuilderPage() {
   const code = useMemo(() => (doc ? buildCode(doc) : null), [doc]);
   const report = useMemo(() => (doc ? auditDoc(doc) : null), [doc]);
   const width = DEVICE_WIDTH[device] ?? "100%";
+  const readText = useMemo(() => {
+    if (!doc) return "";
+    const parts = [doc.name];
+    walk(doc.nodes, (node) => {
+      if (node.text) parts.push(node.text);
+      if (node.alt) parts.push(node.alt);
+      if (node.placeholder) parts.push(node.placeholder);
+    });
+    return parts.join(". ").slice(0, 3000);
+  }, [doc]);
+  const badges = useMemo(
+    () => (doc && report ? badgesFor(doc, report) : []),
+    [doc, report]
+  );
+  const challengeChecklist = useMemo(
+    () => (doc && report ? challengeSteps(doc, report) : []),
+    [doc, report]
+  );
 
   const addBlock = useCallback(
     (type: WebNodeType) => {
@@ -346,6 +372,26 @@ export default function BuilderPage() {
         </div>
       )}
 
+      {doc.challenge && (
+        <div className="wb-challenge-bar" role="region" aria-label="Classroom challenge">
+          <span className="wb-challenge-tag" aria-hidden="true">🎯</span>
+          <div>
+            <strong>{doc.challenge.title}</strong>
+            <p>
+              {challengeChecklist.filter((step) => step.passed).length} / {challengeChecklist.length} checks passed · reach 100 for your certificate
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() => setAchievementsOpen(true)}
+            data-testid="challenge-proof"
+          >
+            See proof
+          </button>
+        </div>
+      )}
+
       <WebToolbar
         previewing={previewing}
         onTogglePreview={() => setPreviewing((value) => !value)}
@@ -356,6 +402,10 @@ export default function BuilderPage() {
         onSaveProject={handleSaveProject}
         onOpenProject={handleOpenProject}
         fileBusy={fileBusy}
+        readText={readText}
+        onAchievements={() => setAchievementsOpen(true)}
+        onChallenge={() => setChallengeOpen(true)}
+        earnedCount={badges.filter((badge) => badge.earned).length}
       />
 
       <div className={`wb-work wb-tab-${mobileTab}`}>
@@ -416,6 +466,21 @@ export default function BuilderPage() {
       </div>
 
       <PageDoctor open={doctorOpen} onClose={() => setDoctorOpen(false)} />
+
+      <AchievementsModal
+        open={achievementsOpen}
+        onClose={() => setAchievementsOpen(false)}
+        doc={doc}
+        report={report!}
+        onNotice={setNotice}
+      />
+
+      <ChallengeModal
+        open={challengeOpen}
+        onClose={() => setChallengeOpen(false)}
+        doc={doc}
+        onNotice={setNotice}
+      />
 
       <Modal open={exportOpen} onClose={() => setExportOpen(false)} title="Take your page with you" wide>
         <div className="wb-export" data-testid="export-modal">

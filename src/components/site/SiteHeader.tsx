@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/stores/auth";
+import { translate, useLocale } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
+import A11yMenu from "./A11yMenu";
+import LocaleSwitcher from "./LocaleSwitcher";
 
 export function Logo({ size = 30 }: { size?: number }) {
   return (
@@ -18,16 +21,18 @@ export function Logo({ size = 30 }: { size?: number }) {
 }
 
 const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/learn", label: "Learn" },
-  { href: "/dashboard/new", label: "Builder" },
-  { href: "/dashboard", label: "My Projects" },
-  { href: "/lab", label: "Code Lab" },
+  { href: "/", key: "nav.home" },
+  { href: "/learn", key: "nav.learn" },
+  { href: "/dashboard/new", key: "nav.builder" },
+  { href: "/dashboard", key: "nav.projects" },
+  { href: "/lab", key: "nav.lab" },
 ];
 
 export default function SiteHeader() {
   const { user, isAdmin, init } = useAuth();
   const { theme, toggle } = useTheme();
+  const [locale] = useLocale();
+  const t = (key: string) => translate(locale, key);
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -73,7 +78,7 @@ export default function SiteHeader() {
               href={item.href}
               className="px-3.5 py-2 rounded-lg hover:text-snow hover:bg-white/5 transition"
             >
-              {item.label}
+              {t(item.key)}
             </Link>
           ))}
           {isAdmin && (
@@ -87,7 +92,7 @@ export default function SiteHeader() {
           {user ? (
             <>
               <Link href="/dashboard/new" className="btn btn-primary btn-sm hidden sm:inline-flex">
-                + New Project
+                {t("action.new")}
               </Link>
               <div className="relative" ref={menuRef}>
                 <button
@@ -147,13 +152,15 @@ export default function SiteHeader() {
           ) : (
             <>
               <Link href="/login" className="btn btn-ghost btn-sm">
-                Sign In
+                {t("nav.signin")}
               </Link>
               <Link href="/dashboard/new" className="btn btn-primary btn-sm">
-                Start Building
+                {t("nav.start")}
               </Link>
             </>
           )}
+          <LocaleSwitcher />
+          <A11yMenu />
           <button
             className="btn btn-ghost btn-icon"
             onClick={toggle}
@@ -180,7 +187,7 @@ export default function SiteHeader() {
         >
           {NAV.map((item) => (
             <Link key={item.href} href={item.href} onClick={closeAll} className="py-1.5">
-              {item.label}
+              {t(item.key)}
             </Link>
           ))}
           {isAdmin && (

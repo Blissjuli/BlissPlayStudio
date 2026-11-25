@@ -2,6 +2,7 @@ import Link from "next/link";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import CodeShowcase from "@/components/home/CodeShowcase";
+import PrivacyNote from "@/components/site/PrivacyNote";
 
 const STEPS = [
   {
@@ -279,6 +280,10 @@ export default function LandingPage() {
             ))}
           </div>
         </section>
+
+        <div className="px-5">
+          <PrivacyNote />
+        </div>
 
         {/* ── CTA ── */}
         <section className="max-w-4xl mx-auto px-5 pb-10 pt-14 text-center">
