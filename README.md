@@ -2,6 +2,21 @@
 
 **Build. Play. Learn. Create.**
 
+> **Hackathon build:** the zero-setup **website builder** is the main demo.
+> Start at `/demo` → edit → Page Doctor → export → share → remix in 90 seconds.
+> See [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) and
+> [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md) for the live evidence.
+
+## 📁 Hackathon docs
+
+- [Round 1 status](docs/ROUND1_STATUS.md)
+- [Architecture (Mermaid)](docs/ARCHITECTURE.md)
+- [90-second demo script](docs/DEMO_SCRIPT.md)
+- [Pitch](docs/PITCH.md)
+- [Judging checklist](docs/JUDGING_CHECKLIST.md)
+- [Known limitations](docs/KNOWN_LIMITATIONS.md)
+- [Final PASS / PARTIAL / FAIL report](docs/FINAL_REPORT.md)
+
 A Scratch-inspired visual game builder that teaches **real HTML, CSS and JavaScript**.
 Every drag, color change and logic rule generates genuine web code you can read,
 understand and export.
@@ -75,6 +90,9 @@ Developer ──▶ GitHub ──▶ Vercel ──▶ BlissPlay Studio
 
 3. Every push to `main` now deploys automatically. Pull requests get
    preview URLs.
+4. **No environment variables are needed.** The website-builder demo, local
+   projects, exports, share links, challenges, badges and offline shell all work
+   on a free Vercel deployment with an empty env. Firebase is strictly optional.
 
 ### Optional: connect Firebase
 
