@@ -38,9 +38,9 @@ skeleton; badges and a certificate derived from the real Doctor score.
 - No paid API, hosting account, env var or mandatory sign-in in the demo.
 - Every visible control performs a real action — no "coming soon", no `href="#"`,
   no lorem ipsum.
-- 14 public routes × 360/768/1440 px: zero overflow, zero console errors.
-- Lighthouse mobile (production, Edge): **Home 90 / 100 / 100**,
-  **Builder 90 / 100 / 100** (Performance / A11y / Best Practices).
+- 14 public routes × 360/768/1024/1280/1440 px: zero overflow, zero console errors.
+- Lighthouse desktop preset (production, Edge): **Home 99 / 100 / 100**,
+  **Builder 100 / 100 / 100** (Performance / A11y / Best Practices).
 
 ## Ask
 

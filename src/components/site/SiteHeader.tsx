@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/stores/auth";
 import { translate, useLocale } from "@/lib/i18n";
@@ -20,11 +21,13 @@ export function Logo({ size = 30 }: { size?: number }) {
   );
 }
 
+// Each destination appears once in the primary navigation. Account-specific
+// actions live in the avatar menu; the live demo is the single header CTA.
 const NAV = [
   { href: "/", key: "nav.home" },
-  { href: "/learn", key: "nav.learn" },
   { href: "/dashboard/new", key: "nav.builder" },
   { href: "/dashboard", key: "nav.projects" },
+  { href: "/learn", key: "nav.learn" },
   { href: "/lab", key: "nav.lab" },
 ];
 
@@ -32,10 +35,19 @@ export default function SiteHeader() {
   const { user, isAdmin, init } = useAuth();
   const { theme, toggle } = useTheme();
   const [locale] = useLocale();
+  const pathname = usePathname();
   const t = (key: string) => translate(locale, key);
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
+
+  // Prefer the most specific match so /dashboard/new does not also light up
+  // /dashboard in the nav.
+  const activeHref = NAV.map((item) => item.href)
+    .filter((href) =>
+      href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`)
+    )
+    .sort((a, b) => b.length - a.length)[0];
 
   useEffect(() => {
     init();
@@ -64,101 +76,92 @@ export default function SiteHeader() {
     setMenuOpen(false);
   };
 
+  const navLink = (item: (typeof NAV)[number], mobile = false) => (
+    <Link
+      key={item.href}
+      href={item.href}
+      onClick={closeAll}
+      className={mobile ? "site-nav-mobile-link" : "site-nav-link"}
+      aria-current={!mobile && activeHref === item.href ? "page" : undefined}
+    >
+      {t(item.key)}
+    </Link>
+  );
+
   return (
     <header className="sticky top-0 z-[100] glass">
-      <div className="max-w-6xl mx-auto px-5 h-16 flex items-center justify-between">
-        <Link href="/" onClick={closeAll}>
+      <div className="site-header-inner max-w-6xl mx-auto px-5 h-16">
+        <Link href="/" onClick={closeAll} className="site-brand">
           <Logo />
         </Link>
 
-        <nav aria-label="Main" className="hidden lg:flex items-center gap-1 text-sm font-semibold text-fog">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="px-3.5 py-2 rounded-lg hover:text-snow hover:bg-white/5 transition"
-            >
-              {t(item.key)}
-            </Link>
-          ))}
+        <nav aria-label="Main" className="site-nav hidden xl:flex">
+          {NAV.map((item) => navLink(item))}
           {isAdmin && (
-            <Link href="/bliss" className="px-3.5 py-2 rounded-lg hover:text-snow hover:bg-white/5 transition text-accent">
+            <Link href="/bliss" className="site-nav-link site-nav-admin" onClick={closeAll}>
               Admin
             </Link>
           )}
         </nav>
 
-        <div className="flex items-center gap-2.5">
+        <div className="site-header-actions">
+          <Link href="/demo" onClick={closeAll} className="btn btn-primary btn-sm site-header-demo">
+            {t("hero.demo").split(" — ")[0]}
+          </Link>
+
           {user ? (
-            <>
-              <Link href="/dashboard/new" className="btn btn-primary btn-sm hidden sm:inline-flex">
-                {t("action.new")}
-              </Link>
-              <div className="relative" ref={menuRef}>
-                <button
-                  type="button"
-                  className="w-9 h-9 rounded-full grad-border grid place-items-center text-sm font-extrabold bg-panel focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-2"
-                  aria-haspopup="menu"
-                  aria-expanded={menuOpen}
-                  aria-label="Account menu"
-                  onClick={() => setMenuOpen((value) => !value)}
+            <div className="relative" ref={menuRef}>
+              <button
+                type="button"
+                className="site-avatar grad-border"
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                aria-label="Account menu"
+                onClick={() => setMenuOpen((value) => !value)}
+              >
+                {user.displayName.slice(0, 1).toUpperCase()}
+              </button>
+              {menuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Account"
+                  className="site-account-menu"
                 >
-                  {user.displayName.slice(0, 1).toUpperCase()}
-                </button>
-                {menuOpen && (
-                  <div
-                    role="menu"
-                    aria-label="Account"
-                    className="absolute right-0 mt-2 w-56 rounded-xl border border-line bg-panel-2 p-2 shadow-2xl"
-                  >
-                    <div className="px-2.5 py-2">
-                      <p className="truncate text-sm font-bold text-snow">{user.displayName}</p>
-                      {user.email && (
-                        <p className="truncate text-xs text-fog">{user.email}</p>
-                      )}
-                    </div>
-                    <div className="my-1 h-px bg-line" />
-                    {[
-                      { href: "/dashboard", label: "My projects" },
-                      { href: "/dashboard/new", label: "New project" },
-                      { href: "/lab", label: "Code Lab" },
-                      { href: "/settings", label: "Settings & safety" },
-                    ].map((item) => (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        role="menuitem"
-                        onClick={closeAll}
-                        className="block rounded-lg px-2.5 py-2 text-sm text-fog hover:bg-white/5 hover:text-snow transition"
-                      >
-                        {item.label}
-                      </Link>
-                    ))}
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        closeAll();
-                        void useAuth.getState().signOut();
-                      }}
-                      className="mt-1 block w-full rounded-lg px-2.5 py-2 text-left text-sm text-rose hover:bg-rose/10 transition"
-                    >
-                      Sign out
-                    </button>
+                  <div className="px-2.5 py-2">
+                    <p className="truncate text-sm font-bold text-snow">{user.displayName}</p>
+                    {user.email && (
+                      <p className="truncate text-xs text-fog">{user.email}</p>
+                    )}
                   </div>
-                )}
-              </div>
-            </>
+                  <div className="my-1 h-px bg-line" />
+                  <Link
+                    href="/settings"
+                    role="menuitem"
+                    onClick={closeAll}
+                    className="site-account-item"
+                  >
+                    Settings &amp; safety
+                  </Link>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      closeAll();
+                      void useAuth.getState().signOut();
+                    }}
+                    className="site-account-item site-account-signout"
+                  >
+                    Sign out
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
-            <>
-              <Link href="/login" className="btn btn-ghost btn-sm header-signin">
-                {t("nav.signin")}
-              </Link>
-              <Link href="/dashboard/new" className="btn btn-primary btn-sm hidden sm:inline-flex">
-                {t("nav.start")}
-              </Link>
-            </>
+            <Link href="/login" onClick={closeAll} className="btn btn-ghost btn-sm header-signin">
+              {t("nav.signin")}
+            </Link>
           )}
+
           <div className="header-tools">
             <LocaleSwitcher />
             <A11yMenu />
@@ -172,7 +175,7 @@ export default function SiteHeader() {
             {theme === "dark" ? "☀️" : "🌙"}
           </button>
           <button
-            className="btn btn-ghost btn-icon lg:hidden"
+            className="btn btn-ghost btn-icon xl:hidden"
             onClick={() => setOpen((value) => !value)}
             aria-label="Menu"
             aria-expanded={open}
@@ -183,20 +186,48 @@ export default function SiteHeader() {
       </div>
 
       {open && (
-        <nav
-          aria-label="Mobile"
-          className="lg:hidden border-t border-line px-5 py-3 flex flex-col gap-1 text-sm font-semibold"
-        >
-          {NAV.map((item) => (
-            <Link key={item.href} href={item.href} onClick={closeAll} className="py-1.5">
-              {t(item.key)}
+        <nav aria-label="Mobile" className="site-nav-mobile xl:hidden">
+          <p className="site-nav-label">{t("nav.builder")}</p>
+          {NAV.slice(1, 3).map((item) => navLink(item, true))}
+
+          <p className="site-nav-label">{t("nav.learn")}</p>
+          {NAV.slice(3).map((item) => navLink(item, true))}
+
+          <div className="site-nav-divider" />
+          {navLink(NAV[0], true)}
+          <Link href="/demo" onClick={closeAll} className="site-nav-mobile-link site-nav-feature">
+            {t("hero.demo").split(" — ")[0]}
+          </Link>
+
+          <div className="site-nav-divider" />
+          {user ? (
+            <>
+              <Link href="/settings" onClick={closeAll} className="site-nav-mobile-link">
+                Settings &amp; safety
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  closeAll();
+                  void useAuth.getState().signOut();
+                }}
+                className="site-nav-mobile-link site-account-signout"
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <Link href="/login" onClick={closeAll} className="site-nav-mobile-link">
+              {t("nav.signin")}
             </Link>
-          ))}
+          )}
+
           {isAdmin && (
-            <Link href="/bliss" onClick={closeAll} className="py-1.5 text-accent">
+            <Link href="/bliss" onClick={closeAll} className="site-nav-mobile-link site-nav-admin">
               Admin
             </Link>
           )}
+
           <div className="mobile-tools">
             <LocaleSwitcher />
             <A11yMenu />

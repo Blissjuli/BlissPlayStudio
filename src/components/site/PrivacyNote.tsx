@@ -6,7 +6,7 @@ import { translate, useLocale } from "@/lib/i18n";
 export default function PrivacyNote() {
   const [locale] = useLocale();
   return (
-    <section className="privacy-note card max-w-4xl mx-auto px-6 py-5 text-center" aria-label="Privacy">
+    <section id="privacy" className="privacy-note card max-w-4xl mx-auto px-6 py-5 text-center scroll-mt-24" aria-label="Privacy">
       <p className="label mb-1">
         <span aria-hidden="true">🔒</span> {translate(locale, "privacy.title")}
       </p>

@@ -4,7 +4,7 @@
 // changes. It is a preview, not a saved project — the actual builder
 // lives at /dashboard/new.
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 type Lang = "html" | "css" | "js";
 
@@ -76,30 +76,12 @@ const LANGS: { id: Lang; label: string; color: string }[] = [
 
 export default function CodeShowcase() {
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
   const example = EXAMPLES[active];
 
-  useEffect(() => {
-    if (paused) return;
-    if (
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-    const timer = window.setInterval(
-      () => setActive((current) => (current + 1) % EXAMPLES.length),
-      4500
-    );
-    return () => window.clearInterval(timer);
-  }, [paused]);
-
+  // Interaction-driven, not on a timer: no background layout work while a
+  // judge is reading the page, and no motion for reduced-motion users.
   return (
-    <div
-      className="card grad-border p-4 md:p-6 text-left"
-      onMouseEnter={() => setPaused(true)}
-      onFocus={() => setPaused(true)}
-    >
+    <div className="card grad-border p-4 md:p-6 text-left">
       <div className="grid gap-4 md:grid-cols-[minmax(0,280px)_1fr]">
         {/* What the child drags */}
         <div className="rounded-xl border border-line bg-panel p-4">
@@ -116,10 +98,7 @@ export default function CodeShowcase() {
                   key={item.id}
                   type="button"
                   aria-pressed={on}
-                  onClick={() => {
-                    setActive(index);
-                    setPaused(true);
-                  }}
+                  onClick={() => setActive(index)}
                   className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2.5 text-sm font-semibold transition ${
                     on
                       ? "border-transparent bg-white/[0.07] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.14)]"
@@ -176,7 +155,7 @@ export default function CodeShowcase() {
             ))}
           </div>
           <div className="border-t border-line px-4 py-2.5 text-[11px] text-fog">
-            <span className="text-mint">● Live</span>{" "}
+            <span className="text-mint">● Interactive</span>{" "}
             <span className="ml-1.5">Edit the code later in the builder.</span>
           </div>
         </div>

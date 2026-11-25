@@ -11,6 +11,8 @@ const BASE = `http://localhost:${PORT}`;
 const VIEWPORTS = [
   [360, 800],
   [768, 900],
+  [1024, 900],
+  [1280, 900],
   [1440, 900],
 ];
 const ROUTES = [

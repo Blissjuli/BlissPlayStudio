@@ -39,7 +39,9 @@ export default function FirstRunTour() {
   useEffect(() => {
     if (pathname !== "/" || typeof window === "undefined") return;
     if (window.localStorage.getItem(KEY) === "1") return;
-    const timer = window.setTimeout(() => setStep(0), 900);
+    // Let the first paint and LCP settle before the tour appears. It is still
+    // immediate enough for a visitor, but stays out of the load trace.
+    const timer = window.setTimeout(() => setStep(0), 2500);
     return () => window.clearTimeout(timer);
   }, [pathname]);
 

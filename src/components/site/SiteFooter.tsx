@@ -2,11 +2,13 @@ import Link from "next/link";
 import { Logo } from "./SiteHeader";
 import TourButton from "./TourButton";
 
+// The footer points to destinations that are intentionally NOT in the header:
+// tools, deep lessons and policies. Nothing here repeats a primary nav link.
 export default function SiteFooter() {
   return (
-    <footer className="border-t border-line mt-24">
-      <div className="max-w-6xl mx-auto px-5 py-12 grid gap-10 md:grid-cols-4 text-sm">
-        <div className="space-y-3">
+    <footer className="site-footer border-t border-line mt-24">
+      <div className="site-footer-grid max-w-6xl mx-auto px-5 py-12 text-sm">
+        <div className="site-footer-brand">
           <Logo />
           <p className="text-fog leading-relaxed">
             Learn. Build. Code. Create.
@@ -14,28 +16,32 @@ export default function SiteFooter() {
             The free visual website builder that teaches real code.
           </p>
         </div>
+
         <div>
-          <h3 className="label mb-3">Build</h3>
+          <h3 className="label mb-3">Tools</h3>
           <ul className="space-y-2 text-fog">
-            <li><Link href="/dashboard/new" className="hover:text-snow">New page</Link></li>
-            <li><Link href="/dashboard" className="hover:text-snow">My projects</Link></li>
-            <li><Link href="/lab" className="hover:text-snow">Code Lab</Link></li>
+            <li><Link href="/share" className="hover:text-snow">Share a page</Link></li>
+            <li><Link href="/challenge" className="hover:text-snow">Classroom challenge</Link></li>
+            <li><Link href="/settings" className="hover:text-snow">Settings &amp; safety</Link></li>
           </ul>
         </div>
+
         <div>
-          <h3 className="label mb-3">Learn</h3>
+          <h3 className="label mb-3">Deep dives</h3>
           <ul className="space-y-2 text-fog">
-            <li><Link href="/learn" className="hover:text-snow">All lessons</Link></li>
             <li><Link href="/learn/html-structure" className="hover:text-snow">Start with HTML</Link></li>
+            <li><Link href="/learn/accessibility" className="hover:text-snow">Accessible pages</Link></li>
+            <li><Link href="/learn/exporting-sharing" className="hover:text-snow">Export &amp; share</Link></li>
             <li><TourButton /></li>
           </ul>
         </div>
+
         <div>
-          <h3 className="label mb-3">Platform</h3>
+          <h3 className="label mb-3">Your data</h3>
           <ul className="space-y-2 text-fog">
-            <li><Link href="/settings" className="hover:text-snow">Settings &amp; safety</Link></li>
+            <li><Link href="/#privacy" className="hover:text-snow">Privacy note</Link></li>
             <li><span>Saved in your browser</span></li>
-            <li><span>Export any page as HTML</span></li>
+            <li><span>Nothing uploaded by default</span></li>
           </ul>
         </div>
       </div>

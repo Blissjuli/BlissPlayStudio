@@ -164,13 +164,10 @@ export default function LandingPage() {
               style={{ animationDelay: "180ms" }}
             >
               <Link href="/demo" className="btn btn-primary text-base px-7 py-3.5" data-testid="try-demo">
-                Try it now — no sign-up
-              </Link>
-              <Link href="/dashboard/new" className="btn btn-ghost text-base px-7 py-3.5">
-                Start Building
+                Try the live demo
               </Link>
               <Link href="#how-it-works" className="btn btn-ghost text-base px-7 py-3.5">
-                See How It Works
+                See how it works
               </Link>
             </div>
             <p
@@ -253,9 +250,7 @@ export default function LandingPage() {
                 Every starter opens a working page you can change and make your own.
               </p>
             </div>
-            <Link href="/dashboard/new" className="btn btn-ghost btn-sm">
-              See all starters →
-            </Link>
+            <p className="text-sm text-fog">Pick a card to open a working page.</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {STARTERS.map((starter) => (
@@ -294,10 +289,7 @@ export default function LandingPage() {
           </h2>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/dashboard/new" className="btn btn-primary text-base px-8 py-3.5">
-              Start Building
-            </Link>
-            <Link href="/learn" className="btn btn-ghost text-base px-8 py-3.5">
-              Browse lessons
+              Open the builder
             </Link>
           </div>
           <p className="text-xs text-fog mt-4">

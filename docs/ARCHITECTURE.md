@@ -27,6 +27,25 @@ flowchart LR
   B -. opt in .-> FB["Firebase Auth + Firestore<br/>NEXT_PUBLIC_CLOUD_ENABLED=1"]
 ```
 
+## Navigation map
+
+The header uses a three-zone grid — brand on the left, one centred primary nav,
+actions on the right. Every destination appears once:
+
+- **Primary nav:** Home · Builder · My Projects · Learn · Code Lab
+  (active route gets `aria-current="page"` and a visible underline).
+- **Single header CTA:** Live demo → `/demo` (desktop only; in the mobile menu
+  below 1024px).
+- **Account menu:** Settings · Sign out only — no duplicate project links.
+- **Mobile menu:** grouped "Workspace" and "Learn" sections, then Home, the
+  demo, and account actions, then language/accessibility controls.
+- **Footer:** only destinations *not* in the header — Tools (share, challenge,
+  settings), Deep dives (lessons, tour) and Your data (privacy note).
+
+Home CTAs are likewise unique: the hero offers the demo or an in-page jump,
+the three steps link to Learn/Builder/Projects, and the closing section has one
+action (open the builder).
+
 ## Design rules
 
 - **Zero setup:** `/demo` seeds a deterministic `demo-login` project and
@@ -51,5 +70,5 @@ flowchart LR
 | `npm run build` | Production compilation of every route |
 | `npm run test:golden` | Seeded demo → edit → theme → Doctor → export → share → remix at 1440×900 and 360×800 |
 | `npm run test:tier1` | Tour, i18n, palette, offline, a11y, challenge, badges, certificate |
-| `npm run test:audit` | 14 public routes × 3 widths: overflow, console errors, failed requests, dead controls, fake copy |
+| `npm run test:audit` | 14 public routes × 5 widths (360/768/1024/1280/1440): overflow, console errors, failed requests, dead controls, fake copy |
 | `npm run test:e2e` | Playwright desktop + mobile golden path against a production build |
