@@ -1406,26 +1406,30 @@ html[data-contrast="high"] .grad-text {
 }
 
 /* ── site navigation ──────────────────────────────────────── */
-/* Brand / centred nav / actions is the standard three-zone header layout.
-   Spacing is fluid so the nav breathes without ever crowding the actions. */
+/* Brand on the left, nav spread across the available middle space, actions
+   on the right. The nav items use space-between so they occupy the full run
+   instead of clustering in the centre. */
 .site-header-inner {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
   align-items: center;
-  gap: clamp(12px, 3vw, 36px);
+  gap: clamp(12px, 2vw, 28px);
 }
 
 .site-brand {
-  justify-self: start;
+  flex: 0 0 auto;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
 }
 
 .site-nav {
-  justify-self: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  /* Display is controlled by the `hidden xl:flex` utility: never force it on
+     at narrow widths, or the spread links would overflow the header. */
   align-items: center;
-  gap: 4px;
+  justify-content: space-between;
+  gap: 6px;
 }
 
 .site-nav-link {
@@ -1468,7 +1472,7 @@ html[data-contrast="high"] .grad-text {
 }
 
 .site-header-actions {
-  justify-self: end;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1587,7 +1591,7 @@ html[data-contrast="high"] .grad-text {
 
 @media (max-width: 1279px) {
   .site-header-inner {
-    grid-template-columns: 1fr auto;
+    gap: 12px;
   }
   .header-tools,
   .header-signin,

@@ -29,8 +29,10 @@ flowchart LR
 
 ## Navigation map
 
-The header uses a three-zone grid — brand on the left, one centred primary nav,
-actions on the right. Every destination appears once:
+The header is a flex row — brand on the left, one spread primary nav filling the
+space between the brand and the right-hand actions (`justify-content:
+space-between`). It appears only at ≥1280px; below that the grouped mobile
+menu is used. Every destination appears once:
 
 - **Primary nav:** Home · Builder · My Projects · Learn · Code Lab
   (active route gets `aria-current="page"` and a visible underline).

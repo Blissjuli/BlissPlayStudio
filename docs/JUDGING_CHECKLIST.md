@@ -12,9 +12,9 @@ All evidence below comes from a **production build** (`npm run build`,
 | Tier 1 features live | ✅ PASS | `npm run test:tier1`: tour, i18n, palette, a11y, challenge, badge, certificate. |
 | Zero dead buttons / "coming soon" / lorem | ✅ PASS | `npm run test:audit` checks `href="#"` and fake copy on 14 routes. |
 | Zero console errors | ✅ PASS | Golden path, Tier 1 and judge audit all report 0. |
-| No 360px overflow | ✅ PASS | Audit: 0 failures at 360, 768 and 1440 px. |
-| 44px touch targets | ⚠️ PARTIAL | Mobile (≤620px) buttons and links are ≥44px. Remaining audit warnings are desktop-width-only icon controls and hidden/file inputs (564 informational warnings, 0 failures). |
-| Lighthouse Home ≥90/90/90 | ✅ PASS | 99 Performance, 100 Accessibility, 100 Best Practices (desktop preset). |
+| No 360px overflow | ✅ PASS | Audit: 0 failures at 360, 768, 1024, 1280 and 1440 px. |
+| 44px touch targets | ⚠️ PARTIAL | Mobile (≤620px) buttons and links are ≥44px. Remaining audit warnings are desktop-width-only icon controls and hidden/file inputs (1229 informational warnings, 0 failures). |
+| Lighthouse Home ≥90/90/90 | ✅ PASS | 100 Performance, 100 Accessibility, 100 Best Practices (desktop preset). |
 | Lighthouse Builder ≥90/90/90 | ✅ PASS | 100 Performance, 100 Accessibility, 100 Best Practices (desktop preset). |
 | Production build + unit tests | ✅ PASS | `npx tsc --noEmit`; `npx vitest run --maxWorkers=2`: 18 files / 204 tests; `npm run build`. |
 | Free deploy instructions | ✅ PASS | `README.md` GitHub → Vercel steps; no env required. |

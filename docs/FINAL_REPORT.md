@@ -1,6 +1,6 @@
 # Final report — BlissPlay Studio hackathon build
 
-Date: 2026-11-25 · Baseline `541d4ac` · Final `eb910f7`
+Date: 2026-11-25 · Baseline `541d4ac` · Final: current `HEAD` (`git log -1`)
 
 ## 1. PASS / PARTIAL / FAIL
 
@@ -20,9 +20,9 @@ Date: 2026-11-25 · Baseline `541d4ac` · Final `eb910f7`
 | No env vars, no paid services, no mandatory account | ✅ PASS | Firebase opt-in flag; demo runs with no cloud config |
 | Zero dead controls / fake copy | ✅ PASS | `scripts/judge-audit.mjs`: 14 routes, 0 failures |
 | Zero console errors | ✅ PASS | Golden path, Tier 1 and audit each report 0 |
-| No horizontal overflow at 360/768/1440 | ✅ PASS | Audit: 0 failures across all routes |
-| 44px touch targets | ⚠️ PARTIAL | Mobile ≤620px controls ≥44px; informational desktop icon/hidden-input warnings remain (564 warnings, 0 failures) |
-| Lighthouse Home ≥90/90/90 | ✅ PASS | Desktop preset: 99 / 100 / 100 |
+| No horizontal overflow at 360/768/1024/1280/1440 | ✅ PASS | Audit: 0 failures across all routes and widths |
+| 44px touch targets | ⚠️ PARTIAL | Mobile ≤620px controls ≥44px; informational desktop icon/hidden-input warnings remain (1229 warnings, 0 failures) |
+| Lighthouse Home ≥90/90/90 | ✅ PASS | Desktop preset: 100 / 100 / 100 |
 | Lighthouse Builder ≥90/90/90 | ✅ PASS | Desktop preset: 100 / 100 / 100 |
 | Production build + tests | ✅ PASS | tsc, 18 files / 204 tests, Next build |
 | Free deploy docs | ✅ PASS | GitHub → Vercel steps in `README.md`, no env required |
@@ -36,8 +36,8 @@ measurement on this shared machine uses the standard **desktop preset**:
 
 | Route | Performance | Accessibility | Best Practices | FCP | LCP | TBT | CLS |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Home `/` | **99** | **100** | **100** | 0.3 s | 0.3 s | 110 ms | 0 |
-| Builder `/builder/demo-login?demo=1` | **100** | **100** | **100** | 0.3 s | 0.7 s | 0 ms | 0 |
+| Home `/` | **100** | **100** | **100** | 0.3 s | 0.3 s | 80 ms | 0 |
+| Builder `/builder/demo-login?demo=1` | **100** | **100** | **100** | 0.3 s | 0.6 s | 0 ms | 0 |
 
 Mobile emulation (4× CPU throttling) also reached 90 / 100 / 100 on a quiet
 machine, but on this shared machine it varied between 68 and 92 because two
