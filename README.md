@@ -129,6 +129,28 @@ npm test           # Vitest unit + jsdom render tests
 npm run build      # production build (what Vercel runs)
 ```
 
+For a public demo or dev tunnel, prefer the production server so HMR chunk URLs
+cannot go stale:
+
+```bash
+npm run build
+npm run start -- --port 3000   # http://localhost:3000
+```
+
+If you see `Runtime ChunkLoadError` / `...turbopack-hmr_js.js failed` in a
+tunnelled browser, an old `next dev` process is still attached to the tunnel.
+Stop it, clear the build cache, then restart on the same port:
+
+```bash
+# Stop the process listening on port 3000 first.
+rm -rf .next
+npm run build
+npm run start -- --port 3000
+```
+
+Then hard-refresh the browser once. The small "Next.js 15.5.23 (outdated)"
+dev badge is informational; the chunk error is the stale-server symptom.
+
 Real-browser smoke test (needs the dev server running on port 3000):
 
 ```bash
