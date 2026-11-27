@@ -40,3 +40,6 @@ yarn-error.log*
 .lighthouse/
 test-results/
 playwright-report/
+
+.vercel
+.env*

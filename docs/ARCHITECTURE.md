@@ -31,13 +31,15 @@ flowchart LR
 
 The header is a flex row — brand on the left, one spread primary nav filling the
 space between the brand and the right-hand actions (`justify-content:
-space-between`). It appears only at ≥1280px; below that the grouped mobile
-menu is used. Every destination appears once:
+space-between`). It runs edge-to-edge with a ~1 inch (40px) inset at desktop
+widths instead of being trapped in a centred max-width container. It appears
+only at ≥1280px; below that the grouped mobile menu is used. Every destination
+appears once:
 
 - **Primary nav:** Home · Builder · My Projects · Learn · Code Lab
   (active route gets `aria-current="page"` and a visible underline).
 - **Single header CTA:** Live demo → `/demo` (desktop only; in the mobile menu
-  below 1024px).
+  below 1280px).
 - **Account menu:** Settings · Sign out only — no duplicate project links.
 - **Mobile menu:** grouped "Workspace" and "Learn" sections, then Home, the
   demo, and account actions, then language/accessibility controls.

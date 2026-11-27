@@ -90,7 +90,7 @@ export default function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-[100] glass">
-      <div className="site-header-inner max-w-6xl mx-auto px-5 h-16">
+      <div className="site-header-inner w-full px-5 sm:px-8 xl:px-10 h-16">
         <Link href="/" onClick={closeAll} className="site-brand">
           <Logo />
         </Link>

@@ -1407,8 +1407,9 @@ html[data-contrast="high"] .grad-text {
 
 /* ── site navigation ──────────────────────────────────────── */
 /* Brand on the left, nav spread across the available middle space, actions
-   on the right. The nav items use space-between so they occupy the full run
-   instead of clustering in the centre. */
+   on the right. The header row is edge-to-edge with a ~1 inch inset at desktop
+   widths; nav items use space-between so they occupy the full run instead of
+   clustering in the centre. */
 .site-header-inner {
   display: flex;
   align-items: center;
