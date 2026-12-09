@@ -18,6 +18,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function findChrome() {
   const candidates = [
+    process.env.CHROME_PATH ?? "",
     "C:/Program Files/Google/Chrome/Application/chrome.exe",
     "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
     "C:/Program Files/Microsoft/Edge/Application/msedge.exe",

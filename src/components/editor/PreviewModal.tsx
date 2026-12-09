@@ -101,7 +101,7 @@ export default function PreviewModal({
           {status.toUpperCase()}
         </span>
 
-        <div className="mx-auto flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5">
           <button
             className="btn btn-ghost btn-sm"
             onClick={() => {
@@ -136,7 +136,7 @@ export default function PreviewModal({
       </div>
 
       {/* stage */}
-      <div ref={wrapRef} className="flex-1 grid place-items-center p-4 overflow-auto bg-[#050509]">
+      <div ref={wrapRef} className="flex-1 flex items-start justify-start p-4 overflow-auto bg-[#050509]">
         <iframe
           key={`${runId}-${projectId}`}
           ref={frameRef}
@@ -152,7 +152,7 @@ export default function PreviewModal({
         />
       </div>
 
-      <div className="text-center text-[11px] text-fog/70 py-2 shrink-0">
+      <div className="text-left text-[11px] text-fog/70 py-2 shrink-0">
         🛡 Running in a safety sandbox · your game code cannot touch BlissPlay data
       </div>
     </div>,

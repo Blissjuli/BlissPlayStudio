@@ -239,6 +239,7 @@ export default function WebToolbar({
         <input
           ref={fileRef}
           type="file"
+          aria-label="Open a .blissweb project file"
           accept=".blissweb,.json,application/json"
           className="sr-only"
           tabIndex={-1}

@@ -84,6 +84,7 @@ function NumField({
       {title ? <span className="font-bold uppercase">{title}</span> : null}
       <input
         type="number"
+        aria-label={title}
         className="w-11 text-[11px] text-center bg-[var(--editor-input-bg)] border border-[var(--editor-input-border)] rounded-md py-0.5 text-[var(--editor-text-primary)] outline-none focus:border-[var(--editor-accent)] disabled:opacity-40"
         value={value}
         min={min}
@@ -152,6 +153,7 @@ export default function SpriteInfoBar() {
 
       {/* name */}
       <input
+        aria-label="Sprite name"
         className="w-[76px] text-[11px] font-semibold bg-[var(--editor-input-bg)] border border-[var(--editor-input-border)] rounded-md px-1.5 py-0.5 text-[var(--editor-text-primary)] outline-none focus:border-[var(--editor-accent)] disabled:opacity-40"
         value={obj?.name ?? ""}
         disabled={!obj}
@@ -200,6 +202,7 @@ export default function SpriteInfoBar() {
           </span>
           <input
             type="number"
+            aria-label="Direction in degrees"
             className="w-11 text-[11px] text-center bg-[var(--editor-input-bg)] border border-[var(--editor-input-border)] rounded-md py-0.5 text-[var(--editor-text-primary)] outline-none focus:border-[var(--editor-accent)]"
             value={dirDeg}
             min={0}

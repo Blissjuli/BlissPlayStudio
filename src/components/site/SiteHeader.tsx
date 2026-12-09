@@ -54,12 +54,14 @@ export default function SiteHeader() {
   }, [init]);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!open && !menuOpen) return;
     const onPointerDown = (event: MouseEvent | TouchEvent) => {
-      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false);
+      if (menuOpen && !menuRef.current?.contains(event.target as Node)) setMenuOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      setOpen(false);
     };
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("touchstart", onPointerDown);
@@ -69,7 +71,7 @@ export default function SiteHeader() {
       document.removeEventListener("touchstart", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [menuOpen]);
+  }, [open, menuOpen]);
 
   const closeAll = () => {
     setOpen(false);
@@ -82,7 +84,7 @@ export default function SiteHeader() {
       href={item.href}
       onClick={closeAll}
       className={mobile ? "site-nav-mobile-link" : "site-nav-link"}
-      aria-current={!mobile && activeHref === item.href ? "page" : undefined}
+      aria-current={activeHref === item.href ? "page" : undefined}
     >
       {t(item.key)}
     </Link>
@@ -179,6 +181,7 @@ export default function SiteHeader() {
             onClick={() => setOpen((value) => !value)}
             aria-label="Menu"
             aria-expanded={open}
+            aria-controls="site-mobile-nav"
           >
             ☰
           </button>
@@ -186,7 +189,7 @@ export default function SiteHeader() {
       </div>
 
       {open && (
-        <nav aria-label="Mobile" className="site-nav-mobile xl:hidden">
+        <nav id="site-mobile-nav" aria-label="Mobile" className="site-nav-mobile xl:hidden">
           <p className="site-nav-label">{t("nav.builder")}</p>
           {NAV.slice(1, 3).map((item) => navLink(item, true))}
 

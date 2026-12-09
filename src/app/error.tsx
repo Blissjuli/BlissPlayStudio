@@ -20,13 +20,13 @@ export default function ErrorPage({
 
   return (
     <main className="wb-loading" role="alert">
-      <div className="card p-8 max-w-lg text-center">
+      <div className="card p-8 max-w-lg text-left">
         <div className="text-4xl mb-3" aria-hidden="true">🧰</div>
         <h1 className="text-2xl font-extrabold">This page hit a snag</h1>
         <p className="text-sm text-fog mt-2">
           Your saved work is safe in this browser. Try again, or head back to the builder.
         </p>
-        <div className="flex flex-wrap justify-center gap-3 mt-6">
+        <div className="flex flex-wrap justify-start gap-3 mt-6">
           <button type="button" className="btn btn-primary" onClick={reset}>
             Try again
           </button>

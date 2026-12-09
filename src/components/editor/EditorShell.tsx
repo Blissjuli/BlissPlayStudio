@@ -218,6 +218,7 @@ export default function EditorShell({ projectId }: { projectId: string }) {
 
   return (
     <div className="editor-scratch relative h-dvh flex flex-col overflow-hidden">
+      <h1 className="sr-only">Game editor</h1>
       <Toolbar
           onPreview={() => {
             if (isBlockMode) {

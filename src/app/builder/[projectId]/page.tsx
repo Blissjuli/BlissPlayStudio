@@ -321,7 +321,7 @@ export default function BuilderPage() {
   if (status === "missing" || !doc) {
     return (
       <main className="wb-missing">
-        <div className="card p-8 max-w-lg text-center">
+        <div className="card p-8 max-w-lg text-left">
           <div className="text-4xl mb-3">🧭</div>
           <h1 className="text-2xl font-extrabold">This page isn’t in this browser</h1>
           <p className="text-sm text-fog mt-2">
@@ -329,7 +329,7 @@ export default function BuilderPage() {
             start a new one, or open a <strong>.blissweb</strong> project file
             you saved to this computer.
           </p>
-          <div className="flex flex-wrap justify-center gap-3 mt-6">
+          <div className="flex flex-wrap justify-start gap-3 mt-6">
             <Link href="/dashboard/new" className="btn btn-primary">
               Pick a template
             </Link>
@@ -337,6 +337,7 @@ export default function BuilderPage() {
               {fileBusy ? "Opening…" : "Open a project file"}
               <input
                 type="file"
+                aria-label="Open a .blissweb project file"
                 accept=".blissweb,.json,application/json"
                 className="sr-only"
                 onChange={(event) => {
@@ -359,6 +360,7 @@ export default function BuilderPage() {
 
   return (
     <div className="wb-shell">
+      <h1 className="sr-only">Website builder</h1>
       {isDemo && (
         <div className="wb-demo-bar" role="region" aria-label="Demo mode">
           <span className="wb-demo-tag">Live demo</span>

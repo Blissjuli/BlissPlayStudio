@@ -88,6 +88,7 @@ export default function Toolbar({
 
       {/* project name */}
       <input
+        aria-label="Project name"
         className="bg-transparent font-extrabold text-sm px-2 py-1 rounded-lg outline-none w-28 sm:w-44 border border-transparent hover:border-[var(--editor-border)] focus:border-[var(--editor-border-strong)] text-[var(--editor-text-primary)]"
         value={doc.project.name}
         onFocus={() => useEditor.getState().pushHistory()}

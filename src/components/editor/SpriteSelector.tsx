@@ -437,6 +437,7 @@ export default function SpriteSelector() {
         <input
           ref={fileRef}
           type="file"
+          aria-label="Upload a sprite image"
           accept="image/*"
           className="hidden"
           onChange={(e) => {

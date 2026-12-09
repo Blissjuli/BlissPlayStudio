@@ -95,8 +95,8 @@ export default function AdminPanel() {
 
   if (!user)
     return (
-      <div className="min-h-screen grid place-items-center">
-        <div className="text-center card p-8">
+      <div className="min-h-screen flex items-start px-5 sm:px-8 xl:px-10 py-12">
+        <div className="card p-8 text-left">
           <p className="text-fog mb-4">Sign in to access admin panel</p>
           <a href="/login" className="btn btn-primary">Log in</a>
         </div>
@@ -105,8 +105,8 @@ export default function AdminPanel() {
 
   if (!isAllowed)
     return (
-      <div className="min-h-screen grid place-items-center">
-        <div className="text-center card p-8">
+      <div className="min-h-screen flex items-start px-5 sm:px-8 xl:px-10 py-12">
+        <div className="card p-8 text-left">
           <div className="text-4xl mb-3">🔒</div>
           <h1 className="text-xl font-extrabold mb-1">Access Denied</h1>
           <p className="text-fog text-sm mb-4">
@@ -217,7 +217,7 @@ export default function AdminPanel() {
       </div>
 
       {/* content */}
-      <div className="p-6 max-w-6xl mx-auto">
+      <div className="p-6 sm:p-8 xl:p-10 max-w-6xl">
         {error && (
           <div className="text-sm text-rose bg-rose/10 border border-rose/30 rounded-lg px-4 py-2 mb-4">
             {error}

@@ -84,7 +84,7 @@ export default function NewProjectPicker() {
   return (
     <>
       <SiteHeader />
-      <main className="max-w-6xl mx-auto px-5 py-10 min-h-[70vh]">
+      <main className="w-full px-5 sm:px-8 xl:px-10 py-10 min-h-[70vh]">
         <div className="flex flex-wrap items-end justify-between gap-5 mb-7">
           <div className="max-w-2xl">
             <p className="label mb-2">New project</p>
@@ -164,7 +164,7 @@ export default function NewProjectPicker() {
             >
               <div className="picker-thumb" aria-hidden="true">
                 <iframe
-                  title=""
+                  title={`${template.name} preview`}
                   srcDoc={code}
                   sandbox=""
                   scrolling="no"
@@ -201,7 +201,7 @@ export default function NewProjectPicker() {
         </div>
 
         {previews.length > 0 && visible.length === 0 && (
-          <div className="card p-10 text-center text-fog">
+          <div className="card p-10 text-left text-fog">
             No templates in this group yet. Try “Everything”, or start with a
             blank page.
           </div>

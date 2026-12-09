@@ -83,7 +83,7 @@ export default function ChallengePage() {
         )}
 
         {state === "error" && (
-          <div className="card share-card text-center">
+          <div className="card share-card text-left">
             <div className="text-4xl mb-3" aria-hidden="true">🎯</div>
             <h1 className="text-2xl font-extrabold">That challenge did not open</h1>
             <p className="text-sm text-fog mt-2">{error}</p>

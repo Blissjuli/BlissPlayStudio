@@ -23,6 +23,7 @@ const ok = (msg) => console.log(`  ✓ ${msg}`);
 
 function findChrome() {
   const candidates = [
+    process.env.CHROME_PATH ?? "",
     "C:/Program Files/Google/Chrome/Application/chrome.exe",
     "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
     "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
@@ -116,8 +117,8 @@ const ROUTES = [
   ["/dashboard", "Dashboard (admin)"],
   ["/settings", "Settings (admin)"],
   ["/learn", "Lessons index"],
-  ["/learn/what-is-html", "Lesson detail"],
-  ["/learn/what-is-css", "Lesson quizzes"],
+  ["/learn/html-structure", "Lesson detail"],
+  ["/learn/css-colours-fonts-spacing", "Lesson quizzes"],
   ["/gallery", "Gallery"],
   ["/gallery/audit-missing", "Gallery — missing game"],
   ["/bliss", "Admin panel (admin)"],

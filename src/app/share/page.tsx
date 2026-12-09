@@ -79,11 +79,11 @@ export default function SharePage() {
         )}
 
         {state === "error" && (
-          <div className="card share-card text-center">
+          <div className="card share-card text-left">
             <div className="text-4xl mb-3" aria-hidden="true">🔗</div>
             <h1 className="text-2xl font-extrabold">That link did not work</h1>
             <p className="text-sm text-fog mt-2">{error}</p>
-            <div className="flex flex-wrap justify-center gap-3 mt-6">
+            <div className="flex flex-wrap justify-start gap-3 mt-6">
               <Link href="/" className="btn btn-primary">Back to BlissPlayStudio</Link>
               <Link href="/dashboard/new" className="btn btn-ghost">Build your own</Link>
             </div>

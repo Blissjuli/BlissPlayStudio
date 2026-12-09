@@ -47,7 +47,7 @@ export default function TutorialPanel() {
 
   return (
     <div className="h-full overflow-y-auto p-4 min-h-0">
-      <div className="max-w-xl mx-auto">
+      <div className="max-w-xl">
         <div className="flex items-center justify-between mb-1">
           <h2 className="font-extrabold">🎓 Mission 1 — Create Your First Game</h2>
           <span className="chip">{doneCount}/{MISSION_STEPS.length}</span>
@@ -98,18 +98,18 @@ export default function TutorialPanel() {
         </ol>
 
         {allDone && (
-          <div className="mt-5 card grad-border p-6 text-center pop-in">
+          <div className="mt-5 card grad-border p-6 text-left pop-in">
             <div className="text-4xl mb-2">🏆</div>
             <h3 className="font-extrabold text-lg grad-text">Mission Complete!</h3>
             <p className="text-sm text-[var(--editor-text-secondary)] mt-1.5 leading-relaxed">
               You just used HTML (objects), CSS (styles) and JavaScript (events,
               collisions, variables). Open the Code tab below to see it for yourself.
             </p>
-            <p className="chip mx-auto mt-3 !text-[var(--editor-warn)] !border-[var(--editor-warn)]">+120 XP earned</p>
+            <p className="chip mt-3 !text-[var(--editor-warn)] !border-[var(--editor-warn)]">+120 XP earned</p>
           </div>
         )}
 
-        <p className="text-[11px] text-[var(--editor-text-secondary)] opacity-70 mt-6 text-center">
+        <p className="text-[11px] text-[var(--editor-text-secondary)] opacity-70 mt-6 text-left">
           More missions, courses & weekly challenges are coming in Phase 2.
         </p>
       </div>

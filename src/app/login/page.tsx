@@ -33,7 +33,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen grid place-items-center px-4 py-12">
+    <div className="min-h-screen flex items-start px-5 sm:px-8 xl:px-10 py-12">
       <div className="w-full max-w-md card grad-border p-8 pop-in">
         <h1 className="text-2xl font-extrabold mb-1">Welcome back 👋</h1>
         <p className="text-sm text-fog mb-2">Log in to keep building.</p>
@@ -65,7 +65,7 @@ export default function LoginPage() {
             {busy ? "Signing in…" : "Log in"}
           </button>
         </form>
-        <p className="text-sm text-fog mt-5 text-center">
+        <p className="text-sm text-fog mt-5 text-left">
           New here?{" "}
           <Link href="/signup" className="text-accent font-bold hover:underline">
             Create a free account

@@ -29,7 +29,7 @@ export default function GalleryPage() {
   return (
     <>
       <SiteHeader />
-      <main className="max-w-6xl mx-auto px-5 py-12 min-h-[70vh]">
+      <main className="w-full px-5 sm:px-8 xl:px-10 py-12 min-h-[70vh]">
         <h1 className="text-4xl font-black tracking-tight slide-up">Legacy community games</h1>
         <p className="text-fog mt-2 mb-10 max-w-2xl slide-up" style={{ animationDelay: "60ms" }}>
           An archive of games made with the earlier game lessons. They still run
@@ -50,7 +50,7 @@ export default function GalleryPage() {
         )}
 
         {!loading && games.length === 0 && (
-          <div className="card p-12 text-center">
+          <div className="card p-12 text-left">
             <div className="text-5xl mb-4">🌍</div>
             <h3 className="font-bold text-lg mb-2">No published games yet</h3>
             <p className="text-sm text-fog mb-5">Be the first to share your creation with the world!</p>

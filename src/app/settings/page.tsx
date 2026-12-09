@@ -67,7 +67,7 @@ export default function SettingsPage() {
   return (
     <>
       <SiteHeader />
-      <main className="max-w-3xl mx-auto px-5 py-12 min-h-[70vh] space-y-8">
+      <main className="w-full max-w-3xl px-5 sm:px-8 xl:px-10 py-12 min-h-[70vh] space-y-8">
         <h1 className="text-4xl font-black tracking-tight">Settings</h1>
 
         {/* profile */}

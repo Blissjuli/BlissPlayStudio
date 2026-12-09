@@ -82,7 +82,7 @@ function MockPage({ kind, accent }: { kind: (typeof STARTERS)[number]["kind"]; a
         <span className="h-1.5 w-1.5 rounded-full bg-white/20" />
       </div>
       {kind === "form" ? (
-        <div className="mx-auto w-3/4 space-y-1.5 py-1">
+        <div className="w-3/4 space-y-1.5 py-1">
           <div className="h-2 w-1/2 rounded-sm bg-white/30" />
           <div className="h-3 rounded-sm border border-line bg-white/5" />
           <div className="h-3 rounded-sm border border-line bg-white/5" />
@@ -137,8 +137,8 @@ export default function LandingPage() {
                 "radial-gradient(60% 70% at 50% 0%, rgba(98,70,245,0.22) 0%, rgba(8,7,16,0) 70%)",
             }}
           />
-          <div className="relative max-w-6xl mx-auto px-5 pt-16 md:pt-24 pb-14 text-center">
-            <div className="chip mx-auto mb-6 slide-up">
+          <div className="relative w-full px-5 sm:px-8 xl:px-10 pt-16 md:pt-24 pb-14 text-left">
+            <div className="chip mb-6 slide-up">
               Learn → Build → Publish · free to start
             </div>
             <h1
@@ -152,7 +152,7 @@ export default function LandingPage() {
               <span className="grad-text">Build real things.</span>
             </h1>
             <p
-              className="mt-6 text-lg md:text-xl text-fog max-w-2xl mx-auto leading-relaxed slide-up"
+              className="mt-6 text-lg md:text-xl text-fog max-w-2xl leading-relaxed slide-up"
               style={{ animationDelay: "120ms" }}
             >
               Build real websites like login pages, portfolios and landing pages,
@@ -160,7 +160,7 @@ export default function LandingPage() {
               JavaScript.
             </p>
             <div
-              className="mt-9 flex flex-wrap items-center justify-center gap-3 slide-up"
+              className="mt-9 flex flex-wrap items-center justify-start gap-3 slide-up"
               style={{ animationDelay: "180ms" }}
             >
               <Link href="/demo" className="btn btn-primary text-base px-7 py-3.5" data-testid="try-demo">
@@ -178,7 +178,7 @@ export default function LandingPage() {
             </p>
 
             <div
-              className="mt-14 max-w-5xl mx-auto slide-up"
+              className="mt-14 max-w-5xl slide-up"
               style={{ animationDelay: "260ms" }}
             >
               <CodeShowcase />
@@ -187,12 +187,12 @@ export default function LandingPage() {
         </section>
 
         {/* ── THREE STEPS ── */}
-        <section id="how-it-works" className="max-w-6xl mx-auto px-5 py-16 scroll-mt-24">
-          <div className="text-center mb-10">
+        <section id="how-it-works" className="w-full px-5 sm:px-8 xl:px-10 py-16 scroll-mt-24">
+          <div className="mb-10">
             <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight">
               Three steps, one real website
             </h2>
-            <p className="text-fog mt-3 max-w-2xl mx-auto">
+            <p className="text-fog mt-3 max-w-2xl">
               Learn a concept, build it visually, then publish the result. Each
               stage hands the next one real code.
             </p>
@@ -240,7 +240,7 @@ export default function LandingPage() {
         </section>
 
         {/* ── STARTERS ── */}
-        <section className="max-w-6xl mx-auto px-5 py-10">
+        <section className="w-full px-5 sm:px-8 xl:px-10 py-10">
           <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
             <div>
               <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight">
@@ -276,18 +276,18 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <div className="px-5">
+        <div>
           <PrivacyNote />
         </div>
 
         {/* ── CTA ── */}
-        <section className="max-w-4xl mx-auto px-5 pb-10 pt-14 text-center">
+        <section className="w-full px-5 sm:px-8 xl:px-10 pb-10 pt-14 text-left">
           <h2 className="text-4xl md:text-5xl font-black tracking-tight leading-tight">
             Your first website is
             <br />
             <span className="grad-text">ten minutes away.</span>
           </h2>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <div className="mt-8 flex flex-wrap justify-start gap-3">
             <Link href="/dashboard/new" className="btn btn-primary text-base px-8 py-3.5">
               Open the builder
             </Link>

@@ -342,6 +342,7 @@ export default function CostumeStudio() {
       <input
         ref={fileRef}
         type="file"
+        aria-label="Upload a costume image"
         accept="image/*"
         className="hidden"
         onChange={(e) => {

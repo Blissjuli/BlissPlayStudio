@@ -7,7 +7,7 @@ import TourButton from "./TourButton";
 export default function SiteFooter() {
   return (
     <footer className="site-footer border-t border-line mt-24">
-      <div className="site-footer-grid max-w-6xl mx-auto px-5 py-12 text-sm">
+      <div className="site-footer-grid w-full px-5 sm:px-8 xl:px-10 py-12 text-sm">
         <div className="site-footer-brand">
           <Logo />
           <p className="text-fog leading-relaxed">
@@ -45,7 +45,7 @@ export default function SiteFooter() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-line py-5 text-center text-xs text-fog">
+      <div className="border-t border-line px-5 sm:px-8 xl:px-10 py-5 text-left text-xs text-fog">
         © {new Date().getFullYear()} BlissPlayStudio — made for future developers.
       </div>
     </footer>

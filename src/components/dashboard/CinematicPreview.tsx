@@ -58,9 +58,7 @@ export default function CinematicPreview({ doc, height = 140, animate = true }: 
       ...seeded(bg + (objects[0]?.name ?? "scene") + i, i),
       size: 1 + seeded(bg + "s" + i, i).r * 2.2,
     }));
-    // avoid per-card id collisions by using a doc-independent id seed
-    const uid = "cv" + (bg.length % 7) + (W % 11);
-    return { bg, objects, isBlank, particles, uid };
+    return { bg, objects, isBlank, particles };
   }, [doc, W, H]);
 
   return (
@@ -69,27 +67,6 @@ export default function CinematicPreview({ doc, height = 140, animate = true }: 
       style={{ height, background: scene.bg }}
       aria-hidden
     >
-      <svg
-        className="absolute inset-0 h-full w-full"
-        viewBox={`0 0 ${W} ${H}`}
-        preserveAspectRatio="xMidYMid slice"
-      >
-        <defs>
-          <linearGradient id={`${scene.uid}-sky`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor={tint(scene.bg, 1.4)} />
-            <stop offset="1" stopColor={scene.bg} />
-          </linearGradient>
-          <radialGradient id={`${scene.uid}-glow`} cx="0.5" cy="0.4" r="0.7">
-            <stop offset="0" stopColor={tint(scene.bg, 2.1)} stopOpacity="0.7" />
-            <stop offset="1" stopColor={scene.bg} stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id={`${scene.uid}-bokeh`} cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0" stopColor="#ffffff" stopOpacity="0.85" />
-            <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-      </svg>
-
       {/* sky + lens glow + bokeh + vignette in one pass */}
       <div
         className="absolute inset-0 pointer-events-none"

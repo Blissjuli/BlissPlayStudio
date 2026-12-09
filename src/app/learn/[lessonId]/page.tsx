@@ -117,7 +117,7 @@ export default function LessonPage({ params }: { params: Promise<{ lessonId: str
   return (
     <>
       <SiteHeader />
-      <main className="max-w-3xl mx-auto px-5 py-10 min-h-[70vh]">
+      <main className="w-full max-w-3xl px-5 sm:px-8 xl:px-10 py-10 min-h-[70vh]">
         <Link href="/learn" className="text-sm text-fog hover:text-snow">← All lessons</Link>
         <h1 className="text-4xl font-black tracking-tight mt-3">{lesson.title}</h1>
         <p className="text-fog mt-2 mb-8">{lesson.summary} · {lesson.minutes} min read</p>
@@ -252,9 +252,9 @@ export default function LessonPage({ params }: { params: Promise<{ lessonId: str
               Check my answers (+30 XP)
             </button>
           ) : allCorrect ? (
-            <div className="mt-6 rounded-xl border border-mint/40 bg-mint/10 p-4 text-center">
+            <div className="mt-6 rounded-xl border border-mint/40 bg-mint/10 p-4 text-left">
               <p className="font-bold text-mint">✓ Correct! Lesson complete — +30 XP</p>
-              <div className="flex gap-2 justify-center mt-4">
+              <div className="flex flex-wrap gap-2 justify-start mt-4">
                 <Link href="/learn" className="btn btn-ghost btn-sm">Back to lessons</Link>
                 {nextLesson && (
                   <button className="btn btn-primary btn-sm" onClick={() => { setAnswers({}); setChecked(false); router.push(`/learn/${nextLesson.id}`); }}>
@@ -264,7 +264,7 @@ export default function LessonPage({ params }: { params: Promise<{ lessonId: str
               </div>
             </div>
           ) : (
-            <div className="mt-6 rounded-xl border border-amber/40 bg-amber/10 p-4 text-center">
+            <div className="mt-6 rounded-xl border border-amber/40 bg-amber/10 p-4 text-left">
               <p className="font-bold text-amber text-sm">Almost! Review the highlighted answers and try again.</p>
               <button
                 className="btn btn-ghost btn-sm mt-3"

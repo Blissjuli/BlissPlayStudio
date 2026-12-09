@@ -139,7 +139,7 @@ export default function DashboardPage() {
     <>
       <SiteHeader />
       <Toasts />
-      <main className="max-w-6xl mx-auto px-5 py-10 min-h-[70vh]">
+      <main className="w-full px-5 sm:px-8 xl:px-10 py-10 min-h-[70vh]">
         {/* welcome */}
         <div className="flex flex-wrap items-end justify-between gap-4 mb-8 slide-up">
           <div>
@@ -167,6 +167,7 @@ export default function DashboardPage() {
               ref={fileRef}
               type="file"
               accept=".blissweb,.json,application/json"
+              aria-label="Open a .blissweb project file"
               className="sr-only"
               tabIndex={-1}
               onChange={(event) => {
@@ -358,6 +359,7 @@ export default function DashboardPage() {
       <Modal open={!!renaming} onClose={() => setRenaming(null)} title="Rename project">
         <input
           className="input"
+          aria-label="Project name"
           value={renameVal}
           autoFocus
           onChange={(e) => setRenameVal(e.target.value)}
